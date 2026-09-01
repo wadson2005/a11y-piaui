@@ -1,0 +1,49 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Testes / cobertura / lint -----------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Ambiente virtual -------------------------------------------------
+.venv/
+venv/
+env/
+
+# --- Configuracao sensivel (NUNCA versionar) --------------------------
+# .env pode conter GOOGLE_CSE_KEY, DATABASE_URL de producao, etc.
+.env
+.env.*
+!.env.example
+
+# --- Artefatos de execucao (dados de desenvolvimento, nao do dataset) --
+*.db
+*.sqlite3
+*.sqlite3-journal
+logs/
+*.log
+results/
+exports/
+
+# --- Playwright ------------------------------------------------------
+/ms-playwright/
+playwright-report/
+.playwright/
+
+# --- IDE / SO -------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

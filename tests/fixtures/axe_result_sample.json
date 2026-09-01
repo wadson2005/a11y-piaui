@@ -1,0 +1,148 @@
+{
+  "testEngine": { "name": "axe-core", "version": "4.10.2" },
+  "testRunner": { "name": "axe" },
+  "testEnvironment": {
+    "userAgent": "Mozilla/5.0 (compatible; a11y-piaui-tcc/0.1)",
+    "windowWidth": 1366,
+    "windowHeight": 768,
+    "orientationAngle": 0,
+    "orientationType": "landscape-primary"
+  },
+  "timestamp": "2026-01-15T12:00:00.000Z",
+  "url": "https://exemplo.pi.gov.br/",
+  "toolOptions": { "reporter": "v2", "resultTypes": ["violations", "incomplete", "passes", "inapplicable"] },
+  "violations": [
+    {
+      "id": "image-alt",
+      "impact": "critical",
+      "tags": ["cat.text-alternatives", "wcag2a", "wcag111", "section508", "ACT"],
+      "description": "Ensure <img> elements have alternate text or a role of none or presentation",
+      "help": "Images must have alternate text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/image-alt",
+      "nodes": [
+        {
+          "any": [
+            { "id": "has-alt", "impact": "critical", "message": "Element does not have an alt attribute", "data": null, "relatedNodes": [] }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<img src=\"/logo.png\">",
+          "target": ["header > img"],
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute"
+        },
+        {
+          "any": [
+            { "id": "has-alt", "impact": "critical", "message": "Element does not have an alt attribute", "data": null, "relatedNodes": [] }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<img class=\"banner\" src=\"/banner-muito-grande-com-um-nome-de-arquivo-bastante-longo-para-testar-truncamento.jpg\">",
+          "target": [".banner"],
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute"
+        }
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": ["cat.color", "wcag2aa", "wcag143", "ACT"],
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "nodes": [
+        {
+          "any": [
+            { "id": "color-contrast", "impact": "serious", "message": "Element has insufficient color contrast of 2.5 (foreground color: #999999, background color: #ffffff, font size: 9.0pt, font weight: normal). Expected contrast ratio of 4.5:1", "data": { "contrastRatio": 2.5 }, "relatedNodes": [] }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a href=\"/contato\">Contato</a>",
+          "target": ["footer > a:nth-child(3)"],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.5"
+        }
+      ]
+    },
+    {
+      "id": "link-name",
+      "impact": "serious",
+      "tags": ["cat.name-role-value", "wcag2a", "wcag412", "wcag244", "section508"],
+      "description": "Ensure links have discernible text",
+      "help": "Links must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-name",
+      "nodes": [
+        {
+          "any": [
+            { "id": "has-visible-text", "impact": "serious", "message": "Element does not have text that is visible to screen readers", "data": null, "relatedNodes": [] }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a href=\"https://facebook.com/prefeitura\"><i class=\"fa fa-facebook\"></i></a>",
+          "target": [".social > a:nth-child(1)"],
+          "failureSummary": "Fix any of the following:\n  Element does not have text visible to screen readers"
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": ["cat.color", "wcag2aa", "wcag143"],
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "nodes": [
+        {
+          "any": [
+            { "id": "color-contrast", "impact": "serious", "message": "Unable to determine contrast ratio", "data": { "bgColor": null }, "relatedNodes": [] }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span style=\"background-image:url(/x.png)\">Destaque</span>",
+          "target": [".hero > span"],
+          "failureSummary": "Fix any of the following:\n  Unable to determine contrast ratio"
+        }
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "document-title",
+      "impact": null,
+      "tags": ["cat.text-alternatives", "wcag2a", "wcag242"],
+      "description": "Ensure each HTML document contains a non-empty <title> element",
+      "help": "Documents must have <title> element to aid in navigation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/document-title",
+      "nodes": [
+        { "any": [], "all": [], "none": [], "impact": null, "html": "<html lang=\"pt-br\">", "target": ["html"], "failureSummary": null }
+      ]
+    },
+    {
+      "id": "html-has-lang",
+      "impact": null,
+      "tags": ["cat.language", "wcag2a", "wcag311"],
+      "description": "Ensure every HTML document has a lang attribute",
+      "help": "<html> element must have a lang attribute",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/html-has-lang",
+      "nodes": [
+        { "any": [], "all": [], "none": [], "impact": null, "html": "<html lang=\"pt-br\">", "target": ["html"], "failureSummary": null }
+      ]
+    }
+  ],
+  "inapplicable": [
+    {
+      "id": "video-caption",
+      "impact": null,
+      "tags": ["cat.text-alternatives", "wcag2a", "wcag122"],
+      "description": "Ensure <video> elements have captions",
+      "help": "<video> elements must have captions",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/video-caption",
+      "nodes": []
+    }
+  ]
+}

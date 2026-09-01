@@ -1,0 +1,21 @@
+"""Metricas derivadas. NAO materializadas: sempre recalculaveis a partir de
+SiteEvaluation / RuleResult / RuleResultNode (e, em ultima instancia, do bruto).
+"""
+
+from a11y_piaui.metrics.queries import (
+    compare_runs,
+    municipality_history,
+    run_summary,
+    top_rules,
+    violations_by_impact,
+    wcag_breakdown,
+)
+
+__all__ = [
+    "run_summary",
+    "violations_by_impact",
+    "top_rules",
+    "municipality_history",
+    "compare_runs",
+    "wcag_breakdown",
+]
