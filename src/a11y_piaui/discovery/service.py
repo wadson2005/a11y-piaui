@@ -30,7 +30,13 @@ from a11y_piaui.db.models import Municipality, MunicipalitySite, UrlCandidate
 from a11y_piaui.discovery.candidates import heuristic_candidates
 from a11y_piaui.discovery.ibge import fetch_piaui_municipalities
 from a11y_piaui.discovery.scoring import score_candidate
-from a11y_piaui.discovery.search import SearchProvider, get_search_provider, prefer_official
+from a11y_piaui.discovery.search import (
+    SearchProvider,
+    get_search_provider,
+    is_blocked,
+    prefer_official,
+    to_homepage,
+)
 from a11y_piaui.discovery.validator import validate_url
 from a11y_piaui.enums import (
     CandidateStatus,
@@ -105,6 +111,28 @@ def _candidate_status(validation) -> CandidateStatus:  # noqa: ANN001
     if validation.reachable and validation.status == CheckStatus.OK:
         return CandidateStatus.VALIDATED
     return CandidateStatus.DISCOVERED
+
+
+def _reset_candidates_for_reprocess(session: Session, municipality_id: int) -> None:
+    """Ao reprocessar um municipio, desmarca a selecao anterior.
+
+    Sem isso, uma candidata que deixou de ser escolhida (ex.: agora esta na
+    blocklist) ficaria com ``selected=True`` orfao. Nao toca em decisoes
+    humanas (MANUALLY_CONFIRMED / REJECTED).
+    """
+    stale = session.scalars(
+        select(UrlCandidate).where(
+            UrlCandidate.municipality_id == municipality_id,
+            UrlCandidate.status == CandidateStatus.SELECTED,
+        )
+    )
+    for cand in stale:
+        cand.selected = False
+        cand.status = (
+            CandidateStatus.VALIDATED
+            if cand.validation_status == CheckStatus.OK
+            else CandidateStatus.DISCOVERED
+        )
 
 
 def _upsert_candidate(
@@ -187,6 +215,7 @@ def discover_urls(
             continue
 
         result.processed += 1
+        _reset_candidates_for_reprocess(session, municipality.id)
         candidates: list[tuple[str, UrlSource, str | None, int | None]] = [
             (url, UrlSource.HEURISTIC, None, None)
             for url in heuristic_candidates(municipality.name)
@@ -194,9 +223,12 @@ def discover_urls(
         if provider is not None:
             query = f"prefeitura municipal de {municipality.name} piaui site oficial"
             hits = prefer_official(provider.search(query, limit=max_search_hits))
-            candidates.extend(
-                (hit.url, UrlSource.SEARCH, hit.query, hit.rank) for hit in hits
-            )
+            for hit in hits:
+                # escopo = homepage: reduz deep-links a raiz; descarta blocklist
+                homepage = to_homepage(hit.url)
+                if is_blocked(homepage):
+                    continue
+                candidates.append((homepage, UrlSource.SEARCH, hit.query, hit.rank))
             time.sleep(delay_s)
 
         best: tuple[float, UrlCandidate] | None = None

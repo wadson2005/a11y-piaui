@@ -27,11 +27,17 @@ from a11y_piaui.logging_conf import get_logger
 logger = get_logger(__name__)
 
 BLOCKLIST_DOMAINS: frozenset[str] = frozenset({
+    # redes sociais / enciclopedia / diretorios juridicos
     "facebook.com", "m.facebook.com", "instagram.com", "twitter.com", "x.com",
     "youtube.com", "youtu.be", "linkedin.com", "wikipedia.org", "wikiwand.com",
     "jusbrasil.com.br", "escavador.com", "cnm.org.br", "ibge.gov.br",
     "leismunicipais.com.br", "diariomunicipal.com.br", "diariooficial.com.br",
     "google.com", "bing.com", "duckduckgo.com",
+    # agregadores / construtores de site de terceiros (decision.md secao 6:
+    # "diretorios; agregadores; sites de terceiros"). Nao sao dominio
+    # governamental; se forem o portal real do municipio, exigem confirmacao
+    # humana explicita, nao selecao automatica.
+    "sitesmunicipais.com.br", "cr2site.com",
 })
 
 
@@ -58,6 +64,20 @@ def is_blocked(url: str) -> bool:
     if not host:
         return True
     return any(host == d or host.endswith("." + d) for d in BLOCKLIST_DOMAINS)
+
+
+def to_homepage(url: str) -> str:
+    """Reduz uma URL de resultado de busca a raiz do dominio (esquema + host).
+
+    O escopo do TCC e a homepage; buscadores frequentemente retornam paginas
+    internas (``/transparencia``, ``/portalnoticias``...). Preserva o host
+    (inclusive subdominio) e descarta path/query/fragment.
+    """
+    parsed = urlparse(url if re.match(r"^https?://", url) else f"https://{url}")
+    if not parsed.hostname:
+        return url
+    scheme = parsed.scheme or "https"
+    return f"{scheme}://{parsed.netloc}/"
 
 
 class SearchProvider(Protocol):

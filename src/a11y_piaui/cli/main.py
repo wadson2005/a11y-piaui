@@ -98,14 +98,19 @@ def discovery_ibge() -> None:
 @discovery_app.command("urls")
 def discovery_urls(
     limit: int | None = typer.Option(None, help="Processa apenas os N primeiros municipios."),
-    municipio: str | None = typer.Option(None, help="Slug de um municipio especifico."),
-    all_: bool = typer.Option(False, "--all", help="Reprocessa tambem os ja confirmados."),
+    municipio: list[str] = typer.Option(
+        None, "--municipio", "-m",
+        help="Slug de um municipio (repetivel: -m a -m b). Implica reprocessamento.",
+    ),
+    all_: bool = typer.Option(False, "--all", help="Reprocessa tambem os ja auto-selecionados."),
     no_search: bool = typer.Option(False, "--no-search", help="Desliga a busca (so heuristica)."),
 ) -> None:
     """Descobre e valida URLs oficiais (heuristica + busca + validacao + score)."""
     from a11y_piaui.discovery.service import discover_urls
 
-    slugs = [municipio] if municipio else None
+    slugs = list(municipio) if municipio else None
+    # slugs explicitos => sempre reprocessa (senao 'only_missing' os pularia)
+    force_reprocess = all_ or bool(slugs)
     with session_scope() as session:
         if limit and not slugs:
             from sqlalchemy import select
@@ -120,7 +125,7 @@ def discovery_urls(
         result = discover_urls(
             session,
             only_slugs=slugs,
-            only_missing=not all_,
+            only_missing=not force_reprocess,
             use_search=not no_search,
             commit_each=True,  # persistencia incremental -> retomavel
         )

@@ -174,10 +174,12 @@ def test_discover_urls_usa_busca_como_fallback(session, monkeypatch):
 
     class FakeProvider:
         def search(self, query, *, limit=5):
-            return [SearchHit("https://teresina.pi.gov.br/portal", "Prefeitura", 1, query)]
+            # deep-link: deve ser normalizado para a raiz (escopo = homepage)
+            return [SearchHit("https://portal.teresina.pi.gov.br/noticias/2026", "P", 1, query)]
 
     def fake_validate(url, settings, **_kw):
-        reachable = "portal" in url
+        # so a raiz (sem path) e alcancavel; heuristicas nao resolvem
+        reachable = url.rstrip("/") == "https://portal.teresina.pi.gov.br"
         return UrlValidation(
             url=url,
             status=CheckStatus.OK if reachable else CheckStatus.CONNECTION_ERROR,
@@ -195,7 +197,7 @@ def test_discover_urls_usa_busca_como_fallback(session, monkeypatch):
 
     assert result.auto_selected == 1
     site = disc.MunicipalityRepository(session).get_by_slug("teresina").site
-    assert site.url == "https://teresina.pi.gov.br/portal"
+    assert site.url == "https://portal.teresina.pi.gov.br/"  # sem o /noticias/2026
     assert site.url_source == UrlSource.SEARCH
     assert site.confirmation_status == ConfirmationStatus.AUTO_SELECTED
 
@@ -229,6 +231,65 @@ def test_set_manual_url_e_import_seed(session, monkeypatch, tmp_path):
     picos_site = disc.MunicipalityRepository(session).get_by_slug("picos").site
     assert picos_site.url == "https://picos.pi.gov.br"
     assert picos_site.confirmation_status == ConfirmationStatus.MANUALLY_CONFIRMED
+
+
+def test_reprocesso_com_blocklist_derruba_selecao_anterior(session, monkeypatch):
+    """URL de terceiro selecionada antes -> apos entrar na blocklist e reprocessar,
+    o municipio cai para needs_manual_review e a candidata orfa e desmarcada."""
+    from a11y_piaui.discovery import search as search_mod
+
+    monkeypatch.setattr(
+        disc, "fetch_piaui_municipalities", lambda *_a, **_k: [_ibge("Aroazes", 2200706)]
+    )
+    disc.sync_ibge(session)
+    session.commit()
+
+    # dominio de terceiro SEM path (to_homepage o preserva)
+    third_party = "https://aroazes-pi.cr2site.com/"
+
+    class FakeProvider:
+        def search(self, query, *, limit=5):
+            if search_mod.is_blocked(third_party):
+                return []
+            return [SearchHit(third_party, "Prefeitura de Aroazes", 1, query)]
+
+    def fake_validate(url, settings, **_kw):
+        reachable = url.rstrip("/") == third_party.rstrip("/")
+        return UrlValidation(
+            url=url,
+            status=CheckStatus.OK if reachable else CheckStatus.DNS_ERROR,
+            reachable=reachable,
+            http_status=200 if reachable else None,
+            final_url=url if reachable else None,
+            ssl_valid=True,
+            looks_like_prefeitura=reachable,
+            page_title="Prefeitura de Aroazes" if reachable else None,
+        )
+
+    monkeypatch.setattr(disc, "validate_url", fake_validate)
+    provider = FakeProvider()
+
+    # 1a passada: dominio ainda NAO esta na blocklist -> e selecionado
+    monkeypatch.setattr(search_mod, "BLOCKLIST_DOMAINS", frozenset())
+    monkeypatch.setattr(disc, "is_blocked", lambda u: False)
+    disc.discover_urls(session, use_search=True, provider=provider, commit_each=True)
+    site = disc.MunicipalityRepository(session).get_by_slug("aroazes").site
+    assert site.url == third_party
+    assert site.confirmation_status == ConfirmationStatus.AUTO_SELECTED
+
+    # 2a passada: dominio na blocklist, reprocessando (only_missing=False)
+    monkeypatch.setattr(search_mod, "BLOCKLIST_DOMAINS", frozenset({"cr2site.com"}))
+    monkeypatch.setattr(disc, "is_blocked", search_mod.is_blocked)
+    disc.discover_urls(
+        session, use_search=True, provider=provider, only_missing=False, commit_each=True
+    )
+    session.refresh(site)
+    assert site.confirmation_status == ConfirmationStatus.NEEDS_MANUAL_REVIEW
+    cand = next(
+        c for c in site.municipality.url_candidates if c.url == third_party
+    )
+    assert cand.selected is False
+    assert cand.status != CandidateStatus.SELECTED
 
 
 def test_reject_url_registra_e_limpa_catalogo(session, monkeypatch):
