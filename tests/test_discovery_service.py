@@ -95,6 +95,53 @@ def test_discover_urls_idempotente_nao_reprocessa_auto_selecionado(session, monk
     assert second.processed == 0  # ja auto-selecionado; nao reprocessa
 
 
+def test_discover_urls_persistencia_incremental_e_retomavel(session, monkeypatch):
+    """commit_each=True: municipio ja processado sobrevive a uma falha posterior;
+    only_missing=True retoma apenas o que faltou."""
+    monkeypatch.setattr(
+        disc, "fetch_piaui_municipalities",
+        lambda *_a, **_k: [_ibge("Aaa", 2200001), _ibge("Bbb", 2200002)],
+    )
+    disc.sync_ibge(session)
+    session.commit()
+
+    calls = {"n": 0}
+
+    def flaky_validate(url, settings, **_kw):
+        calls["n"] += 1
+        # deixa o primeiro municipio concluir; falha ao validar o segundo
+        if "bbb" in url:
+            raise RuntimeError("falha de rede simulada")
+        return UrlValidation(
+            url=url, status=CheckStatus.OK, reachable=True, http_status=200,
+            final_url=url, ssl_valid=True, looks_like_prefeitura=True,
+        )
+
+    monkeypatch.setattr(disc, "validate_url", flaky_validate)
+
+    import pytest
+
+    with pytest.raises(RuntimeError):
+        disc.discover_urls(session, use_search=False, commit_each=True)
+    session.rollback()
+
+    repo = disc.MunicipalityRepository(session)
+    assert repo.get_by_slug("aaa").site.confirmation_status == ConfirmationStatus.AUTO_SELECTED
+    assert repo.get_by_slug("bbb").site.confirmation_status == ConfirmationStatus.NO_URL
+
+    # retomada: valida tudo agora; deve processar SOMENTE bbb
+    monkeypatch.setattr(
+        disc, "validate_url",
+        lambda url, settings, **_kw: UrlValidation(
+            url=url, status=CheckStatus.OK, reachable=True, http_status=200,
+            final_url=url, ssl_valid=True, looks_like_prefeitura=True,
+        ),
+    )
+    result = disc.discover_urls(session, use_search=False, only_missing=True, commit_each=True)
+    assert result.processed == 1
+    assert repo.get_by_slug("bbb").site.confirmation_status == ConfirmationStatus.AUTO_SELECTED
+
+
 def test_discover_urls_marca_revisao_quando_fraco(session, monkeypatch):
     monkeypatch.setattr(
         disc, "fetch_piaui_municipalities", lambda *_a, **_k: [_ibge("Lugar Incerto", 2299999)]

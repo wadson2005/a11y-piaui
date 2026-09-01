@@ -156,7 +156,12 @@ def discover_urls(
     max_search_hits: int = 4,
     settings: Settings | None = None,
     provider: SearchProvider | None = None,
+    commit_each: bool = False,
 ) -> DiscoveryResult:
+    """Descobre URLs. Com ``commit_each=True`` grava apos cada municipio
+    (persistencia incremental -> a execucao pode ser retomada com
+    ``only_missing=True``).
+    """
     settings = settings or get_settings()
     provider = provider or (get_search_provider(settings) if use_search else None)
     threshold = settings.discovery_confidence_threshold
@@ -171,7 +176,7 @@ def discover_urls(
         stmt = stmt.where(Municipality.slug.in_(only_slugs))
 
     result = DiscoveryResult()
-    for municipality, site in session.execute(stmt):
+    for municipality, site in session.execute(stmt).all():
         if site.confirmation_status in _LOCKED_CONFIRMATION:
             result.manually_confirmed += site.confirmation_status == (
                 ConfirmationStatus.MANUALLY_CONFIRMED
@@ -233,13 +238,16 @@ def discover_urls(
         else:
             result.unresolved += 1
         logger.info(
-            "%s -> %s (score=%.2f, validacao=%s, confirmacao=%s)",
+            "[%03d] %s -> %s (score=%.2f, validacao=%s, confirmacao=%s)",
+            result.processed,
             municipality.name,
             site.url or "-",
             site.url_confidence or 0.0,
             site.last_check_status.value,
             site.confirmation_status.value,
         )
+        if commit_each:
+            session.commit()
 
     session.flush()
     return result

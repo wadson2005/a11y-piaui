@@ -122,6 +122,7 @@ def discovery_urls(
             only_slugs=slugs,
             only_missing=not all_,
             use_search=not no_search,
+            commit_each=True,  # persistencia incremental -> retomavel
         )
     console.print(
         f"[green]descoberta:[/green] {result.processed} processados | "
