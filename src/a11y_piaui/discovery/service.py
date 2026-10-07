@@ -282,7 +282,59 @@ def discover_urls(
             session.commit()
 
     session.flush()
+    demoted = _demote_shared_urls(session)
+    if demoted:
+        result.auto_selected = max(0, result.auto_selected - demoted)
+        result.needs_review += demoted
+        if commit_each:
+            session.commit()
     return result
+
+
+def _host_key(url: str | None) -> str | None:
+    from urllib.parse import urlparse  # noqa: PLC0415
+
+    host = (urlparse(url).hostname or "").lower() if url else ""
+    return host.removeprefix("www.") or None
+
+
+def _demote_shared_urls(session: Session) -> int:
+    """Uma mesma URL nao pode ser o portal de dois municipios.
+
+    Sites ``AUTO_SELECTED`` cujo dominio (final ou solicitado) coincide com o de
+    outro municipio voltam para ``NEEDS_MANUAL_REVIEW``. Confirmacoes manuais
+    nao sao alteradas. Retorna quantos sites foram rebaixados.
+    """
+    rows = session.execute(
+        select(Municipality, MunicipalitySite).join(
+            MunicipalitySite, MunicipalitySite.municipality_id == Municipality.id
+        )
+    ).all()
+    considered = {ConfirmationStatus.AUTO_SELECTED, ConfirmationStatus.MANUALLY_CONFIRMED}
+    owners: dict[str, set[int]] = {}
+    for municipality, site in rows:
+        if site.confirmation_status not in considered:
+            continue
+        for key in {_host_key(site.final_url), _host_key(site.url)} - {None}:
+            owners.setdefault(key, set()).add(municipality.id)
+
+    demoted = 0
+    for municipality, site in rows:
+        if site.confirmation_status != ConfirmationStatus.AUTO_SELECTED:
+            continue
+        keys = {_host_key(site.final_url), _host_key(site.url)} - {None}
+        if any(len(owners.get(k, ())) > 1 for k in keys):
+            site.confirmation_status = ConfirmationStatus.NEEDS_MANUAL_REVIEW
+            site.needs_manual_review = True
+            site.collection_status = CollectionStatus.URL_UNCONFIRMED
+            note = "url compartilhada com outro municipio (revisar)"
+            site.notes = f"{site.notes}; {note}" if site.notes else note
+            demoted += 1
+            logger.warning("%s: URL %s compartilhada; enviado para revisao", municipality.name,
+                           site.url)
+    if demoted:
+        session.flush()
+    return demoted
 
 
 def _apply_best(

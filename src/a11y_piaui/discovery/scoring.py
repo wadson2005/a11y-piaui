@@ -6,6 +6,7 @@ detalhamento. O limiar de aceite vem de ``discovery_confidence_threshold``.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -20,12 +21,24 @@ _WEIGHTS = {
     "other_gov_br": 0.10,
     "looks_like_prefeitura": 0.15,
     "name_in_host": 0.10,
+    # Sem o nome do municipio no dominio, a URL pode ser de outro municipio ou de
+    # um agregador: fica abaixo do limiar e vai para revisao manual.
+    "name_not_in_host": -0.30,
+    # Dominio .gov.br de OUTRA UF (ex.: cristalandia.to.gov.br) nunca e do Piaui.
+    "other_uf_gov_br": -0.50,
     "ssl_valid": 0.10,
     "dns_ok_unreachable": -0.15,
     "is_camara": -0.25,
     "blocked_domain": -0.40,
     "not_a_site": -0.30,
 }
+
+
+# siglas das UFs exceto PI, para detectar dominios de prefeituras de outros estados
+_OTHER_UFS = (
+    "ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|rj|rn|rs|ro|rr|sc|sp|se|to"
+)
+_OTHER_UF_RE = re.compile(rf"\.({_OTHER_UFS})\.gov\.br$")
 
 
 @dataclass(slots=True)
@@ -49,6 +62,8 @@ def score_candidate(
 
     if host.endswith(".pi.gov.br"):
         breakdown["pi_gov_br"] = _WEIGHTS["pi_gov_br"]
+    elif _OTHER_UF_RE.search(host):
+        breakdown["other_uf_gov_br"] = _WEIGHTS["other_uf_gov_br"]
     elif host.endswith(".gov.br"):
         breakdown["other_gov_br"] = _WEIGHTS["other_gov_br"]
 
@@ -58,6 +73,8 @@ def score_candidate(
     tokens = {domain_token(municipality_name), short_token(municipality_name)}
     if any(tok and tok in host.replace(".", "") for tok in tokens):
         breakdown["name_in_host"] = _WEIGHTS["name_in_host"]
+    elif host:
+        breakdown["name_not_in_host"] = _WEIGHTS["name_not_in_host"]
 
     if validation.ssl_valid and validation.reachable:
         breakdown["ssl_valid"] = _WEIGHTS["ssl_valid"]
