@@ -2,6 +2,7 @@
 SiteEvaluation / RuleResult / RuleResultNode (e, em ultima instancia, do bruto).
 """
 
+from a11y_piaui.metrics.presence import PresenceReport, presence_report
 from a11y_piaui.metrics.queries import (
     compare_runs,
     municipality_history,
@@ -18,4 +19,6 @@ __all__ = [
     "municipality_history",
     "compare_runs",
     "wcag_breakdown",
+    "presence_report",
+    "PresenceReport",
 ]

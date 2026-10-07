@@ -8,6 +8,7 @@ para conter o crescimento de memoria em execucoes longas.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -26,6 +27,11 @@ class BrowserManager:
         self._playwright = None
         self._browser = None
         self._evals_since_restart = 0
+        # Paginas em uso e condicao para coordenar o reinicio com avaliacoes
+        # concorrentes: o navegador so e fechado quando nenhuma pagina esta aberta.
+        self._active_pages = 0
+        self._restarting = False
+        self._cond = asyncio.Condition()
 
     async def __aenter__(self) -> BrowserManager:
         await self._start()
@@ -57,28 +63,71 @@ class BrowserManager:
                 await self._playwright.stop()
                 self._playwright = None
 
-    async def _maybe_restart(self) -> None:
+    def _restart_due(self) -> bool:
         limit = self._settings.browser_restart_every
-        if limit and self._evals_since_restart >= limit:
-            logger.info("reiniciando navegador apos %d avaliacoes", self._evals_since_restart)
-            await self.close()
-            await self._start()
-            self._evals_since_restart = 0
+        return bool(limit) and self._evals_since_restart >= limit
+
+    async def _acquire_slot(self) -> None:
+        """Reserva uma pagina; se o reinicio estiver pendente, executa-o com seguranca.
+
+        Garante que o navegador nunca e fechado com paginas de outras avaliacoes
+        abertas (o que as faria falhar com ``browser_error``) e que apenas uma
+        tarefa realiza o reinicio.
+        """
+        async with self._cond:
+            while True:
+                if self._restarting:
+                    await self._cond.wait()
+                    continue
+                if self._restart_due():
+                    self._restarting = True
+                    # drena: espera as paginas em andamento terminarem
+                    await self._cond.wait_for(lambda: self._active_pages == 0)
+                    try:
+                        logger.info(
+                            "reiniciando navegador apos %d avaliacoes", self._evals_since_restart
+                        )
+                        await self.close()
+                        await self._start()
+                        self._evals_since_restart = 0
+                    finally:
+                        self._restarting = False
+                        self._cond.notify_all()
+                    continue
+                self._active_pages += 1
+                return
+
+    async def _release_slot(self) -> None:
+        async with self._cond:
+            self._active_pages -= 1
+            self._evals_since_restart += 1
+            self._cond.notify_all()
 
     @asynccontextmanager
-    async def new_page(self) -> AsyncIterator:
-        """Contexto+pagina isolados para uma avaliacao. Fecha tudo ao sair."""
-        await self._maybe_restart()
-        if self._browser is None:
-            raise RuntimeError("BrowserManager nao iniciado (use 'async with').")
+    async def new_page(self, *, ignore_https_errors: bool = False) -> AsyncIterator:
+        """Contexto+pagina isolados para uma avaliacao. Fecha tudo ao sair.
 
+        ``ignore_https_errors=True`` so e usado na reavaliacao de sites com
+        certificado invalido (ver ``ssl_fallback``).
+        """
+        await self._acquire_slot()
+        try:
+            if self._browser is None:
+                raise RuntimeError("BrowserManager nao iniciado (use 'async with').")
+            async with self._isolated_page(ignore_https_errors) as page:
+                yield page
+        finally:
+            await self._release_slot()
+
+    @asynccontextmanager
+    async def _isolated_page(self, ignore_https_errors: bool = False) -> AsyncIterator:
         context = await self._browser.new_context(
             user_agent=self._settings.user_agent,
             viewport={
                 "width": self._settings.viewport_width,
                 "height": self._settings.viewport_height,
             },
-            ignore_https_errors=False,
+            ignore_https_errors=ignore_https_errors,
             java_script_enabled=True,
             locale="pt-BR",
         )
@@ -87,7 +136,6 @@ class BrowserManager:
         try:
             yield page
         finally:
-            self._evals_since_restart += 1
             try:
                 await context.close()
             except Exception as exc:  # noqa: BLE001

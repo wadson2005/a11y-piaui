@@ -16,7 +16,8 @@ logger = get_logger(__name__)
 
 _EVAL_COLUMNS = [
     "ibge_code", "municipio", "slug", "status", "site_confirmation_status",
-    "requested_url", "final_url", "http_status", "duration_ms", "attempts", "axe_version",
+    "requested_url", "final_url", "http_status", "ssl_invalid", "duration_ms", "attempts",
+    "axe_version",
     "violations_count", "incomplete_count", "passes_count", "inapplicable_count",
     "violation_nodes_count", "error_type",
 ]
@@ -47,6 +48,7 @@ def _eval_rows(session: Session, run_id: int) -> list[dict]:
                 "requested_url": ev.requested_url or "",
                 "final_url": ev.final_url or "",
                 "http_status": ev.http_status if ev.http_status is not None else "",
+                "ssl_invalid": int(bool(ev.ssl_invalid)),
                 "duration_ms": ev.duration_ms if ev.duration_ms is not None else "",
                 "attempts": ev.attempts,
                 "axe_version": ev.axe_version or "",
@@ -102,22 +104,31 @@ def export_run_results(
 ) -> list[Path]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    from a11y_piaui.metrics.presence import PRESENCE_COLUMNS, presence_report
+
     evals = _eval_rows(session, run_id)
     rules = _rule_rows(session, run_id)
+    presence = presence_report(session, run_id).rows
     paths: list[Path] = []
 
     if fmt == "json":
         eval_path = out_dir / f"run_{run_id}_evaluations.json"
         rule_path = out_dir / f"run_{run_id}_rules.json"
+        pres_path = out_dir / f"run_{run_id}_presenca.json"
         eval_path.write_text(json.dumps(evals, ensure_ascii=False, indent=2), encoding="utf-8")
         rule_path.write_text(json.dumps(rules, ensure_ascii=False, indent=2), encoding="utf-8")
-        paths += [eval_path, rule_path]
+        pres_path.write_text(
+            json.dumps(presence, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        paths += [eval_path, rule_path, pres_path]
     elif fmt == "csv":
         eval_path = out_dir / f"run_{run_id}_evaluations.csv"
         rule_path = out_dir / f"run_{run_id}_rules.csv"
+        pres_path = out_dir / f"run_{run_id}_presenca.csv"
         _write_csv(eval_path, _EVAL_COLUMNS, evals)
         _write_csv(rule_path, _RULE_COLUMNS, rules)
-        paths += [eval_path, rule_path]
+        _write_csv(pres_path, PRESENCE_COLUMNS, presence)
+        paths += [eval_path, rule_path, pres_path]
     else:
         raise ValueError(f"formato invalido: {fmt!r} (use csv ou json)")
 

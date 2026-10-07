@@ -82,3 +82,7 @@ class EvaluationOutcome:
 
     raw_payload: dict | None = None
     normalized: NormalizedAxeResult | None = None
+
+    # Certificado SSL invalido detectado na 1a tentativa; a avaliacao foi refeita
+    # ignorando o erro de certificado (ver config.ssl_fallback).
+    ssl_invalid: bool = False

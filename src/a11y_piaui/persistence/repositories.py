@@ -157,6 +157,7 @@ class EvaluationRepository:
         return {
             "crawler_concurrency": s.crawler_concurrency,
             "page_load_timeout_ms": s.page_load_timeout_ms,
+            "load_state_timeout_ms": s.load_state_timeout_ms,
             "evaluation_timeout_ms": s.evaluation_timeout_ms,
             "settle_ms": s.settle_ms,
             "nav_retries": s.nav_retries,
@@ -169,6 +170,9 @@ class EvaluationRepository:
             "node_html_max_chars": s.node_html_max_chars,
             "raw_storage": s.raw_storage.value,
             "axe_core_version": s.axe_core_version,
+            "axe_run_tags": list(s.axe_run_tags),
+            "browser_restart_every": s.browser_restart_every,
+            "ssl_fallback": s.ssl_fallback,
             "scope": "homepage",
         }
 
@@ -254,6 +258,7 @@ class EvaluationRepository:
             axe_version=outcome.axe_version,
             user_agent=outcome.user_agent,
             viewport=outcome.viewport,
+            ssl_invalid=outcome.ssl_invalid,
             violations_count=normalized.violations_count if normalized else None,
             incomplete_count=normalized.incomplete_count if normalized else None,
             passes_count=normalized.passes_count if normalized else None,

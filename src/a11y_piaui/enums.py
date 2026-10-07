@@ -113,6 +113,24 @@ class SiteEvaluationStatus(str, Enum):
         return self is SiteEvaluationStatus.SUCCESS
 
 
+class PresenceCategory(str, Enum):
+    """Situacao final de cada municipio para a analise de presenca digital.
+
+    Classificacao do pesquisador (camada de interpretacao), derivada das
+    avaliacoes de uma execucao e de suas repescagens (``retry-failed``).
+    """
+
+    AVALIADO = "avaliado"                          # (a) portal avaliado pelo axe-core
+    SEM_SITE = "sem_site_identificado"             # (b) nenhuma URL oficial encontrada
+    INDISPONIVEL = "indisponivel"                  # (c) falhou em >=2 tentativas, dias distintos
+    BLOQUEIO = "bloqueio_acesso_automatizado"      # (d) recusa o robo (verificar manualmente)
+    # Situacoes que devem ser resolvidas ANTES da analise final:
+    AGUARDA_2A_TENTATIVA = "indisponivel_aguarda_2a_tentativa"
+    URL_PENDENTE_REVISAO = "url_pendente_de_revisao"
+    ERRO_FERRAMENTA = "erro_da_ferramenta"         # falha do pipeline, nao do site
+    NAO_AVALIADO = "nao_avaliado_na_execucao"
+
+
 class ResultGroup(str, Enum):
     """Grupos de resultado do axe-core."""
 

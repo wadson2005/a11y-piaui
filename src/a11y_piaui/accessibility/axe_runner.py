@@ -64,6 +64,10 @@ class AxeRunner:
         if self._settings.store_passes:
             result_types += ["passes", "inapplicable"]
         return {
+            # Escopo metodologico: apenas regras com as tags WCAG configuradas
+            # (padrao: A/AA do WCAG 2.0 e 2.1). Sem isso o axe executa tambem
+            # regras "best-practice", que nao correspondem a criterios WCAG.
+            "runOnly": {"type": "tag", "values": list(self._settings.axe_run_tags)},
             "resultTypes": result_types,
             "reporter": "v2",
         }

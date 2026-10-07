@@ -33,7 +33,7 @@ def _seed_run(session, make_municipality, outcome_factory, axe_payload):
 def test_export_csv(session, make_municipality, outcome_factory, axe_payload, tmp_path):
     run_id = _seed_run(session, make_municipality, outcome_factory, axe_payload)
     paths = export_run_results(session, run_id, out_dir=tmp_path, fmt="csv")
-    assert len(paths) == 2
+    assert len(paths) == 3  # avaliacoes, regras e presenca digital
     eval_csv = next(p for p in paths if "evaluations" in p.name)
     rows = list(csv.DictReader(eval_csv.open(encoding="utf-8")))
     assert len(rows) == 2

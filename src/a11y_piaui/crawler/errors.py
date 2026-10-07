@@ -33,9 +33,14 @@ class CrawlError(Exception):
 _NET_PATTERNS: list[tuple[re.Pattern[str], SiteEvaluationStatus]] = [
     (re.compile(r"ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION_FAILED|getaddrinfo", re.I),
      SiteEvaluationStatus.DNS_ERROR),
-    (re.compile(r"ERR_CERT|SSL|ERR_SSL_PROTOCOL|CERT_", re.I), SiteEvaluationStatus.SSL_ERROR),
+    # Somente codigos de erro (case-sensitive): um padrao generico como "SSL" casava
+    # com a URL da mensagem (ex.: "...badssl.com") e classificava errado.
+    (re.compile(r"net::ERR_CERT_\w+|net::ERR_SSL_\w+|net::ERR_BAD_SSL_\w+|"
+                r"CERTIFICATE_VERIFY_FAILED|SSLError"),
+     SiteEvaluationStatus.SSL_ERROR),
     (re.compile(r"ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|"
-                r"ERR_CONNECTION_FAILED|ERR_ADDRESS_UNREACHABLE|ERR_NETWORK", re.I),
+                r"ERR_CONNECTION_FAILED|ERR_ADDRESS_UNREACHABLE|ERR_NETWORK|"
+                r"ERR_TUNNEL_CONNECTION_FAILED|ERR_PROXY_CONNECTION_FAILED", re.I),
      SiteEvaluationStatus.CONNECTION_ERROR),
     (re.compile(r"ERR_ABORTED|ERR_BLOCKED_BY|ERR_ACCESS_DENIED|ERR_HTTP2_PROTOCOL", re.I),
      SiteEvaluationStatus.BLOCKED),
@@ -43,7 +48,8 @@ _NET_PATTERNS: list[tuple[re.Pattern[str], SiteEvaluationStatus]] = [
                 r"page\.goto: Timeout", re.I),
      SiteEvaluationStatus.TIMEOUT),
     (re.compile(r"ERR_TOO_MANY_REDIRECTS", re.I), SiteEvaluationStatus.HTTP_ERROR),
-    (re.compile(r"Target (page|closed)|Browser closed|crash|Session closed", re.I),
+    (re.compile(r"Target (page|closed)|Browser closed|Target crashed|Page crashed|"
+                r"Session closed", re.I),
      SiteEvaluationStatus.BROWSER_ERROR),
 ]
 

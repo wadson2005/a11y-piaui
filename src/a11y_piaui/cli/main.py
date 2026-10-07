@@ -402,6 +402,64 @@ def metrics_summary(run_id: int | None = typer.Argument(None)) -> None:
     )
 
 
+@metrics_app.command("presenca")
+def metrics_presenca(
+    run_id: int | None = typer.Argument(None, help="Execucao principal (repescagens incluidas)."),
+    detalhes: bool = typer.Option(False, "--detalhes", help="Lista municipio a municipio."),
+) -> None:
+    """Classifica os municipios em: avaliado / sem site / indisponivel / bloqueio."""
+    from a11y_piaui.metrics import presence_report
+
+    with session_scope() as session:
+        rid = _resolve_run_id(session, run_id)
+        rep = presence_report(session, rid)
+
+    labels = {
+        "avaliado": "(a) portal avaliado",
+        "sem_site_identificado": "(b) sem portal identificado",
+        "indisponivel": "(c) indisponivel em 2 tentativas (dias distintos)",
+        "bloqueio_acesso_automatizado": "(d) bloqueio ao acesso automatizado",
+        "indisponivel_aguarda_2a_tentativa": "pendente: falhou 1x, rodar retry-failed outro dia",
+        "url_pendente_de_revisao": "pendente: URL nao confirmada (discovery review)",
+        "erro_da_ferramenta": "pendente: erro da ferramenta (reexecutar)",
+        "nao_avaliado_na_execucao": "pendente: nao avaliado nesta execucao",
+    }
+    total = len(rep.rows)
+    retries = rep.run_ids[1:] or "-"
+    table = Table(title=f"Presenca digital - execucao #{rid} (repescagens: {retries})")
+    table.add_column("categoria")
+    table.add_column("municipios", justify="right")
+    table.add_column("%", justify="right")
+    for key, n in rep.counts.items():
+        if n or not key.startswith(("indisponivel_", "url_", "erro_", "nao_")):
+            pct = f"{100 * n / total:.1f}" if total else "0.0"
+            table.add_row(labels.get(key, key), str(n), pct)
+    table.add_row("[dim]total[/dim]", str(total), "100.0")
+    console.print(table)
+    console.print(f"portais avaliados com certificado SSL invalido: {rep.ssl_invalid_count}")
+    if rep.pending:
+        console.print(
+            f"[yellow]{rep.pending} municipio(s) em situacao pendente: resolva antes da "
+            "analise final.[/yellow]"
+        )
+    if rep.counts.get("bloqueio_acesso_automatizado"):
+        console.print(
+            "[yellow]Bloqueios: confira cada caso em navegador comum e registre.[/yellow]"
+        )
+    if detalhes:
+        det = Table(title="Detalhe por municipio")
+        for col in ("municipio", "categoria", "status final", "http", "ssl inv.", "aval.",
+                    "dias c/ falha"):
+            det.add_column(col)
+        for r in rep.rows:
+            det.add_row(
+                r["municipio"], r["categoria"], r["status_final"] or "-",
+                str(r["http_status"] or "-"), "sim" if r["ssl_invalid"] else "",
+                str(r["avaliacoes"]), str(r["dias_distintos_com_falha"]),
+            )
+        console.print(det)
+
+
 @metrics_app.command("rules")
 def metrics_rules(
     run_id: int | None = typer.Argument(None),

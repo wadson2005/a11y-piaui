@@ -148,6 +148,83 @@ desenvolvimento, recriar o banco (`rm a11y_piaui.db && a11y-piaui db upgrade`).
 A garantia de "não sobrescrever resultados" é sobre linhas de `EvaluationRun` /
 `SiteEvaluation`, não sobre DDL.
 
+## ADR-012 — Escopo de regras do axe-core restrito ao WCAG 2.1 A/AA
+
+**Decisão.** `axe.run()` com `runOnly` pelas tags `wcag2a`, `wcag2aa`,
+`wcag21a`, `wcag21aa` (configurável em `AXE_RUN_TAGS`).
+
+**Justificativa.** Sem o filtro, o axe executa também ~30 regras
+`best-practice` (ex.: `region`, `landmark-one-main`, `page-has-heading-one`),
+que não são critérios WCAG, e regras do WCAG 2.2 (`target-size`). Elas
+inflariam as contagens de "violações do WCAG 2.1". A tag usada fica registrada
+no `config_snapshot` e no payload bruto (`toolOptions`).
+
+## ADR-013 — Reinício do navegador sem derrubar avaliações concorrentes
+
+**Decisão.** O reinício periódico (`BROWSER_RESTART_EVERY`) é coordenado por
+`asyncio.Condition`: novas páginas aguardam, as abertas terminam, e só então o
+navegador é fechado e reaberto, por uma única tarefa.
+
+**Justificativa.** Antes, com concorrência 4, o reinício fechava o navegador
+com até 3 páginas abertas, gerando `browser_error` artificiais.
+
+## ADR-014 — Orçamento de timeout coerente com os retries
+
+**Decisão.** Espera do evento `load` separada (`LOAD_STATE_TIMEOUT_MS`, 10 s) e
+`EVALUATION_TIMEOUT_MS` padrão 180 s, com validação na configuração de que o
+timeout total cobre todas as tentativas.
+
+**Justificativa.** Com 90 s totais e até ~61 s por tentativa, a 2ª/3ª
+tentativa era cortada e o site registrado como `timeout`.
+
+## ADR-015 — Pontuação de URLs: nome no domínio, UF e unicidade
+
+**Decisão.** Na pontuação: penalidade quando o nome do município não aparece no
+domínio (`name_not_in_host`, −0,30) e quando o domínio é `.gov.br` de outra UF
+(`other_uf_gov_br`, −0,50). Ao fim da descoberta, URLs `auto_selected` cujo
+domínio pertence a mais de um município voltam para `needs_manual_review`.
+
+**Justificativa.** A execução real selecionou automaticamente um agregador
+(prefeituras.org) para 3 municípios, a prefeitura de Cristalândia/TO para
+Cristalândia do Piauí e o portal de São José do Peixe para Campinas do Piauí.
+Portais legítimos cujo domínio não contém o nome (ex.: `pmt.pi.gov.br`) passam
+a exigir confirmação manual, o que é o comportamento desejado.
+
+## ADR-016 — Certificado SSL inválido: registrar e avaliar mesmo assim
+
+**Decisão.** Se a navegação falha por certificado inválido (`net::ERR_CERT_*`,
+`net::ERR_SSL_*`), a avaliação é refeita no mesmo município com
+`ignore_https_errors=True`; o resultado recebe `ssl_invalid = true`
+(coluna em `site_evaluations`, migração `0002`). Desligável com `SSL_FALLBACK=false`.
+
+**Justificativa.** O certificado inválido já é uma barreira (alerta de segurança
+antes do portal) e é reportado à parte; excluir esses portais enviesaria a
+amostra, pois municípios menores tendem a ter certificados mal configurados.
+O conteúdo avaliado é o mesmo que o cidadão vê ao prosseguir.
+
+**Correção associada.** A classificação de erros usava o padrão genérico `SSL`
+(sem distinção de maiúsculas), que casava com a URL presente na mensagem
+(ex.: `...badssl.com`). Passou a usar apenas códigos de erro do Chromium.
+
+## ADR-017 — Classificação de presença digital em quatro categorias
+
+**Decisão.** `metrics presenca <run>` (e o arquivo `run_<id>_presenca.csv` da
+exportação) classifica todos os municípios, combinando a execução com suas
+repescagens (`retry-failed`, via `parent_run_id`):
+
+| Categoria | Critério |
+|---|---|
+| (a) `avaliado` | homepage carregada e axe-core executado |
+| (b) `sem_site_identificado` | sem URL oficial, ou URL rejeitada na revisão |
+| (c) `indisponivel` | falha de acesso em ≥ 2 tentativas em dias distintos (UTC) |
+| (d) `bloqueio_acesso_automatizado` | `blocked` ou HTTP 401/403/429 — conferir manualmente |
+
+Situações transitórias, que devem estar zeradas na análise final:
+`indisponivel_aguarda_2a_tentativa`, `url_pendente_de_revisao` (avaliação sobre
+URL não confirmada), `erro_da_ferramenta` e `nao_avaliado_na_execucao`.
+Páginas com HTTP 404/5xx não entram nas métricas de acessibilidade (o axe
+estaria avaliando a página de erro).
+
 ## Pontos que dependem de decisão acadêmica
 
 1. **Confirmação da lista de 224 URLs.** A descoberta só chega a

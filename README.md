@@ -92,7 +92,11 @@ a11y-piaui metrics wcag
 a11y-piaui metrics municipio teresina
 a11y-piaui metrics compare 1 2
 
-# 7. Exportar
+# 7. Presença digital (4 categorias; inclui as repescagens da execução)
+a11y-piaui metrics presenca 1
+a11y-piaui metrics presenca 1 --detalhes
+
+# 8. Exportar (avaliações, regras e presença digital)
 a11y-piaui export run 1 --format csv
 ```
 
@@ -127,7 +131,13 @@ python scripts/fetch_axe_core.py 4.10.3   # baixa e fixa a versão em vendor/
   `blocked`, `browser_error`, `axe_failed`, …). A execução **não para**.
 - **Execução interrompida** (Ctrl+C, queda) → `evaluate resume <run_id>`.
 - **Muitos erros de rede** → `evaluate retry-failed <run_id>` cria nova execução
-  só com os que falharam, preservando o histórico.
+  só com os que falharam, preservando o histórico. **Rode a repescagem em outro
+  dia**: um município só é classificado como `indisponivel` após falhar em duas
+  tentativas em dias distintos (ver `metrics presenca`).
+- **Certificado SSL inválido** → o site é avaliado mesmo assim (ignorando o erro
+  de certificado) e marcado com `ssl_invalid`. Confira manualmente uma amostra:
+  o Chromium pode rejeitar cadeias incompletas que o Chrome desktop aceita.
+- **Banco criado antes desta versão** → `a11y-piaui db upgrade` (migração 0002).
 - **URL errada / mudou** → `discovery set-url <slug> <url>` e reavalie o
   município: `evaluate run --municipio <slug>`.
 

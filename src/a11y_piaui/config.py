@@ -11,7 +11,7 @@ from enum import Enum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -65,7 +65,11 @@ class Settings(BaseSettings):
     headless: bool = True
     crawler_concurrency: int = 4
     page_load_timeout_ms: int = 30_000
-    evaluation_timeout_ms: int = 90_000
+    # Espera adicional pelo evento 'load' apos 'domcontentloaded' (nao falha se estourar).
+    load_state_timeout_ms: int = 10_000
+    # Deve cobrir todas as tentativas: (nav_retries+1) * (page_load + load_state + settle)
+    # + backoff + execucao do axe. Validado em _check_timeout_budget.
+    evaluation_timeout_ms: int = 180_000
     settle_ms: int = 1_500
     nav_retries: int = 2
     retry_backoff_ms: int = 2_000
@@ -75,12 +79,21 @@ class Settings(BaseSettings):
         "Mozilla/5.0 (compatible; a11y-piaui-tcc/0.1; "
         "+pesquisa academica de acessibilidade WCAG)"
     )
+    # 0 = nunca reinicia. O reinicio espera as paginas abertas terminarem (ver browser.py).
     browser_restart_every: int = 50
+    # Certificado SSL invalido: registra o problema (ssl_invalid=True) e reavalia a
+    # pagina ignorando o erro de certificado, para nao perder os dados de acessibilidade.
+    ssl_fallback: bool = True
 
     # --- axe-core -----------------------------------------------------
     axe_core_version: str = "4.10.2"
     axe_js_path: Path = PROJECT_ROOT / "vendor" / "axe-core" / "axe.min.js"
     axe_cdn_url: str = "https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js"
+    # Escopo das regras executadas (axe.run -> runOnly por tag). Restringe a avaliacao
+    # aos criterios de niveis A e AA do WCAG 2.0/2.1, excluindo regras "best-practice"
+    # (que nao sao criterios WCAG) e regras exclusivas do WCAG 2.2.
+    # No .env, informe como JSON: AXE_RUN_TAGS=["wcag2a","wcag2aa","wcag21a","wcag21aa"]
+    axe_run_tags: tuple[str, ...] = ("wcag2a", "wcag2aa", "wcag21a", "wcag21aa")
 
     # --- Resultados brutos --------------------------------------------
     raw_storage: RawStorage = RawStorage.DB
@@ -103,6 +116,31 @@ class Settings(BaseSettings):
         if not 1 <= value <= 16:
             raise ValueError("crawler_concurrency deve estar entre 1 e 16 (carga responsavel)")
         return value
+
+    @field_validator("axe_run_tags")
+    @classmethod
+    def _non_empty_tags(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        tags = tuple(t.strip() for t in value if t and t.strip())
+        if not tags:
+            raise ValueError("axe_run_tags nao pode ser vazio (define o escopo WCAG da avaliacao)")
+        return tags
+
+    @model_validator(mode="after")
+    def _check_timeout_budget(self) -> Settings:
+        attempts = self.nav_retries + 1
+        per_attempt = self.page_load_timeout_ms + self.load_state_timeout_ms + self.settle_ms
+        backoff = sum(self.retry_backoff_ms * i for i in range(1, attempts))
+        needed = attempts * per_attempt + backoff
+        if self.ssl_fallback:
+            # 1a tentativa falha rapido no handshake; reserva uma navegacao extra
+            needed += per_attempt
+        if self.evaluation_timeout_ms < needed:
+            raise ValueError(
+                f"evaluation_timeout_ms={self.evaluation_timeout_ms} e menor que o necessario "
+                f"para {attempts} tentativas de navegacao ({needed} ms, sem contar o axe). "
+                "Aumente EVALUATION_TIMEOUT_MS ou reduza NAV_RETRIES/PAGE_LOAD_TIMEOUT_MS."
+            )
+        return self
 
     @field_validator("discovery_confidence_threshold")
     @classmethod

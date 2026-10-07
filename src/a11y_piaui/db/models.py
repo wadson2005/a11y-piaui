@@ -18,6 +18,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     Float,
     ForeignKey,
@@ -304,6 +305,10 @@ class SiteEvaluation(TimestampMixin, Base):
     axe_version: Mapped[str | None] = mapped_column(String(20))
     user_agent: Mapped[str | None] = mapped_column(String(400))
     viewport: Mapped[str | None] = mapped_column(String(20))
+    # Certificado SSL invalido (pagina avaliada ignorando o erro de certificado)
+    ssl_invalid: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0", nullable=False
+    )
 
     # Contagens agregadas (recalculaveis a partir dos dados brutos/normalizados;
     # materializadas aqui apenas para consulta rapida).
