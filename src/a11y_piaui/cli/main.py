@@ -198,6 +198,29 @@ def discovery_reject_url(
     console.print(f"[yellow]rejeitada[/yellow] {municipio} -> {url}")
 
 
+@discovery_app.command("confirm-auto")
+def discovery_confirm_auto(
+    min_score: float = typer.Option(
+        0.8, "--min-score", help="Confirma auto-selecionados com discovery_score >= este valor."
+    ),
+    source: str = typer.Option(
+        "confirmacao em lote (discovery_score)",
+        help="Registrado em confirmation_source para auditabilidade.",
+    ),
+) -> None:
+    """Confirma em lote URLs auto-selecionadas de alto score (sem revisao individual).
+
+    Reservado aos casos de alta confianca (nome do municipio no dominio +
+    .pi.gov.br + validacao HTTP). Casos duvidosos continuam exigindo
+    'discovery set-url' apos conferencia manual (ver 'discovery review').
+    """
+    from a11y_piaui.discovery.service import confirm_auto_selected
+
+    with session_scope() as session:
+        confirmed = confirm_auto_selected(session, min_score=min_score, source=source)
+    console.print(f"[green]{len(confirmed)}[/green] URLs confirmadas (score >= {min_score:.2f}).")
+
+
 @discovery_app.command("import-seed")
 def discovery_import_seed(csv_path: Path = typer.Argument(..., exists=True)) -> None:
     """Importa URLs manuais de um CSV (colunas: slug|ibge_code, url, [source])."""

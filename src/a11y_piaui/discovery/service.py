@@ -482,6 +482,40 @@ def _confirm_manual(
     candidate.reason = source
 
 
+def confirm_auto_selected(
+    session: Session, *, min_score: float, source: str = "confirmacao em lote (discovery_score)"
+) -> list[str]:
+    """Confirma em lote as URLs ``auto_selected`` com ``url_confidence >= min_score``.
+
+    Decisao do TCC: a verificacao manual individual e reservada aos "casos
+    duvidosos" (ver metodologia); candidatas com score alto (nome do municipio
+    no dominio + ``.pi.gov.br`` + validacao HTTP, sem penalidades do ADR-015)
+    usam a propria pontuacao, auditavel, como evidencia suficiente.
+
+    Retorna os slugs confirmados.
+    """
+    stmt = (
+        select(Municipality, MunicipalitySite)
+        .join(MunicipalitySite, MunicipalitySite.municipality_id == Municipality.id)
+        .where(
+            MunicipalitySite.confirmation_status == ConfirmationStatus.AUTO_SELECTED,
+            MunicipalitySite.url_confidence.is_not(None),
+            MunicipalitySite.url_confidence >= min_score,
+        )
+    )
+    confirmed: list[str] = []
+    for municipality, site in session.execute(stmt).all():
+        if not site.url:
+            continue
+        _confirm_manual(session, municipality, site.url, source=source)
+        confirmed.append(municipality.slug)
+    session.flush()
+    logger.info(
+        "confirmacao em lote: %d URLs confirmadas (score >= %.2f)", len(confirmed), min_score
+    )
+    return confirmed
+
+
 def list_for_review(session: Session, *, include_auto_selected: bool = False) -> list[dict]:
     wanted = {ConfirmationStatus.NEEDS_MANUAL_REVIEW, ConfirmationStatus.NO_URL}
     if include_auto_selected:

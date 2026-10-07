@@ -319,6 +319,69 @@ def test_reject_url_registra_e_limpa_catalogo(session, monkeypatch):
     assert cand.confirmed_at is not None
 
 
+def test_confirm_auto_selected_respeita_limiar_de_score(session, monkeypatch):
+    """Score alto -> confirmado em lote; score abaixo do limiar permanece intocado."""
+    monkeypatch.setattr(
+        disc, "fetch_piaui_municipalities",
+        lambda *_a, **_k: [_ibge("Teresina", 2211001), _ibge("Lugar Incerto", 2299999)],
+    )
+    disc.sync_ibge(session)
+    session.commit()
+
+    def fake_validate(url, settings, **_kw):
+        return UrlValidation(
+            url=url, status=CheckStatus.OK, reachable=True, http_status=200,
+            final_url=url, ssl_valid=True, looks_like_prefeitura=True,
+        )
+
+    monkeypatch.setattr(disc, "validate_url", fake_validate)
+    disc.discover_urls(session, use_search=False)
+    session.commit()
+
+    repo = disc.MunicipalityRepository(session)
+    teresina = repo.get_by_slug("teresina").site
+    incerto = repo.get_by_slug("lugar-incerto").site
+    assert teresina.url_confidence is not None and incerto.url_confidence is not None
+    # forca um score abaixo do limiar que sera usado no teste, sem mexer no de teresina
+    incerto.url_confidence = min(incerto.url_confidence, teresina.url_confidence - 0.01)
+    session.commit()
+
+    threshold = teresina.url_confidence
+    confirmed = disc.confirm_auto_selected(session, min_score=threshold, source="teste em lote")
+    session.commit()
+
+    assert confirmed == ["teresina"]
+    session.refresh(teresina)
+    session.refresh(incerto)
+    assert teresina.confirmation_status == ConfirmationStatus.MANUALLY_CONFIRMED
+    assert teresina.confirmation_source == "teste em lote"
+    assert teresina.confirmed_at is not None
+    assert incerto.confirmation_status == ConfirmationStatus.AUTO_SELECTED
+
+
+def test_confirm_auto_selected_ignora_quem_ja_esta_abaixo_do_limiar(session, monkeypatch):
+    monkeypatch.setattr(
+        disc, "fetch_piaui_municipalities", lambda *_a, **_k: [_ibge("Teresina", 2211001)]
+    )
+    disc.sync_ibge(session)
+    session.commit()
+    monkeypatch.setattr(
+        disc, "validate_url",
+        lambda url, settings, **_kw: UrlValidation(
+            url=url, status=CheckStatus.OK, reachable=True, http_status=200,
+            final_url=url, ssl_valid=True, looks_like_prefeitura=True,
+        ),
+    )
+    disc.discover_urls(session, use_search=False)
+    session.commit()
+
+    confirmed = disc.confirm_auto_selected(session, min_score=0.99)
+    session.commit()
+    assert confirmed == []
+    site = disc.MunicipalityRepository(session).get_by_slug("teresina").site
+    assert site.confirmation_status == ConfirmationStatus.AUTO_SELECTED
+
+
 def test_list_for_review(session, monkeypatch):
     monkeypatch.setattr(
         disc, "fetch_piaui_municipalities",
