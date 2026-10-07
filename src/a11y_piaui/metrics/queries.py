@@ -319,6 +319,16 @@ def wcag_breakdown(session: Session, run_id: int) -> list[dict]:
     return result
 
 
+def violations_per_site(session: Session, run_id: int) -> list[int]:
+    """Numero de violations de cada avaliacao com sucesso (para analise de dispersao)."""
+    rows = session.execute(
+        select(SiteEvaluation.violations_count).where(
+            SiteEvaluation.run_id == run_id, _success_filter()
+        )
+    ).scalars()
+    return [int(v or 0) for v in rows]
+
+
 def recompute_counts_from_raw(payload: dict) -> dict[str, int]:
     """Recalcula as contagens agregadas a partir do payload bruto do axe-core.
 
@@ -342,5 +352,6 @@ __all__ = [
     "municipality_history",
     "compare_runs",
     "wcag_breakdown",
+    "violations_per_site",
     "recompute_counts_from_raw",
 ]

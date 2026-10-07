@@ -599,6 +599,21 @@ def export_run(
         console.print(f"[green]->[/green] {p}")
 
 
+@export_app.command("charts")
+def export_charts(
+    run_id: int = typer.Argument(...),
+    out_dir: Path = typer.Option(Path("exports/figures")),
+) -> None:
+    """Gera as figuras (PNG, 300 DPI) do artigo: severidade, top regras,
+    WCAG, presenca digital e dispersao entre municipios."""
+    from a11y_piaui.reporting.charts import generate_all
+
+    with session_scope() as session:
+        paths = generate_all(session, run_id, out_dir)
+    for p in paths:
+        console.print(f"[green]->[/green] {p}")
+
+
 # ---------------------------------------------------------------------------
 def _maybe_override_concurrency(value: int | None) -> None:
     if value is None:
