@@ -21,7 +21,7 @@ from a11y_piaui.crawler.browser import BrowserManager
 from a11y_piaui.crawler.errors import classify_exception
 from a11y_piaui.db.base import session_scope
 from a11y_piaui.dto import EvaluationOutcome, EvaluationTarget
-from a11y_piaui.enums import EvaluationRunStatus, RunTrigger
+from a11y_piaui.enums import EvaluationRunStatus, RunTrigger, SiteEvaluationStatus
 from a11y_piaui.evaluation.site_evaluator import PlaywrightSiteEvaluator, SiteEvaluator
 from a11y_piaui.logging_conf import get_logger
 from a11y_piaui.persistence.repositories import EvaluationRepository, MunicipalityRepository
@@ -203,7 +203,11 @@ class EvaluationService:
             with session_scope(self._database_url) as session:
                 EvaluationRepository(session, self._settings).persist_outcome(run_id, outcome)
         except Exception:  # noqa: BLE001 - persistir falha nao pode derrubar a run
-            logger.exception("falha ao persistir %s (execucao continua)", outcome.target.slug)
+            logger.exception(
+                "falha ao persistir %s; gravando registro minimo de erro (execucao continua)",
+                outcome.target.slug,
+            )
+            self._persist_fallback(run_id, outcome)
             return
         counter["done"] += 1
         n = outcome.normalized
@@ -216,6 +220,37 @@ class EvaluationService:
             counter["done"], total, outcome.target.name, outcome.status.value,
             summary, outcome.duration_ms,
         )
+
+    def _persist_fallback(self, run_id: int, outcome: EvaluationOutcome) -> None:
+        """Ultimo recurso quando a gravacao normal falha (ex.: payload bruto
+        nao serializavel). Grava sem raw_payload/normalized, para nao repetir
+        a mesma falha, apenas para o municipio nao desaparecer do relatorio
+        da execucao nem ficar invisivel para 'retry-failed'."""
+        fallback = EvaluationOutcome(
+            target=outcome.target,
+            status=SiteEvaluationStatus.UNKNOWN_ERROR,
+            requested_url=outcome.requested_url,
+            final_url=outcome.final_url,
+            http_status=outcome.http_status,
+            started_at=outcome.started_at,
+            finished_at=outcome.finished_at,
+            duration_ms=outcome.duration_ms,
+            attempts=outcome.attempts,
+            error_type="persist_failed",
+            error_message=(
+                f"avaliacao concluida (status original={outcome.status.value}) mas "
+                "falhou ao persistir o resultado completo; ver logs para detalhe"
+            ),
+        )
+        try:
+            with session_scope(self._database_url) as session:
+                EvaluationRepository(session, self._settings).persist_outcome(run_id, fallback)
+        except Exception:  # noqa: BLE001 - mesmo o fallback pode falhar; nao ha mais o que tentar
+            logger.exception(
+                "fallback de persistencia tambem falhou para %s; municipio ficara "
+                "sem registro nesta execucao",
+                outcome.target.slug,
+            )
 
     async def _ensure_evaluator(self):
         if self._evaluator is not None:

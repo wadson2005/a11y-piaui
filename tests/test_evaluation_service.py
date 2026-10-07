@@ -91,6 +91,43 @@ async def test_persistencia_incremental_e_resume(session, make_municipality, axe
     assert resumed.run_id == first.run_id
 
 
+async def test_persistencia_falha_grava_fallback_em_vez_de_desaparecer(
+    session, make_municipality, axe_payload, monkeypatch
+):
+    """Regressao: antes, uma falha ao persistir um resultado (qualquer
+    motivo -- caso real: payload bruto do axe-core com objeto nao
+    serializavel) fazia o municipio sumir do relatorio da execucao: nem
+    sucesso, nem falha, invisivel para 'retry-failed'. Agora um registro
+    minimo de erro e gravado, para o municipio continuar retentavel."""
+    make_municipality("Teresina", url="https://teresina.pi.gov.br")
+    bocaina = make_municipality("Bocaina", url="https://bocaina.pi.gov.br")
+
+    from a11y_piaui.persistence import repositories as repo_mod
+
+    original = repo_mod.EvaluationRepository.persist_outcome
+    calls = {"n": 0}
+
+    def flaky_persist(self, run_id, outcome):  # noqa: ANN001
+        if outcome.target.slug == "bocaina" and calls["n"] == 0:
+            calls["n"] += 1
+            raise TypeError("Object of type Error is not JSON serializable")
+        return original(self, run_id, outcome)
+
+    monkeypatch.setattr(repo_mod.EvaluationRepository, "persist_outcome", flaky_persist)
+
+    fake = FakeEvaluator({}, axe_payload)
+    report = await EvaluationService(evaluator=fake).run_full()
+
+    assert report.total == 2
+    with session_scope() as s:
+        rows = s.query(SiteEvaluation).filter_by(run_id=report.run_id).all()
+        assert len(rows) == 2  # nenhum municipio sumiu
+        bocaina_row = next(r for r in rows if r.municipality_id == bocaina.id)
+        assert bocaina_row.status == SiteEvaluationStatus.UNKNOWN_ERROR
+        assert bocaina_row.error_type == "persist_failed"
+        assert "status original=success" in bocaina_row.error_message
+
+
 async def test_retry_failed_cria_nova_execucao(session, make_municipality, axe_payload):
     make_municipality("Teresina", url="https://teresina.pi.gov.br")
     make_municipality("Parnaiba", url="https://parnaiba.pi.gov.br")

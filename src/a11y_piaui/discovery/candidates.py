@@ -12,17 +12,24 @@ import unicodedata
 from a11y_piaui.enums import UrlSource
 
 
+def ascii_fold(name: str) -> str:
+    """Remove acentuacao e normaliza para minusculas ASCII.
+
+    Base comum a domain_token/short_token aqui e a slugify em discovery/ibge.py
+    (extraido para nao duplicar a mesma normalizacao NFKD em tres lugares).
+    """
+    normalized = unicodedata.normalize("NFKD", name)
+    return normalized.encode("ascii", "ignore").decode("ascii").lower()
+
+
 def domain_token(name: str) -> str:
     """'Olho D'Agua do Piaui' -> 'olhodaguadopiaui' (sem acento, so alfanumerico)."""
-    normalized = unicodedata.normalize("NFKD", name)
-    ascii_name = normalized.encode("ascii", "ignore").decode("ascii").lower()
-    return "".join(ch for ch in ascii_name if ch.isalnum())
+    return "".join(ch for ch in ascii_fold(name) if ch.isalnum())
 
 
 def short_token(name: str) -> str:
     """Remove conectivos ('sao joao do piaui' -> 'saojoao')."""
-    normalized = unicodedata.normalize("NFKD", name)
-    ascii_name = normalized.encode("ascii", "ignore").decode("ascii").lower()
+    ascii_name = ascii_fold(name)
     stop = {"de", "do", "da", "dos", "das", "e"}
     words = [w for w in ascii_name.replace("'", " ").split() if w and w not in stop]
     # remove sufixo geografico redundante ('piaui') quando ha mais de uma palavra
@@ -46,7 +53,11 @@ def heuristic_candidates(name: str) -> list[str]:
             continue
         add(f"{token}.pi.gov.br")
         add(f"www.{token}.pi.gov.br")
-        add(f"{token}pi.pi.gov.br")
+        # Padrao de dominio com sufixo UF redundante (ex.: teresinapi.pi.gov.br).
+        # So faz sentido quando o token NAO ja termina em "piaui" (domain_token
+        # mantem esse sufixo): aplicar aqui geraria "...piauipi.pi.gov.br".
+        if not token.endswith("piaui"):
+            add(f"{token}pi.pi.gov.br")
         add(f"pm{token}.pi.gov.br")
         add(f"prefeitura{token}.pi.gov.br")
         add(f"{token}.pi.gov.br".replace(".pi.gov.br", ".gov.br"))

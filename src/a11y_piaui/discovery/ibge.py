@@ -5,12 +5,12 @@ Documentacao: https://servicodados.ibge.gov.br/api/docs/localidades
 
 from __future__ import annotations
 
-import unicodedata
 from dataclasses import dataclass
 
 import httpx
 
 from a11y_piaui.config import Settings, get_settings
+from a11y_piaui.discovery.candidates import ascii_fold
 from a11y_piaui.logging_conf import get_logger
 
 logger = get_logger(__name__)
@@ -27,8 +27,7 @@ class IbgeMunicipality:
 
 def slugify(name: str) -> str:
     """'Sao Joao do Piaui' -> 'sao-joao-do-piaui' (ASCII, minusculo, hifens)."""
-    normalized = unicodedata.normalize("NFKD", name)
-    ascii_name = normalized.encode("ascii", "ignore").decode("ascii").lower()
+    ascii_name = ascii_fold(name)
     out = []
     for ch in ascii_name:
         if ch.isalnum():

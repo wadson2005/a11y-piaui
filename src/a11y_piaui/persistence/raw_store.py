@@ -27,8 +27,21 @@ class StoredRaw:
     sha256: str
 
 
+def _json_default(obj: object) -> str:
+    """Sanitiza valores nao serializaveis no payload bruto do axe-core.
+
+    Algumas regras do axe-core anexam um objeto ``Error`` do JavaScript a nos
+    de resultados 'incomplete' quando a checagem lanca uma excecao interna. O
+    Playwright repassa esse objeto como um valor Python que ``json.dumps`` nao
+    sabe serializar. Converte para string em vez de perder a avaliacao inteira.
+    """
+    return repr(obj)
+
+
 def _serialize(payload: dict) -> tuple[bytes, bytes, int, str]:
-    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    data = json.dumps(
+        payload, ensure_ascii=False, separators=(",", ":"), default=_json_default
+    ).encode("utf-8")
     compressed = gzip.compress(data, compresslevel=6)
     digest = hashlib.sha256(data).hexdigest()
     return data, compressed, len(data), digest

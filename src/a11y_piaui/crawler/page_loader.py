@@ -45,7 +45,7 @@ async def load_homepage(page, url: str, settings: Settings | None = None) -> Nav
             # Espera 'load' e um breve "settle" para sites dependentes de JS,
             # sem falhar se nao ocorrer dentro do prazo.
             try:
-                await page.wait_for_load_state("load", timeout=settings.page_load_timeout_ms)
+                await page.wait_for_load_state("load", timeout=settings.load_state_timeout_ms)
             except Exception:  # noqa: BLE001
                 logger.debug("load nao concluiu no prazo para %s (seguindo)", url)
             if settings.settle_ms > 0:
@@ -73,11 +73,14 @@ async def load_homepage(page, url: str, settings: Settings | None = None) -> Nav
                 )
                 await asyncio.sleep(backoff)
                 continue
+            crawl_error.attempts = attempt
             raise crawl_error from exc
 
-    raise classify_exception(last_error) if last_error else CrawlError(
+    final_error = classify_exception(last_error) if last_error else CrawlError(
         SiteEvaluationStatus.UNKNOWN_ERROR, "navegacao falhou sem excecao registrada"
     )
+    final_error.attempts = attempts
+    raise final_error
 
 
 _RETRYABLE = {

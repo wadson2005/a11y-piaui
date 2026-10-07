@@ -40,3 +40,45 @@ def test_crawl_error_passthrough():
 def test_status_for_http():
     assert status_for_http(200) == SiteEvaluationStatus.SUCCESS
     assert status_for_http(503) == SiteEvaluationStatus.HTTP_ERROR
+
+
+def test_ssl_no_nome_do_host_nao_vira_ssl_error():
+    exc = RuntimeError("Page.goto: net::ERR_CONNECTION_REFUSED at https://expired.badssl.com/")
+    assert classify_exception(exc).status is SiteEvaluationStatus.CONNECTION_ERROR
+
+
+def test_certificado_expirado_e_ssl_error():
+    exc = RuntimeError("Page.goto: net::ERR_CERT_DATE_INVALID at https://x.pi.gov.br/")
+    assert classify_exception(exc).status is SiteEvaluationStatus.SSL_ERROR
+
+
+def test_crash_na_url_nao_vira_browser_error():
+    exc = RuntimeError("Page.goto: net::ERR_NAME_NOT_RESOLVED at https://crashcourse.pi.gov.br/")
+    assert classify_exception(exc).status is SiteEvaluationStatus.DNS_ERROR
+
+
+async def test_load_homepage_tenta_todas_as_vezes_e_registra_attempts(monkeypatch):
+    """Falha retryable deve esgotar nav_retries+1 tentativas e expor isso em
+    CrawlError.attempts (bug: esse numero se perdia e o banco sempre gravava 1,
+    mesmo quando 3 tentativas de navegacao haviam ocorrido)."""
+    from a11y_piaui import config as cfg
+    from a11y_piaui.crawler.page_loader import load_homepage
+
+    monkeypatch.setenv("NAV_RETRIES", "2")
+    monkeypatch.setenv("RETRY_BACKOFF_MS", "0")
+    cfg.get_settings.cache_clear()
+    settings = cfg.get_settings()
+
+    calls = {"n": 0}
+
+    class FakePage:
+        async def goto(self, url, wait_until=None, timeout=None):  # noqa: ANN001
+            calls["n"] += 1
+            raise RuntimeError(f"Page.goto: net::ERR_CONNECTION_TIMED_OUT at {url}")
+
+    with pytest.raises(CrawlError) as exc_info:
+        await load_homepage(FakePage(), "https://exemplo.pi.gov.br/", settings)
+
+    assert calls["n"] == settings.nav_retries + 1
+    assert exc_info.value.status is SiteEvaluationStatus.TIMEOUT
+    assert exc_info.value.attempts == settings.nav_retries + 1

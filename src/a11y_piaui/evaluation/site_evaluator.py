@@ -15,7 +15,7 @@ from a11y_piaui.accessibility.axe_runner import AxeRunner
 from a11y_piaui.accessibility.normalizer import normalize_axe_payload
 from a11y_piaui.config import Settings, get_settings
 from a11y_piaui.crawler.browser import BrowserManager
-from a11y_piaui.crawler.errors import classify_exception
+from a11y_piaui.crawler.errors import CrawlError, classify_exception
 from a11y_piaui.crawler.page_loader import load_homepage
 from a11y_piaui.dto import EvaluationOutcome, EvaluationTarget
 from a11y_piaui.enums import SiteEvaluationStatus
@@ -77,6 +77,7 @@ class PlaywrightSiteEvaluator:
                 error_type=crawl_error.error_type,
                 message=crawl_error.message,
                 http_status=crawl_error.http_status,
+                attempts=getattr(crawl_error, "attempts", 1),
             )
 
         outcome.duration_ms = int((time.perf_counter() - t0) * 1000)
@@ -86,8 +87,36 @@ class PlaywrightSiteEvaluator:
     async def _evaluate_inner(
         self, target: EvaluationTarget, started: datetime, viewport: str
     ) -> EvaluationOutcome:
+        try:
+            return await self._evaluate_once(target, started, viewport)
+        except CrawlError as exc:
+            if exc.status is not SiteEvaluationStatus.SSL_ERROR or not self._settings.ssl_fallback:
+                raise
+            ssl_message = exc.message
+        # Certificado invalido: o cidadao ve um alerta de seguranca antes do portal.
+        # Registra-se a condicao e avalia-se o conteudo ignorando o erro de certificado.
+        logger.info("%s: certificado SSL invalido; reavaliando ignorando o erro", target.slug)
+        outcome = await self._evaluate_once(
+            target, started, viewport, ignore_https_errors=True
+        )
+        outcome.ssl_invalid = True
+        note = f"certificado SSL invalido (avaliado ignorando o erro): {ssl_message}"
+        outcome.error_message = (
+            f"{outcome.error_message} | {note}" if outcome.error_message else note
+        )[:4000]
+        outcome.attempts += 1
+        return outcome
+
+    async def _evaluate_once(
+        self,
+        target: EvaluationTarget,
+        started: datetime,
+        viewport: str,
+        *,
+        ignore_https_errors: bool = False,
+    ) -> EvaluationOutcome:
         assert target.url is not None
-        async with self._browser.new_page() as page:
+        async with self._browser.new_page(ignore_https_errors=ignore_https_errors) as page:
             nav = await load_homepage(page, target.url, self._settings)
             try:
                 payload = await self._axe.run(page)
@@ -149,6 +178,7 @@ class PlaywrightSiteEvaluator:
         error_type: str,
         message: str,
         http_status: int | None = None,
+        attempts: int = 1,
     ) -> EvaluationOutcome:
         return EvaluationOutcome(
             target=target,
@@ -160,4 +190,5 @@ class PlaywrightSiteEvaluator:
             error_type=error_type,
             error_message=message[:4000],
             viewport=viewport,
+            attempts=attempts,
         )

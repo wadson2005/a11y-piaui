@@ -21,6 +21,32 @@ def test_upsert_ibge_idempotente(session):
     assert repo.get_by_slug("teresina").site is not None
 
 
+def test_raw_result_store_sanitiza_objeto_nao_serializavel():
+    """Reproduz o payload que o axe-core gera quando uma regra lanca erro
+    interno: um no de 'incomplete' com um objeto Error embutido, que o
+    Playwright repassa como objeto Python nao serializavel via json.dumps.
+    Antes da correcao, isso derrubava a persistencia inteira (sem registrar
+    nem sucesso nem falha para o municipio)."""
+
+    class FakeJsError:
+        def __repr__(self) -> str:
+            return "Error: alguma falha interna da regra do axe-core"
+
+    payload = {
+        "violations": [],
+        "incomplete": [{"id": "color-contrast", "nodes": [], "error": FakeJsError()}],
+        "passes": [],
+        "inapplicable": [],
+    }
+
+    store = RawResultStore()
+    stored = store.store(payload, run_id=1, ibge_code=2200001)
+    assert stored.payload_gzip is not None
+
+    restored = RawResultStore.load(stored.payload_gzip, None)
+    assert "Error: alguma falha interna" in restored["incomplete"][0]["error"]
+
+
 def test_persist_outcome_grava_bruto_e_normalizado(session, make_municipality, outcome_factory,
                                                    axe_payload):
     municipality = make_municipality("Teresina")
