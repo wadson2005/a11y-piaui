@@ -14,8 +14,8 @@ from collections.abc import Sequence
 
 from alembic import op
 
-from a11y_piaui.db.base import Base
 from a11y_piaui.db import models  # noqa: F401 - registra tabelas
+from a11y_piaui.db.base import Base
 
 revision: str = "0001"
 down_revision: str | None = None

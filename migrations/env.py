@@ -8,8 +8,8 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from a11y_piaui.config import get_settings
-from a11y_piaui.db.base import Base
 from a11y_piaui.db import models  # noqa: F401 - registra as tabelas no metadata
+from a11y_piaui.db.base import Base
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
