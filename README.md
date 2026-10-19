@@ -98,7 +98,16 @@ a11y-piaui metrics presenca 1 --detalhes
 
 # 8. Exportar (avaliações, regras e presença digital)
 a11y-piaui export run 1 --format csv
+
+# 9. Figuras do artigo (PNG, 300 DPI) e painel HTML acessível
+a11y-piaui export charts 1        # -> exports/figures/run_1_*.png
+a11y-piaui export dashboard 1     # -> exports/dashboard/run_1.html
 ```
+
+O painel é um HTML autocontido (abre sem servidor) gerado pelas mesmas consultas
+da CLI. Cada gráfico tem descrição textual gerada a partir dos dados e uma tabela
+completa logo abaixo; as tabelas funcionam sem JavaScript (o script só acrescenta
+ordenação e filtro).
 
 Saída aproximada de `evaluate run`:
 

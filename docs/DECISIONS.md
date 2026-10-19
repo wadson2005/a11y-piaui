@@ -225,6 +225,24 @@ URL não confirmada), `erro_da_ferramenta` e `nao_avaliado_na_execucao`.
 Páginas com HTTP 404/5xx não entram nas métricas de acessibilidade (o axe
 estaria avaliando a página de erro).
 
+## ADR-018 — Painel HTML acessível gerado pelo pipeline
+
+**Decisão.** `export dashboard <run>` gera um único HTML autocontido a partir de
+`metrics/queries.py` e `metrics/presence.py` (sem agregação própria), em vez de
+um painel com servidor ou biblioteca de gráficos.
+
+- **Rastreabilidade:** o painel é refeito por comando a partir do banco; o
+  rodapé registra a execução e o momento da geração.
+- **Acessibilidade (o próprio objeto do TCC):** gráficos em HTML/CSS com
+  `role="img"` + `aria-label`, descrição textual visível gerada dos dados e
+  tabela equivalente; tabelas com `caption`, `th scope` e `aria-sort`;
+  severidade sempre em texto, não só em cor; funciona sem JavaScript.
+- **Sem nova dependência.** Fontes Atkinson Hyperlegible via Google Fonts, com
+  fallback do sistema quando offline.
+
+**Limitação.** Assim como as figuras, as métricas são de uma única execução; as
+repescagens (`retry-failed`) só entram na classificação de presença.
+
 ## Pontos que dependem de decisão acadêmica
 
 1. **Confirmação da lista de 224 URLs.** A descoberta só chega a

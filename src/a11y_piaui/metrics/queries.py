@@ -172,6 +172,8 @@ def top_rules(
             RuleResult.rule_id,
             func.max(RuleResult.impact),
             func.max(RuleResult.description),
+            func.max(RuleResult.help),
+            func.max(RuleResult.help_url),
             func.count(func.distinct(SiteEvaluation.municipality_id)),
             func.coalesce(func.sum(RuleResult.nodes_count), 0),
         )
@@ -188,12 +190,14 @@ def top_rules(
         stmt = stmt.limit(limit)
 
     out: list[dict] = []
-    for rule_id, impact, description, sites, nodes in session.execute(stmt):
+    for rule_id, impact, description, help_text, help_url, sites, nodes in session.execute(stmt):
         out.append(
             {
                 "rule_id": rule_id,
                 "impact": impact,
                 "description": description,
+                "help": help_text,
+                "help_url": help_url,
                 "sites_affected": int(sites),
                 "pct_sites": round(100 * sites / total_success, 1) if total_success else 0.0,
                 "total_nodes": int(nodes),
@@ -329,6 +333,30 @@ def violations_per_site(session: Session, run_id: int) -> list[int]:
     return [int(v or 0) for v in rows]
 
 
+def site_results(session: Session, run_id: int) -> dict[str, dict[str, int]]:
+    """Contagens de cada avaliacao com sucesso, indexadas pelo slug do municipio."""
+    rows = session.execute(
+        select(
+            Municipality.slug,
+            SiteEvaluation.violations_count,
+            SiteEvaluation.violation_nodes_count,
+            SiteEvaluation.incomplete_count,
+            SiteEvaluation.passes_count,
+        )
+        .join(Municipality, Municipality.id == SiteEvaluation.municipality_id)
+        .where(SiteEvaluation.run_id == run_id, _success_filter())
+    ).all()
+    return {
+        slug: {
+            "violations": int(v or 0),
+            "violation_nodes": int(n or 0),
+            "incomplete": int(i or 0),
+            "passes": int(p or 0),
+        }
+        for slug, v, n, i, p in rows
+    }
+
+
 def recompute_counts_from_raw(payload: dict) -> dict[str, int]:
     """Recalcula as contagens agregadas a partir do payload bruto do axe-core.
 
@@ -353,5 +381,6 @@ __all__ = [
     "compare_runs",
     "wcag_breakdown",
     "violations_per_site",
+    "site_results",
     "recompute_counts_from_raw",
 ]

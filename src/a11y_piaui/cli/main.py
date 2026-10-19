@@ -614,6 +614,24 @@ def export_charts(
         console.print(f"[green]->[/green] {p}")
 
 
+@export_app.command("dashboard")
+def export_dashboard_cmd(
+    run_id: int = typer.Argument(...),
+    out: Path | None = typer.Option(None, help="Padrao: exports/dashboard/run_<id>.html"),
+) -> None:
+    """Gera o painel HTML acessivel (tabelas, graficos descritos) de uma execucao."""
+    from a11y_piaui.reporting.dashboard import export_dashboard
+
+    out = out or Path("exports/dashboard") / f"run_{run_id}.html"
+    try:
+        with session_scope() as session:
+            path = export_dashboard(session, run_id, out)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    console.print(f"[green]->[/green] {path}")
+
+
 # ---------------------------------------------------------------------------
 def _maybe_override_concurrency(value: int | None) -> None:
     if value is None:
