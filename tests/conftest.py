@@ -29,6 +29,7 @@ def _isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("DISCOVERY_SEARCH_PROVIDER", "none")
     monkeypatch.setenv("DISCOVERY_REQUEST_DELAY_MS", "0")
     monkeypatch.setenv("SETTLE_MS", "0")
+    monkeypatch.setenv("HOST_MIN_INTERVAL_S", "0")
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
     _clear_caches()
     logging_conf._CONFIGURED = False

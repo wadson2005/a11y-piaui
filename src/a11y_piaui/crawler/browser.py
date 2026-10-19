@@ -63,6 +63,11 @@ class BrowserManager:
                 await self._playwright.stop()
                 self._playwright = None
 
+    @property
+    def browser_version(self) -> str | None:
+        """Versao do navegador em execucao (ex.: '151.0.7922.34')."""
+        return self._browser.version if self._browser is not None else None
+
     def _restart_due(self) -> bool:
         limit = self._settings.browser_restart_every
         return bool(limit) and self._evals_since_restart >= limit

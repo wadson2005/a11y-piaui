@@ -143,6 +143,10 @@ python scripts/fetch_axe_core.py 4.10.3   # baixa e fixa a versão em vendor/
   só com os que falharam, preservando o histórico. **Rode a repescagem em outro
   dia**: um município só é classificado como `indisponivel` após falhar em duas
   tentativas em dias distintos (ver `metrics presenca`).
+- **Vários portais no mesmo servidor** → acessos ao mesmo IP são feitos um por
+  vez, com `HOST_MIN_INTERVAL_S` (padrão 180 s) entre eles, para não acionar
+  bloqueio temporário do IP de origem (ADR-019). A execução completa leva
+  algumas horas; servidores diferentes continuam em paralelo.
 - **Certificado SSL inválido** → o site é avaliado mesmo assim (ignorando o erro
   de certificado) e marcado com `ssl_invalid`. Confira manualmente uma amostra:
   o Chromium pode rejeitar cadeias incompletas que o Chrome desktop aceita.

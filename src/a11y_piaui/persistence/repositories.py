@@ -156,6 +156,7 @@ class EvaluationRepository:
         s = self._settings
         return {
             "crawler_concurrency": s.crawler_concurrency,
+            "host_min_interval_s": s.host_min_interval_s,
             "page_load_timeout_ms": s.page_load_timeout_ms,
             "load_state_timeout_ms": s.load_state_timeout_ms,
             "evaluation_timeout_ms": s.evaluation_timeout_ms,

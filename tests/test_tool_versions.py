@@ -19,3 +19,8 @@ def test_playwright_version_unavailable_when_package_missing(monkeypatch) -> Non
 
     monkeypatch.setattr(service, "version", missing)
     assert service._tool_versions()["playwright"] == "unavailable"
+
+
+def test_browser_version_registered_when_known() -> None:
+    assert service._tool_versions("151.0.7922.34")["browser"] == "151.0.7922.34"
+    assert "browser" not in service._tool_versions()

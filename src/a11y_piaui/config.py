@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     browser: str = "chromium"
     headless: bool = True
     crawler_concurrency: int = 4
+    # Intervalo minimo (s) entre o fim de um acesso e o inicio do proximo a portais
+    # hospedados no mesmo servidor (mesmo IP). 0 desliga. Ver ADR-019.
+    host_min_interval_s: float = 180.0
     page_load_timeout_ms: int = 30_000
     # Espera adicional pelo evento 'load' apos 'domcontentloaded' (nao falha se estourar).
     load_state_timeout_ms: int = 10_000
@@ -115,6 +118,13 @@ class Settings(BaseSettings):
     def _sane_concurrency(cls, value: int) -> int:
         if not 1 <= value <= 16:
             raise ValueError("crawler_concurrency deve estar entre 1 e 16 (carga responsavel)")
+        return value
+
+    @field_validator("host_min_interval_s")
+    @classmethod
+    def _non_negative_interval(cls, value: float) -> float:
+        if value < 0:
+            raise ValueError("host_min_interval_s nao pode ser negativo")
         return value
 
     @field_validator("axe_run_tags")

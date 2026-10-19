@@ -243,6 +243,32 @@ um painel com servidor ou biblioteca de gráficos.
 **Limitação.** Assim como as figuras, as métricas são de uma única execução; as
 repescagens (`retry-failed`) só entram na classificação de presença.
 
+## ADR-019 — Espaçamento mínimo entre acessos ao mesmo servidor
+
+**Contexto.** Na execução 6 (2026-10-14), 44 dos 45 timeouts resolviam para o
+mesmo IP (endereço omitido). Na repescagem 7 (2026-10-19, concorrência 1), os
+dois primeiros portais desse servidor foram avaliados e **todos** os seguintes
+deram `ERR_CONNECTION_TIMED_OUT`; logo depois, os mesmos portais responderam
+HTTP 200 a uma requisição simples. Conclusão: o servidor bloqueia
+temporariamente o IP de origem após uma rajada de conexões (cada homepage no
+Chromium dispara dezenas de requisições). Sem tratamento, esses municípios
+seriam classificados erroneamente como `indisponivel`.
+
+**Decisão.** `HostThrottle` (`crawler/host_throttle.py`) agrupa os alvos pelo IP
+resolvido; em cada grupo há uma avaliação por vez e, entre o fim de uma e o
+início da próxima, ao menos `HOST_MIN_INTERVAL_S` segundos (padrão 180).
+Servidores diferentes seguem em paralelo (`CRAWLER_CONCURRENCY`). A espera fica
+fora do semáforo global e do `EVALUATION_TIMEOUT_MS`. O valor entra no
+`config_snapshot`.
+
+**Justificativa.** É desaceleração, não contorno: mesmo User-Agent
+identificado, mesmo IP, sem disfarce de navegador. Coerente com a regra de
+"respeitar limites razoáveis de requisições". Custo: a execução completa passa
+a durar aproximadamente (nº de portais do maior servidor) × 3 min.
+
+**Rastreabilidade associada.** `tool_versions` passa a registrar a versão do
+navegador (`browser`). Execuções até a 6 registraram `playwright: "unknown"`.
+
 ## Pontos que dependem de decisão acadêmica
 
 1. **Confirmação da lista de 224 URLs.** A descoberta só chega a

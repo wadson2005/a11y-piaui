@@ -20,6 +20,7 @@ from a11y_piaui import __version__
 from a11y_piaui.config import Settings, get_settings
 from a11y_piaui.crawler.browser import BrowserManager
 from a11y_piaui.crawler.errors import classify_exception
+from a11y_piaui.crawler.host_throttle import HostThrottle
 from a11y_piaui.db.base import session_scope
 from a11y_piaui.dto import EvaluationOutcome, EvaluationTarget
 from a11y_piaui.enums import EvaluationRunStatus, RunTrigger, SiteEvaluationStatus
@@ -40,12 +41,14 @@ class RunReport:
     skipped: int
 
 
-def _tool_versions() -> dict:
+def _tool_versions(browser_version: str | None = None) -> dict:
     versions = {
         "a11y_piaui": __version__,
         "python": platform.python_version(),
         "axe_core": get_settings().axe_core_version,
     }
+    if browser_version:
+        versions["browser"] = browser_version
     # O pacote playwright nao expoe __version__; a versao vem dos metadados
     # da distribuicao instalada.
     try:
@@ -132,7 +135,9 @@ class EvaluationService:
                         total_targets=len(targets),
                         label=label,
                         parent_run_id=parent_run_id,
-                        tool_versions=_tool_versions(),
+                        tool_versions=_tool_versions(
+                            self._own_browser.browser_version if self._own_browser else None
+                        ),
                     )
                 run_id = run.id
 
@@ -163,12 +168,15 @@ class EvaluationService:
         self, run_id: int, targets: list[EvaluationTarget], evaluator: SiteEvaluator
     ) -> EvaluationRunStatus:
         semaphore = asyncio.Semaphore(self._settings.crawler_concurrency)
+        throttle = HostThrottle(self._settings.host_min_interval_s)
         total = len(targets)
         counter = {"done": 0}
         aborted = False
 
         async def worker(index: int, target: EvaluationTarget) -> EvaluationOutcome:
-            async with semaphore:
+            # A espera pelo servidor fica fora do semaforo: nao ocupa vaga de quem
+            # pode avaliar outro servidor, nem conta no timeout da avaliacao.
+            async with throttle.slot(target.url), semaphore:
                 logger.info("[%03d/%03d] %s -> %s", index, total, target.name, target.url or "-")
                 try:
                     return await evaluator.evaluate(target)
