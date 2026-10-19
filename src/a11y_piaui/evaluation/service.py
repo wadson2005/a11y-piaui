@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import platform
 from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version
 
 from a11y_piaui import __version__
 from a11y_piaui.config import Settings, get_settings
@@ -45,11 +46,12 @@ def _tool_versions() -> dict:
         "python": platform.python_version(),
         "axe_core": get_settings().axe_core_version,
     }
+    # O pacote playwright nao expoe __version__; a versao vem dos metadados
+    # da distribuicao instalada.
     try:
-        import playwright  # noqa: PLC0415
-
-        versions["playwright"] = getattr(playwright, "__version__", "unknown")
-    except Exception:  # noqa: BLE001
+        versions["playwright"] = version("playwright")
+    except PackageNotFoundError:
+        logger.warning("pacote playwright nao encontrado; versao nao registrada")
         versions["playwright"] = "unavailable"
     return versions
 
