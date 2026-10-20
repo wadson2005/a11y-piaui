@@ -82,3 +82,56 @@ async def test_load_homepage_tenta_todas_as_vezes_e_registra_attempts(monkeypatc
     assert calls["n"] == settings.nav_retries + 1
     assert exc_info.value.status is SiteEvaluationStatus.TIMEOUT
     assert exc_info.value.attempts == settings.nav_retries + 1
+
+
+class _LoadedPage:
+    """Pagina que carrega com sucesso e devolve o titulo informado."""
+
+    def __init__(self, title: str, status: int = 200) -> None:
+        self._title = title
+        self._status = status
+        self.url = "https://exemplo.pi.gov.br/"
+        self.goto_calls = 0
+
+    async def goto(self, url, wait_until=None, timeout=None):  # noqa: ANN001
+        self.goto_calls += 1
+        return type("Resp", (), {"status": self._status})()
+
+    async def wait_for_load_state(self, state, timeout=None):  # noqa: ANN001
+        return None
+
+    async def wait_for_timeout(self, ms):  # noqa: ANN001
+        return None
+
+    async def title(self) -> str:
+        return self._title
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Um momento, por favor…", "Just a moment...", "Attention Required! | Cloudflare",
+     "  um momento, por favor"],
+)
+async def test_pagina_de_verificacao_anti_bot_vira_blocked_sem_retry(settings, title):
+    from a11y_piaui.crawler.page_loader import load_homepage
+
+    page = _LoadedPage(title, status=403)
+    with pytest.raises(CrawlError) as exc_info:
+        await load_homepage(page, page.url, settings)
+
+    assert exc_info.value.status is SiteEvaluationStatus.BLOCKED
+    assert exc_info.value.error_type == "bot_challenge"
+    assert exc_info.value.http_status == 403
+    assert page.goto_calls == 1
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Prefeitura Municipal de Altos / PI", "Home", "", "Notícias: um momento histórico"],
+)
+async def test_titulo_comum_nao_e_confundido_com_verificacao(settings, title):
+    from a11y_piaui.crawler.page_loader import load_homepage
+
+    page = _LoadedPage(title)
+    nav = await load_homepage(page, page.url, settings)
+    assert nav.http_status == 200

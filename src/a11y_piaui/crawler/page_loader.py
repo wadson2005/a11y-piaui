@@ -6,6 +6,7 @@ Escopo do TCC: apenas a homepage de cada portal. Nao ha seguimento de links.
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import dataclass
 
 from a11y_piaui.config import Settings, get_settings
@@ -14,6 +15,20 @@ from a11y_piaui.enums import SiteEvaluationStatus
 from a11y_piaui.logging_conf import get_logger
 
 logger = get_logger(__name__)
+
+
+# Titulos de telas de verificacao anti-bot (ex.: Cloudflare em pt-BR/en). Na
+# execucao 6, 46 portais devolveram "Um momento, por favor..." e foram
+# avaliados como se fossem a homepage.
+_BOT_CHALLENGE_TITLE = re.compile(
+    r"^\s*(um momento|just a moment|attention required|checking your browser|"
+    r"verificando (seu|o) navegador|ddos-guard)",
+    re.IGNORECASE,
+)
+
+
+def is_bot_challenge(title: str | None) -> bool:
+    return bool(title) and _BOT_CHALLENGE_TITLE.search(title) is not None
 
 
 @dataclass(slots=True)
@@ -58,6 +73,14 @@ async def load_homepage(page, url: str, settings: Settings | None = None) -> Nav
             except Exception:  # noqa: BLE001
                 title = None
 
+            if is_bot_challenge(title):
+                # O axe avaliaria a tela de verificacao, nao o portal (ADR-020).
+                raise CrawlError(
+                    SiteEvaluationStatus.BLOCKED,
+                    f"pagina de verificacao anti-bot em {final_url}: titulo {title!r}",
+                    error_type="bot_challenge",
+                    http_status=http_status,
+                )
             if http_status is not None and http_status >= 400:
                 logger.info("HTTP %s em %s (axe rodara mesmo assim)", http_status, final_url)
             return NavResult(final_url, http_status, title, attempts)

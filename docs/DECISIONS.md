@@ -269,6 +269,32 @@ a durar aproximadamente (nº de portais do maior servidor) × 3 min.
 **Rastreabilidade associada.** `tool_versions` passa a registrar a versão do
 navegador (`browser`). Execuções até a 6 registraram `playwright: "unknown"`.
 
+## ADR-020 — Página de verificação anti-bot não é avaliada
+
+**Contexto.** Na execução 6, 46 portais devolveram a tela "Um momento, por
+favor…" (verificação anti-bot) com a página carregada normalmente. O axe-core
+avaliou essa tela e os municípios entraram como `success` com 0 violações. Na
+execução 9 (com ADR-019), os mesmos portais carregaram a homepage real. **Os
+dados da execução 6 não devem ser usados.**
+
+**Decisão.** `load_homepage` verifica o título após o carregamento; se casar com
+um padrão conhecido de verificação (`Um momento`, `Just a moment`,
+`Attention Required`, `Checking your browser`, `Verificando seu navegador`,
+`DDoS-Guard`), lança `CrawlError(BLOCKED, error_type="bot_challenge")`. O axe
+não roda, não há retry, e o município cai em (d) `bloqueio_acesso_automatizado`
+(ADR-017).
+
+**O que não se faz.** Não se espera o desafio se resolver nem se tenta
+superá-lo: isso seria contornar a proteção do site. O carregamento já espera o
+evento `load` mais `SETTLE_MS`.
+
+**Validação.** Sobre os títulos gravados: 46/46 detectados na execução 6 e
+0 falsos positivos nos 222 sucessos da execução 9.
+
+**Limitação.** A detecção é por título; uma verificação com título diferente
+dos padrões passaria despercebida. Conferir títulos repetidos entre municípios
+antes da análise final.
+
 ## Pontos que dependem de decisão acadêmica
 
 1. **Confirmação da lista de 224 URLs.** A descoberta só chega a
