@@ -11,12 +11,15 @@ natureza, entao a ordem de leitura se mantem mesmo impresso em preto e branco.
 
 from __future__ import annotations
 
+import statistics
+from collections import Counter
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")  # execucao headless (CLI), sem display
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from a11y_piaui.metrics.presence import presence_report  # noqa: E402
@@ -26,14 +29,19 @@ from a11y_piaui.metrics.queries import (  # noqa: E402
     violations_per_site,
     wcag_breakdown,
 )
+from a11y_piaui.reporting.formatting import fmt_dec, fmt_int  # noqa: E402
 
 _DPI = 300
 _BLUE = "#2a78d6"  # slot categorico 1 da paleta validada (sequencial default)
 _MUTED = "#898781"  # ink muted (eixos/labels)
 _GRID = "#e1e0d9"  # gridline hairline
 _SEVERITY_ORDER = ["minor", "moderate", "serious", "critical"]
+# Rotulo em portugues + termo original do axe-core (rastreabilidade com a ferramenta).
 _SEVERITY_LABELS = {
-    "minor": "Minor", "moderate": "Moderate", "serious": "Serious", "critical": "Critical",
+    "minor": "Menor\n(minor)",
+    "moderate": "Moderado\n(moderate)",
+    "serious": "Grave\n(serious)",
+    "critical": "Crítico\n(critical)",
 }
 # Rampa sequencial (claro->escuro): leitura correta tambem em impressao P&B,
 # ao contrario de cores "status" nao-ordenadas.
@@ -48,6 +56,19 @@ def _new_fig(figsize: tuple[float, float] = (8, 5)):
     ax.spines["bottom"].set_color(_MUTED)
     ax.tick_params(colors=_MUTED)
     return fig, ax
+
+
+# Marcas de eixo com separador de milhar pt-BR (6000 -> 6.000).
+_THOUSANDS = FuncFormatter(lambda value, _pos: fmt_int(value))
+
+
+def _integer_counts(values: list[int]) -> tuple[list[int], list[int]]:
+    """Frequencia de cada inteiro de 0 ao maximo (inclui valores sem ocorrencia)."""
+    if not values:
+        return [], []
+    freq = Counter(values)
+    xs = list(range(max(values) + 1))
+    return xs, [freq.get(x, 0) for x in xs]
 
 
 def _save(fig, out_path: Path) -> Path:
@@ -71,13 +92,14 @@ def plot_severity_distribution(session: Session, run_id: int, out_path: Path) ->
 
     fig, ax = _new_fig((6, 4.5))
     bars = ax.bar(labels, values, color=_SEVERITY_COLORS, width=0.6)
-    ax.set_ylabel("Nos de DOM afetados")
-    ax.set_title("Distribuicao das violacoes por nivel de severidade")
+    ax.set_ylabel("Nós do DOM afetados")
+    ax.yaxis.set_major_formatter(_THOUSANDS)
+    ax.set_title("Distribuição das violações por nível de severidade")
     ax.yaxis.grid(True, color=_GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for bar, value in zip(bars, values, strict=True):
         ax.annotate(
-            f"{value:,}".replace(",", "."), (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+            fmt_int(value), (bar.get_x() + bar.get_width() / 2, bar.get_height()),
             ha="center", va="bottom", fontsize=9, color="#0b0b0b",
         )
     return _save(fig, out_path)
@@ -95,14 +117,14 @@ def plot_top_rules(session: Session, run_id: int, out_path: Path, *, limit: int 
 
     fig, ax = _new_fig((8, 0.45 * len(rows) + 1.5))
     bars = ax.barh(labels, values, color=_BLUE, height=0.6)
-    ax.set_xlabel("% dos sites avaliados com a violacao")
-    ax.set_title(f"Top {len(rows)} regras do axe-core mais recorrentes")
+    ax.set_xlabel("% dos portais avaliados com a violação")
+    ax.set_title(f"As {len(rows)} regras do axe-core mais recorrentes")
     ax.xaxis.grid(True, color=_GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.set_xlim(0, 100)
     for bar, value in zip(bars, values, strict=True):
         ax.annotate(
-            f"{value:.1f}%", (bar.get_width(), bar.get_y() + bar.get_height() / 2),
+            f"{fmt_dec(value)}%", (bar.get_width(), bar.get_y() + bar.get_height() / 2),
             ha="left", va="center", fontsize=9, color="#0b0b0b", xytext=(4, 0),
             textcoords="offset points",
         )
@@ -122,14 +144,15 @@ def plot_wcag_breakdown(session: Session, run_id: int, out_path: Path, *, limit:
 
     fig, ax = _new_fig((8, 0.45 * len(rows) + 1.5))
     bars = ax.barh(labels, values, color=_BLUE, height=0.6)
-    ax.set_xlabel("Nos de DOM afetados")
-    ax.set_title("Violacoes por criterio de sucesso do WCAG 2.1")
+    ax.set_xlabel("Nós do DOM afetados")
+    ax.xaxis.set_major_formatter(_THOUSANDS)
+    ax.set_title("Violações por critério de sucesso do WCAG 2.1")
     ax.xaxis.grid(True, color=_GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     max_val = max(values, default=0)
     for bar, value in zip(bars, values, strict=True):
         ax.annotate(
-            f"{value:,}".replace(",", "."), (bar.get_width(), bar.get_y() + bar.get_height() / 2),
+            fmt_int(value), (bar.get_width(), bar.get_y() + bar.get_height() / 2),
             ha="left", va="center", fontsize=9, color="#0b0b0b", xytext=(4, 0),
             textcoords="offset points",
         )
@@ -140,7 +163,7 @@ def plot_wcag_breakdown(session: Session, run_id: int, out_path: Path, *, limit:
 _PRESENCE_LABELS = {
     "avaliado": "Avaliado",
     "sem_site_identificado": "Sem portal\nidentificado",
-    "indisponivel": "Indisponivel\n(2 tentativas)",
+    "indisponivel": "Indisponível\n(2 tentativas)",
     "bloqueio_acesso_automatizado": "Bloqueio ao\nacesso automatizado",
 }
 
@@ -162,9 +185,9 @@ def plot_presence(session: Session, run_id: int, out_path: Path) -> Path:
 
     fig, ax = _new_fig((7.5, 5))
     bars = ax.bar(labels, values, color=_BLUE, width=0.6)
-    ax.set_ylabel("Numero de municipios")
+    ax.set_ylabel("Número de municípios")
     total = sum(counts.values())
-    ax.set_title(f"Presenca digital dos portais municipais (N={total})")
+    ax.set_title(f"Presença digital dos portais municipais (N={total})")
     ax.yaxis.grid(True, color=_GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for bar, value in zip(bars, values, strict=True):
@@ -176,29 +199,31 @@ def plot_presence(session: Session, run_id: int, out_path: Path) -> Path:
     return _save(fig, out_path)
 
 
-def plot_violations_histogram(
-    session: Session, run_id: int, out_path: Path, *, bins: int = 20
-) -> Path:
+def plot_violations_histogram(session: Session, run_id: int, out_path: Path) -> Path:
     """Dispersao do numero de violations por portal avaliado com sucesso.
 
     Suporta o objetivo "e" (comparar resultados entre municipios): mostra se
-    os problemas se concentram em poucos portais ou sao generalizados.
+    os problemas se concentram em poucos portais ou sao generalizados. O valor
+    e inteiro, entao cada barra corresponde a um numero exato de violacoes.
     """
     values = violations_per_site(session, run_id)
+    xs, freqs = _integer_counts(values)
 
     fig, ax = _new_fig((7, 4.5))
-    ax.hist(values, bins=bins, color=_BLUE, edgecolor="white", linewidth=0.5)
+    ax.bar(xs, freqs, color=_BLUE, width=0.7)
     if values:
-        mean = sum(values) / len(values)
-        median = sorted(values)[len(values) // 2]
+        mean = statistics.mean(values)
+        median = statistics.median(values)
+        median_label = fmt_dec(median) if median % 1 else str(int(median))
         ax.axvline(mean, color="#d03b3b", linestyle="--", linewidth=1.2,
-                    label=f"media = {mean:.0f}")
+                    label=f"média = {fmt_dec(mean)}")
         ax.axvline(median, color="#0b0b0b", linestyle=":", linewidth=1.2,
-                    label=f"mediana = {median}")
+                    label=f"mediana = {median_label}")
         ax.legend(frameon=False, fontsize=9)
-    ax.set_xlabel("Numero de violations por portal")
-    ax.set_ylabel("Numero de municipios")
-    ax.set_title(f"Distribuicao de violations entre os portais avaliados (n={len(values)})")
+        ax.set_xticks(xs)
+    ax.set_xlabel("Número de violações por portal (regras distintas)")
+    ax.set_ylabel("Número de municípios")
+    ax.set_title(f"Distribuição das violações entre os portais avaliados (n={len(values)})")
     ax.yaxis.grid(True, color=_GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     return _save(fig, out_path)

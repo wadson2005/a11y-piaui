@@ -92,3 +92,17 @@ def test_generate_all_produz_cinco_figuras(session, make_municipality, outcome_f
     paths = charts.generate_all(session, run_id, tmp_path)
     assert len(paths) == 5
     assert all(_is_valid_png(p) for p in paths)
+
+
+def test_integer_counts_inclui_valores_sem_ocorrencia():
+    xs, freqs = charts._integer_counts([0, 2, 2, 4])
+    assert xs == [0, 1, 2, 3, 4]
+    assert freqs == [1, 0, 2, 0, 1]
+    assert charts._integer_counts([]) == ([], [])
+
+
+def test_rotulos_das_figuras_em_portugues():
+    assert charts._SEVERITY_LABELS["critical"] == "Crítico\n(critical)"
+    assert charts._PRESENCE_LABELS["indisponivel"].startswith("Indisponível")
+    assert charts.fmt_dec(95.9) == "95,9"
+    assert charts.fmt_int(6544) == "6.544"

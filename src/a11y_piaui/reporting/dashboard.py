@@ -42,6 +42,7 @@ from a11y_piaui.metrics.queries import (
     violations_per_site,
     wcag_breakdown,
 )
+from a11y_piaui.reporting.formatting import fmt_dec, fmt_int
 
 logger = get_logger(__name__)
 
@@ -100,14 +101,6 @@ def collect(session: Session, run_id: int) -> DashboardData:
 # ---------------------------------------------------------------------------
 # Formatacao (pt-BR)
 # ---------------------------------------------------------------------------
-def fmt_int(value: int | float) -> str:
-    return f"{int(value):,}".replace(",", ".")
-
-
-def fmt_dec(value: float, digits: int = 1) -> str:
-    return f"{value:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
-
-
 def fmt_pct(part: float, total: float) -> str:
     return f"{fmt_dec(100 * part / total)}%" if total else "0,0%"
 
