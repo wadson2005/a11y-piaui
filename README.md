@@ -14,6 +14,7 @@ comparações ao longo do tempo.
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Modelo de dados](docs/DATA_MODEL.md)
 - [Decisões técnicas (ADR)](docs/DECISIONS.md)
+- [Observações para a escrita do TCC](docs/OBSERVACOES_TCC.md)
 - [Limitações conhecidas](#limitações-conhecidas)
 
 ## Stack
