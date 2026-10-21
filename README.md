@@ -75,6 +75,8 @@ a11y-piaui discovery set-url teresina https://pmt.pi.gov.br --note "conferido no
 a11y-piaui discovery reject-url teresina https://errada.com --note "domínio de terceiros"
 #   ou em lote:
 a11y-piaui discovery import-seed data/municipios_piaui.seed.csv
+#   triagem por risco para conferir as URLs (nao altera o catalogo):
+a11y-piaui discovery audit-urls   # -> exports/auditoria_urls.csv
 
 # 4. Avaliar
 a11y-piaui evaluate run --limit 5       # validação controlada

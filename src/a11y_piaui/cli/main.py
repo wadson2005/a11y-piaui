@@ -243,6 +243,28 @@ def discovery_export_catalog(
     console.print(f"[green]{total}[/green] municipios exportados -> {out}")
 
 
+@discovery_app.command("audit-urls")
+def discovery_audit_urls(
+    out: Path = typer.Option(Path("exports/auditoria_urls.csv")),
+    host_interval: float = typer.Option(
+        10.0, help="Segundos entre requisicoes ao mesmo servidor (IP)."
+    ),
+) -> None:
+    """Triagem das URLs do catalogo por risco, para conferencia humana (nao altera nada)."""
+    from a11y_piaui.discovery.url_audit import Risk, audit_catalog, write_csv
+
+    with session_scope() as session:
+        rows = audit_catalog(session, host_interval_s=host_interval)
+    write_csv(rows, out)
+    table = Table(title=f"Auditoria das URLs ({len(rows)} municipios)")
+    table.add_column("risco")
+    table.add_column("municipios", justify="right")
+    for level in sorted(Risk, reverse=True):
+        table.add_row(level.name, str(sum(1 for r in rows if r.risk is level)))
+    console.print(table)
+    console.print(f"[green]->[/green] {out}")
+
+
 # ---------------------------------------------------------------------------
 # evaluate
 # ---------------------------------------------------------------------------

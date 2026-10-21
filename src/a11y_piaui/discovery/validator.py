@@ -40,6 +40,8 @@ class UrlValidation:
     is_camara: bool = False
     error: str | None = None
     notes: list[str] = field(default_factory=list)
+    # HTML da resposta (usado na auditoria das URLs: nome do municipio, CNPJ).
+    html: str | None = field(default=None, repr=False)
 
 
 def _extract_title(html: str) -> str | None:
@@ -93,6 +95,7 @@ def _probe(
 
         content_type = resp.headers.get("content-type", "").lower()
         if "html" in content_type or content_type == "":
+            result.html = resp.text
             title = _extract_title(resp.text)
             result.page_title = title
             haystack = f"{title or ''} {resp.text[:4000]}"

@@ -295,6 +295,36 @@ evento `load` mais `SETTLE_MS`.
 dos padrões passaria despercebida. Conferir títulos repetidos entre municípios
 antes da análise final.
 
+## ADR-021 — Triagem automática das URLs para conferência humana
+
+**Contexto.** 204 das 224 URLs foram confirmadas em lote pelo
+`discovery_score`, e uma delas (Campinas do Piauí) era o portal de outro
+município. Uma amostra com valor estatístico exigiria conferir cerca de 134
+URLs, então a decisão foi conferir todas, priorizando as suspeitas.
+
+**Decisão.** `discovery audit-urls` acessa a URL atual de cada município
+(requisição HTTP simples, intervalo por servidor via `HostThrottle`) e gera
+`exports/auditoria_urls.csv` ordenado por risco, com os motivos:
+
+| Risco | Motivos |
+|---|---|
+| ALTO | inacessível; HTTP ≥ 400; página de erro/provisória; título cita outro município; nome do município ausente da página |
+| MÉDIO | nome ausente do título ou do domínio; título repetido em outro município; subdomínio `transparencia.*`; sem HTTPS |
+| BAIXO | CNPJ repetido em outro município (costuma ser o da empresa fornecedora); sem CNPJ na página |
+
+O CNPJ é extraído da página e validado pelos dígitos verificadores. Quando o
+nome do município está contido no nome de outro (Cocal × Cocal dos Alves), a
+citação ao nome mais longo é sinalizada.
+
+**O que não faz.** Não confirma, não rejeita e não altera o catálogo. A
+decisão continua sendo `discovery set-url` / `discovery reject-url`, com a
+fonte registrada. As colunas `conferido`, `decisao` e `observacao` do CSV são
+para o registro da conferência.
+
+**Limitação.** Requisição HTTP sem JavaScript: portais renderizados no
+cliente podem aparecer sem título ou sem o nome do município (falso positivo,
+que a conferência humana resolve).
+
 ## Pontos que dependem de decisão acadêmica
 
 1. **Confirmação da lista de 224 URLs.** A descoberta só chega a
