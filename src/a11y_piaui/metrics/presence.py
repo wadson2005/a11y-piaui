@@ -8,7 +8,10 @@ Criterios (metodologia do TCC):
     automatica + revisao manual), ou URL rejeitada na revisao.
 (c) ``indisponivel``: URL identificada, mas o acesso falhou (DNS, conexao,
     timeout, certificado, HTTP 404/5xx...) em pelo menos DUAS tentativas feitas
-    em DIAS distintos (execucao original + ``evaluate retry-failed``).
+    em DIAS distintos (execucao original + ``evaluate retry-failed``); ou a
+    pagina carregou, mas o pesquisador constatou manualmente que ela nao e o
+    portal (erro, migracao, servico indisponivel) e a excluiu (ADR-023,
+    ``evaluate exclude``).
 (d) ``bloqueio_acesso_automatizado``: o servidor recusou o acesso automatizado
     (bloqueio, HTTP 401/403/429). Deve ser conferido em navegador comum; e
     limitacao do metodo, nao ausencia de portal.
@@ -24,6 +27,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -83,8 +87,10 @@ def run_chain(session: Session, run_id: int) -> list[int]:
     return sorted(chain)
 
 
-def _when(ev: SiteEvaluation):
-    return ev.started_at or ev.created_at
+def _when(ev: SiteEvaluation) -> datetime:
+    # SQLite devolve datas sem fuso; objetos ainda na sessao as tem com fuso (UTC)
+    when = ev.started_at or ev.created_at
+    return when.replace(tzinfo=UTC) if when.tzinfo is None else when
 
 
 def _classify(
@@ -108,6 +114,8 @@ def _classify(
     if unconfirmed:
         # URL de baixa confianca: nem o sucesso nem a falha sao evidencia valida
         return PresenceCategory.URL_PENDENTE_REVISAO, final, len(site_failures), days
+    if final.status is S.SUCCESS and final.manual_exclusion_reason:
+        return PresenceCategory.INDISPONIVEL, final, len(site_failures), days
     if final.status is S.SUCCESS:
         return PresenceCategory.AVALIADO, final, len(site_failures), days
     if final.status is S.BLOCKED or (
@@ -159,6 +167,7 @@ def presence_report(session: Session, run_id: int) -> PresenceReport:
                 "avaliacoes": len(evals),
                 "falhas_de_acesso": failures,
                 "dias_distintos_com_falha": days,
+                "exclusao_manual": (final.manual_exclusion_reason or "") if final else "",
             }
         )
     return report
@@ -167,5 +176,5 @@ def presence_report(session: Session, run_id: int) -> PresenceReport:
 PRESENCE_COLUMNS = [
     "ibge_code", "municipio", "slug", "categoria", "url", "status_final", "http_status",
     "ssl_invalid", "url_confirmacao", "avaliacoes", "falhas_de_acesso",
-    "dias_distintos_com_falha",
+    "dias_distintos_com_falha", "exclusao_manual",
 ]

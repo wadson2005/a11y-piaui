@@ -86,8 +86,11 @@ a11y-piaui evaluate run --only-confirmed   # só URLs confirmadas manualmente
 # 5. Retomar / reprocessar
 a11y-piaui evaluate resume 1            # continua a execução 1 de onde parou
 a11y-piaui evaluate retry-failed 1      # nova execução só com os que falharam
+#   página avaliada não é o portal (verificação manual) -> fora das métricas (ADR-023):
+a11y-piaui evaluate exclude 1 boqueirao-do-piaui --motivo "página 'Site em migração'"
+a11y-piaui evaluate exclude 1 boqueirao-do-piaui --desfazer
 
-# 6. Consultar
+# 6. Consultar (métricas incluem as repescagens; sem id = última execução principal)
 a11y-piaui status
 a11y-piaui metrics summary
 a11y-piaui metrics rules --limit 15

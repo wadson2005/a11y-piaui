@@ -325,6 +325,55 @@ para o registro da conferência.
 cliente podem aparecer sem título ou sem o nome do município (falso positivo,
 que a conferência humana resolve).
 
+## ADR-022 — Métricas consolidam as repescagens
+
+**Contexto.** Após `retry-failed 9` (execução 10), `metrics presenca 9`
+mostrava 224 avaliados, mas `summary`, `rules`, `wcag`, as figuras e o painel
+liam só a execução 9 (222 portais). O percentual das regras e a presença
+usavam bases diferentes. Além disso, sem `run_id`, os comandos de métricas
+pegavam a execução mais recente, que era a repescagem com apenas 2 portais.
+
+**Decisão.** As consultas agregadas de `metrics/queries.py` filtram pela
+avaliação final de cada município na cadeia execução + repescagens
+(`final_evaluation_ids`), com o mesmo critério de `presence_report` (a mais
+recente). Sem `run_id`, a CLI usa a última execução principal
+(`parent_run_id` nulo). `compare_runs`, `municipality_history` e `export run`
+continuam por execução, porque comparam ou exportam execuções individuais.
+
+**Consequência.** Os números da execução 9 publicados antes de 2026-10-21
+(222 portais) passam a 224 com a execução 10. Consultar uma repescagem
+diretamente (`summary 10`) continua mostrando só ela.
+
+## ADR-023 — Exclusão manual de páginas que não são o portal
+
+**Contexto.** Na conferência de `exports/auditoria_urls.csv` (2026-10-21), o
+autor decidiu tirar da análise 5 avaliações com status `success`. Em Passagem
+Franca e Boqueirão, a página avaliada era de erro ou provisória ("Acesso
+Indisponível", "Site em migração"). Em Caridade, Corrente e Curral Novo, a
+verificação manual de 2026-10-21 mostrou só uma mensagem de serviço
+temporariamente indisponível, embora o resultado bruto de 2026-10-19 tenha
+conteúdo de portal. O axe-core rodou nas 5 e nada no sistema as distinguia dos
+portais reais.
+
+**Decisão.** `site_evaluations` ganha `manual_exclusion_reason` e
+`manual_exclusion_at` (migração 0003), preenchidos por
+`evaluate exclude <run_id> <slug> --motivo ...` (desfeito com `--desfazer`) na
+avaliação final do município na cadeia execução + repescagens. Só avaliações
+com sucesso podem ser excluídas. `_success_filter` passa a ignorar as
+excluídas, de modo que todas as métricas, figuras e o painel deixam de
+contá-las, inclusive no denominador. Na presença digital, elas entram em (c)
+indisponível, com o motivo em `exclusao_manual`. Os dados brutos e normalizados
+não são alterados, e `export run` traz o motivo em `manual_exclusion_reason`.
+
+**Alternativa descartada.** Apagar as avaliações ou alterar o `status`:
+perderia o registro do que o axe-core de fato avaliou e misturaria decisão do
+pesquisador com resultado da ferramenta.
+
+**Consequência.** A execução 9 consolidada passa de 224 para 219 portais
+avaliados. A exclusão dos 3 subdomínios `transparencia.*` é exceção ao critério
+de duas falhas em dias distintos (ADR-017) e precisa ser declarada na
+metodologia como decisão do autor, não como erro da ferramenta.
+
 ## Pontos que dependem de decisão acadêmica
 
 1. **Confirmação da lista de 224 URLs.** A descoberta só chega a

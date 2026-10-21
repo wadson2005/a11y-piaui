@@ -66,8 +66,41 @@ def test_cli_metrics_summary(session, make_municipality, outcome_factory, axe_pa
     assert "avaliacao automatizada" in result.stdout.lower()
 
 
+def test_cli_metrics_sem_id_ignora_repescagem(session, make_municipality, outcome_factory,
+                                              axe_payload):
+    run_id = _seed_run(session, make_municipality, outcome_factory, axe_payload)
+    repo = EvaluationRepository(session)
+    retry = repo.create_run(trigger=RunTrigger.RETRY_FAILED, total_targets=0,
+                            parent_run_id=run_id)
+    session.commit()
+    result = runner.invoke(app, ["metrics", "summary"])
+    assert result.exit_code == 0
+    assert f"execucao #{run_id}" in result.stdout
+    assert f"execucao #{retry.id}" not in result.stdout
+
+
 def test_cli_help():
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     for cmd in ("discovery", "evaluate", "metrics", "status", "export"):
         assert cmd in result.stdout
+
+
+def test_cli_evaluate_exclude(session, make_municipality, outcome_factory, axe_payload):
+    run_id = _seed_run(session, make_municipality, outcome_factory, axe_payload)
+    sem_motivo = runner.invoke(app, ["evaluate", "exclude", str(run_id), "teresina"])
+    assert sem_motivo.exit_code != 0
+
+    result = runner.invoke(
+        app, ["evaluate", "exclude", str(run_id), "teresina", "--motivo", "pagina de erro"]
+    )
+    assert result.exit_code == 0, result.stdout
+    assert "excluida das metricas" in result.stdout
+
+    falha = runner.invoke(app, ["evaluate", "exclude", str(run_id), "parnaiba", "--motivo", "x"])
+    assert falha.exit_code == 1
+    assert "so avaliacoes com sucesso" in falha.stdout
+
+    desfeito = runner.invoke(app, ["evaluate", "exclude", str(run_id), "teresina", "--desfazer"])
+    assert desfeito.exit_code == 0
+    assert "reincluida" in desfeito.stdout

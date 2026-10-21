@@ -9,6 +9,7 @@ Exemplos:
     a11y-piaui evaluate run --limit 5
     a11y-piaui evaluate resume 1
     a11y-piaui evaluate retry-failed 1
+    a11y-piaui evaluate exclude 1 boqueirao-do-piaui --motivo "pagina de site em migracao"
     a11y-piaui status
     a11y-piaui metrics summary
     a11y-piaui metrics rules --limit 15
@@ -314,6 +315,33 @@ def evaluate_retry_failed(
     _print_run_report(report)
 
 
+@evaluate_app.command("exclude")
+def evaluate_exclude(
+    run_id: int = typer.Argument(..., help="Execucao principal (repescagens incluidas)."),
+    slug: str = typer.Argument(...),
+    motivo: str | None = typer.Option(
+        None, help="O que a verificacao manual constatou (obrigatorio, salvo --desfazer)."
+    ),
+    desfazer: bool = typer.Option(False, "--desfazer", help="Remove a exclusao."),
+) -> None:
+    """Exclui das metricas uma pagina que nao e o portal (verificacao manual, ADR-023)."""
+    from a11y_piaui.persistence.repositories import EvaluationRepository
+
+    if not desfazer and not (motivo and motivo.strip()):
+        raise typer.BadParameter("informe --motivo (ou use --desfazer).")
+    try:
+        with session_scope() as session:
+            ev = EvaluationRepository(session).set_manual_exclusion(
+                run_id, slug, None if desfazer else motivo
+            )
+            ev_id, ev_run = ev.id, ev.run_id
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    action = "reincluida" if desfazer else "excluida das metricas"
+    console.print(f"[green]{slug}[/green]: avaliacao {ev_id} (execucao {ev_run}) {action}")
+
+
 # ---------------------------------------------------------------------------
 # status
 # ---------------------------------------------------------------------------
@@ -396,8 +424,12 @@ def _resolve_run_id(session, run_id: int | None) -> int:  # noqa: ANN001
 
     if run_id is not None:
         return run_id
+    # repescagens entram na execucao principal (metrics.queries._in_run)
     latest = session.scalars(
-        select(EvaluationRun).order_by(EvaluationRun.id.desc()).limit(1)
+        select(EvaluationRun)
+        .where(EvaluationRun.parent_run_id.is_(None))
+        .order_by(EvaluationRun.id.desc())
+        .limit(1)
     ).first()
     if latest is None:
         raise typer.BadParameter("nenhuma execucao encontrada; rode 'evaluate run' antes.")
@@ -421,6 +453,7 @@ def metrics_summary(run_id: int | None = typer.Argument(None)) -> None:
     table.add_row("  com sucesso", str(s.successful))
     table.add_row("    sobre URL confirmada manualmente", str(s.success_on_confirmed_url))
     table.add_row("    sobre URL auto-selecionada", str(s.success_on_auto_selected_url))
+    table.add_row("  excluidas na verificacao manual", str(s.manually_excluded))
     table.add_row("  com falha", str(s.failed))
     table.add_row("  sem URL", str(s.skipped_no_url))
     table.add_row("  sem presenca digital", str(s.no_digital_presence))
@@ -462,7 +495,7 @@ def metrics_presenca(
     labels = {
         "avaliado": "(a) portal avaliado",
         "sem_site_identificado": "(b) sem portal identificado",
-        "indisponivel": "(c) indisponivel em 2 tentativas (dias distintos)",
+        "indisponivel": "(c) indisponivel (2 tentativas em dias distintos ou exclusao manual)",
         "bloqueio_acesso_automatizado": "(d) bloqueio ao acesso automatizado",
         "indisponivel_aguarda_2a_tentativa": "pendente: falhou 1x, rodar retry-failed outro dia",
         "url_pendente_de_revisao": "pendente: URL nao confirmada (discovery review)",
@@ -494,13 +527,14 @@ def metrics_presenca(
     if detalhes:
         det = Table(title="Detalhe por municipio")
         for col in ("municipio", "categoria", "status final", "http", "ssl inv.", "aval.",
-                    "dias c/ falha"):
+                    "dias c/ falha", "exclusao manual"):
             det.add_column(col)
         for r in rep.rows:
             det.add_row(
                 r["municipio"], r["categoria"], r["status_final"] or "-",
                 str(r["http_status"] or "-"), "sim" if r["ssl_invalid"] else "",
                 str(r["avaliacoes"]), str(r["dias_distintos_com_falha"]),
+                r["exclusao_manual"],
             )
         console.print(det)
 

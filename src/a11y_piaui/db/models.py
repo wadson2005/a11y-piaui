@@ -309,6 +309,12 @@ class SiteEvaluation(TimestampMixin, Base):
     ssl_invalid: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default="0", nullable=False
     )
+    # Exclusao manual (ADR-023): o axe-core rodou, mas o pesquisador constatou que
+    # a pagina nao e o portal (erro, migracao, indisponibilidade). O resultado
+    # bruto fica preservado; as metricas ignoram a avaliacao e a presenca digital
+    # a classifica como (c) indisponivel.
+    manual_exclusion_reason: Mapped[str | None] = mapped_column(Text)
+    manual_exclusion_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     # Contagens agregadas (recalculaveis a partir dos dados brutos/normalizados;
     # materializadas aqui apenas para consulta rapida).

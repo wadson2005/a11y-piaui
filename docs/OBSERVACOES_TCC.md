@@ -5,12 +5,16 @@ desenvolvimento e a coleta, organizadas pela seção do artigo em que podem ser
 usadas. Complementa [DECISIONS.md](DECISIONS.md) (decisões de implementação) e
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Estado:** 2026-10-20. **Execução de referência:** #9
-(`oficial-wcag-aa-2026-10-19-espacado`), já com a correção de Campinas do Piauí.
+**Estado:** 2026-10-21. **Execução de referência:** #9
+(`oficial-wcag-aa-2026-10-19-espacado`), já com a correção de Campinas do Piauí,
+**consolidada com a repescagem #10** (`retry-oficial-9-2026-10-21`) e com **5
+exclusões manuais** (ADR-023, ver 3.9).
 
 > **Atenção — números ainda não são resultados finais.** Há pendências
-> (seção 7) que podem alterar contagens: retry de 2 municípios, decisão sobre 2
-> páginas que não são portais e conferência das URLs confirmadas em lote. Os
+> (seção 7) que podem alterar contagens: conferência das URLs confirmadas em
+> lote. O retry dos 2 pendentes foi feito
+> em 2026-10-21 (execução 10) e as páginas que não são portais foram excluídas
+> (ADR-023). Os
 > números abaixo servem para orientar a redação; antes de citá-los no artigo,
 > gere-os novamente com os comandos da seção 8.
 
@@ -38,6 +42,19 @@ Convenções usadas neste arquivo:
 | 7 | 2026-10-19 | retry da 6 | descartar | confirmou o bloqueio por servidor; base para a ADR-019 |
 | 8 | 2026-10-19 | piloto (4) | descartar | validação do espaçamento entre acessos: 4/4 sucesso |
 | **9** | **2026-10-19** | **full** | **referência** | 222/224 sucessos; com ADR-019; sem telas anti-bot |
+| **10** | **2026-10-21** | **retry da 9** | **referência (repescagem)** | 2/2 sucessos (Flores do Piauí, Sussuapara) |
+
+**Consolidação.** Todas as métricas de uma execução (`metrics summary/rules/wcag`,
+figuras e painel) incluem as repescagens dela (`parent_run_id`) e usam, para
+cada município, a avaliação mais recente da cadeia, como já fazia
+`metrics presenca`. Antes de 2026-10-21 só a presença era consolidada; as
+demais consultas viam apenas a execução indicada. Sem `run_id`, os comandos de
+métricas usam a última execução principal (não uma repescagem).
+
+**Exclusões manuais (ADR-023).** Avaliações com sucesso cuja página o autor
+constatou não ser o portal ficam fora de todas as métricas de violação e entram
+na presença digital como (c) indisponível. O resultado bruto do axe-core é
+preservado. Ver 3.9.
 
 As figuras e o painel gerados para a execução 6 (`exports/figures/run_6_*`,
 `exports/dashboard/run_6.html`) **não devem ser usados**.
@@ -116,15 +133,15 @@ dois fatos:
    `form-field-multiple-labels` (*moderate*), `html-xml-lang-mismatch`
    (*moderate*) e `no-autoplay-audio` (*moderate*).
 
-3. **Nenhuma dessas 5 regras falhou nos 222 portais avaliados:**
+3. **Nenhuma dessas 5 regras falhou nos 219 portais avaliados:**
 
    | Regra | Aprovada (*passes*) | Não aplicável |
    |---|---|---|
-   | `aria-deprecated-role` | 199 | 23 |
-   | `form-field-multiple-labels` | 182 | 40 |
-   | `html-xml-lang-mismatch` | 4 | 218 |
-   | `no-autoplay-audio` | 0 | 222 |
-   | `server-side-image-map` | 0 | 222 |
+   | `aria-deprecated-role` | 198 | 21 |
+   | `form-field-multiple-labels` | 181 | 38 |
+   | `html-xml-lang-mismatch` | 4 | 215 |
+   | `no-autoplay-audio` | 0 | 219 |
+   | `server-side-image-map` | 0 | 219 |
 
 **Conclusão (fato):** as colunas zeradas são esperadas para este escopo. Entre
 as 104 regras do axe-core 4.10.2 (sem filtro de tags), 31 têm impacto menor ou
@@ -170,8 +187,8 @@ portal: o axe-core não mede conformidade formal (ver 5.1).
 exemplo, `link-name` tem as tags `wcag244` e `wcag412` e conta tanto em 2.4.4
 quanto em 4.1.2.
 
-Consequência: na execução 9, a soma dos nós por critério (10.264) é **maior**
-que o total de nós com violação (8.304). A tabela/figura por critério mostra
+Consequência: na execução 9 consolidada, a soma dos nós por critério (10.126)
+é **maior** que o total de nós com violação (8.198). A tabela/figura por critério mostra
 quantos nós afetam cada critério; ela **não** é uma partição do total.
 
 **Para o texto:** mencionar na legenda de `run_9_wcag.png` que um mesmo
@@ -240,7 +257,8 @@ conferidas individualmente**. Erros já encontrados entre elas:
   `transparencia.*` por HTTP, que redireciona para `/portalnoticias`. Corrente
   e Curral Novo também respondem em `https://corrente.pi.gov.br` e
   `https://curralnovo.pi.gov.br` (mesma plataforma); Caridade não tem domínio
-  alternativo acessível. **Pendente:** decidir se a URL deve ser trocada.
+  alternativo acessível. **Decisão do autor (2026-10-21):** excluídos como
+  indisponíveis (ADR-023, ver 3.9); a URL não foi trocada.
 
 **Para o texto (metodologia):** é obrigatório declarar como as URLs foram
 confirmadas. O texto não pode dizer que todas foram verificadas manualmente.
@@ -250,7 +268,7 @@ Duas opções (decisão do autor/orientador):
 2. declarar a confirmação automática, com o critério de score, como
    limitação.
 
-**Fato complementar:** todas as 222 URLs avaliadas com sucesso estão sob
+**Fato complementar:** todas as 219 URLs que entram na análise estão sob
 `.pi.gov.br`.
 
 ### 3.8 Classificação de presença digital
@@ -262,54 +280,88 @@ categorias:
 |---|---|
 | (a) portal avaliado | homepage carregada e axe-core executado |
 | (b) sem portal identificado | sem URL oficial ou URL rejeitada |
-| (c) indisponível | falha de acesso em ≥ 2 tentativas em **dias distintos** |
+| (c) indisponível | falha de acesso em ≥ 2 tentativas em **dias distintos**, ou exclusão manual da página avaliada (ADR-023) |
 | (d) bloqueio ao acesso automatizado | `blocked` (inclui tela anti-bot) ou HTTP 401/403/429 |
 
 A exigência de dois dias distintos evita classificar como "sem portal" um site
 que estava fora do ar só no dia da coleta.
 
+### 3.9 Exclusões manuais da análise (ADR-023)
+
+**Fato** (`site_evaluations.manual_exclusion_reason`, registradas em
+2026-10-21 com `evaluate exclude`, após a conferência de
+`exports/auditoria_urls.csv`):
+
+| Município | Avaliação | Página registrada na coleta | Motivo da exclusão |
+|---|---|---|---|
+| Passagem Franca do Piauí | #701 (exec. 9) | "Acesso Indisponível - Unidade Gestora", 19 elementos | não é o portal (página de erro) |
+| Boqueirão do Piauí | #569 (exec. 9) | "Site em migração" | não é o portal (página provisória) |
+| Caridade do Piauí | #727 (exec. 9) | portal `transparencia.*/portalnoticias` com conteúdo | verificação manual posterior |
+| Corrente | #744 (exec. 9) | idem | verificação manual posterior |
+| Curral Novo do Piauí | #747 (exec. 9) | idem | verificação manual posterior |
+
+Efeito: 19 violações e 154 nós saem da análise; o denominador passa de 224 para
+219 portais.
+
+**Atenção — os dois grupos têm natureza diferente:**
+
+- Passagem Franca e Boqueirão: o próprio resultado bruto mostra que a página
+  avaliada não era o portal. É controle de qualidade da coleta.
+- Caridade, Corrente e Curral Novo: o resultado bruto de 2026-10-19 registra a
+  página com conteúdo de portal (menu, contatos, galerias "CAVALGADA 2025",
+  "FOTOS MAIO 2025"; nenhuma ocorrência de "indisponível"). A exclusão é
+  **decisão metodológica do autor**, com base em verificação manual feita em
+  2026-10-21 no mesmo endereço `transparencia.*`, em que o portal exibia apenas
+  mensagem de serviço temporariamente indisponível.
+  Não descrever como falha do axe-core: os dados mostram que a ferramenta
+  avaliou o que a página exibia em 19/10. Também é exceção ao critério de duas
+  falhas em dias distintos (3.8) e deve ser declarada como tal na metodologia.
+
 ---
 
-## 4. Observações para Resultados (preliminares — execução 9)
+## 4. Observações para Resultados (preliminares — execução 9 + repescagem 10)
 
-> [RESULTADO PENDENTE DE EXECUÇÃO] para a versão final: retry dos 2 municípios
-> e decisões da seção 7. Os números abaixo podem mudar levemente.
+> [RESULTADO PENDENTE DE EXECUÇÃO] para a versão final: decisões da seção 7.
+> Os números abaixo podem mudar levemente.
 
 ### 4.1 Cobertura
 
-- 224 municípios; **222 avaliados** (99,1%); 2 pendentes:
+- 224 municípios; **219 portais avaliados** (97,8%) e **5 indisponíveis**
+  (2,2%), todos por exclusão manual (3.9). Nenhum sem portal identificado ou
+  com bloqueio ao acesso automatizado.
+- Dois municípios foram avaliados na repescagem (execução 10, 2026-10-21), com
+  a página real da prefeitura (título conferido no banco):
   - **Sussuapara**: `ERR_NAME_NOT_RESOLVED` (DNS) na execução 9;
-  - **Flores do Piauí**: HTTP 404 na homepage.
+  - **Flores do Piauí**: HTTP 404 na homepage na execução 9.
 - Nenhum portal avaliado com certificado SSL inválido.
-- 3 portais servidos apenas por HTTP (os 3 subdomínios `transparencia.*` de 3.7).
+- Nenhum dos 219 é servido apenas por HTTP (os 3 que eram, `transparencia.*`,
+  foram excluídos).
 
 ### 4.2 Visão geral das violações
 
 | Métrica | Valor |
 |---|---|
-| Portais com ≥ 1 violação | 220 de 222 |
-| Violações (regra × portal) | 879 |
-| Nós afetados | 8.304 (6.544 graves; 1.760 críticos) |
+| Portais com ≥ 1 violação | 218 de 219 |
+| Violações (regra × portal) | 870 |
+| Nós afetados | 8.198 (6.460 graves; 1.738 críticos) |
 | Regras distintas violadas | 31 (19 *serious*, 12 *critical*) |
-| Violações por portal | média 3,96; mediana 4; máximo 9 |
-| Nós afetados por portal | média 37,4; mediana 37,5; máximo 103 |
-| *incomplete* (pontos de atenção) | 321, em 220 portais |
+| Violações por portal | média 3,97; mediana 4; máximo 9 |
+| Nós afetados por portal | média 37,4; mediana 37; máximo 103 |
+| *incomplete* (pontos de atenção) | 319, em 218 portais |
 
-**Cuidado:** dos 2 portais com zero violações, um é **Boqueirão do Piauí**,
-cuja página é "Site em migração" (provisória). Na prática, só **Novo Santo
-Antônio** é um portal real sem violação detectável. Isso não significa
-conformidade: Novo Santo Antônio tem 2 itens *incomplete*.
+**Cuidado:** o único portal sem violação detectável é **Novo Santo Antônio**.
+Isso não significa conformidade: ele tem 2 itens *incomplete*.
 
-### 4.3 Barreiras mais recorrentes (% dos 222 portais)
+### 4.3 Barreiras mais recorrentes (% dos 219 portais)
 
 | Regra | Impacto | Portais | % | Nós | Critério WCAG |
 |---|---|---|---|---|---|
-| `color-contrast` | grave | 213 | 95,9 | 4.131 | 1.4.3 (AA) |
-| `link-name` | grave | 184 | 82,9 | 1.960 | 2.4.4 / 4.1.2 (A) |
-| `button-name` | crítico | 143 | 64,4 | 342 | 4.1.2 (A) |
-| `image-alt` | crítico | 114 | 51,4 | 1.328 | 1.1.1 (A) |
-| `frame-title` | grave | 65 | 29,3 | 71 | 4.1.2 (A) |
-| `list` | grave | 56 | 25,2 | 57 | 1.3.1 (A) |
+| `color-contrast` | grave | 211 | 96,3 | 4.082 | 1.4.3 (AA) |
+| `link-name` | grave | 183 | 83,6 | 1.928 | 2.4.4 / 4.1.2 (A) |
+| `button-name` | crítico | 142 | 64,8 | 340 | 4.1.2 (A) |
+| `image-alt` | crítico | 112 | 51,1 | 1.308 | 1.1.1 (A) |
+| `frame-title` | grave | 64 | 29,2 | 70 | 4.1.2 (A) |
+| `list` | grave | 54 | 24,7 | 55 | 1.3.1 (A) |
 
 Interpretação possível (apresentar como tal): as quatro primeiras afetam
 diretamente usuários de leitor de tela (links, botões e imagens sem nome
@@ -319,11 +371,11 @@ acessível) e pessoas com baixa visão (contraste).
 
 | Critério | Nível | Nós | Regras |
 |---|---|---|---|
-| 1.4.3 Contraste (mínimo) | AA | 4.131 | 1 |
-| 4.1.2 Nome, função, valor | A | 2.497 | 17 |
-| 2.4.4 Finalidade do link (em contexto) | A | 1.960 | 1 |
-| 1.1.1 Conteúdo não textual | A | 1.341 | 2 |
-| 1.3.1 Informações e relações | A | 249 | 4 |
+| 1.4.3 Contraste (mínimo) | AA | 4.082 | 1 |
+| 4.1.2 Nome, função, valor | A | 2.462 | 17 |
+| 2.4.4 Finalidade do link (em contexto) | A | 1.928 | 1 |
+| 1.1.1 Conteúdo não textual | A | 1.321 | 2 |
+| 1.3.1 Informações e relações | A | 247 | 4 |
 | 1.4.1 Uso de cor | A | 68 | 1 |
 
 Os demais critérios somam menos de 10 nós cada. Lembrar que não se deve somar
@@ -334,13 +386,14 @@ nível mínimo de conformidade.
 
 **Fato:**
 
-- Existem 58 combinações distintas de regras violadas entre os 222 portais. A
+- Existem 58 combinações distintas de regras violadas entre os 219 portais. A
   mais comum (`button-name`, `color-contrast`, `frame-title`, `image-alt`,
-  `link-name`, `list`) aparece em **45 municípios**; a segunda, em 36.
-- 156 municípios estão em combinações compartilhadas por 5 ou mais portais.
+  `link-name`, `list`) aparece em **43 municípios**; a segunda, em 36.
+- 154 municípios estão em combinações compartilhadas por 5 ou mais portais.
 - 8 portais têm o título "Home" e resultado idêntico (6 violações, 25 aprovações
   em 7 deles e 30 em Campo Maior), cada um em seu próprio domínio.
-- Hospedagem (resolução DNS de 2026-10-20, não gravada no banco): 224 portais
+- Hospedagem (resolução DNS de 2026-10-20, não gravada no banco; inclui os 5
+  excluídos): 224 URLs
   em 103 IPs distintos; o maior servidor hospeda 49 portais; 8 servidores
   hospedam 117 portais (52%).
 
@@ -354,7 +407,7 @@ meta-tag `generator` ou estrutura HTML idêntica).
 
 ### 4.6 Itens *incomplete* (pontos de atenção)
 
-**Fato:** `color-contrast` responde pela maioria (218 portais; 4.361 nós).
+**Fato:** `color-contrast` responde pela maioria (216 portais; 4.353 nós).
 Seguem `aria-valid-attr-value` (48 portais) e `link-in-text-block` (24). Em
 geral, o axe-core marca contraste como *incomplete* quando não consegue
 determinar a cor de fundo (imagem, gradiente ou sobreposição).
@@ -397,7 +450,8 @@ Esta lista pode virar uma subseção de "ameaças à validade":
 | Avaliar tela anti-bot como portal | execução 6 (46 casos) | detecção por título, ADR-020 |
 | Bloqueio por excesso de acesso → falso "indisponível" | execuções 6 e 7 | espaçamento por servidor, ADR-019 |
 | URL de outro município | Campinas do Piauí | correção individual + revisão de amostra (pendente) |
-| Página de erro/provisória com HTTP 200 | Passagem Franca, Boqueirão | decisão pendente (seção 7) |
+| Página de erro/provisória com HTTP 200 | Passagem Franca, Boqueirão | triagem de URLs + exclusão manual, ADR-023 |
+| Portal indisponível em verificação posterior à coleta | Caridade, Corrente, Curral Novo | exclusão manual por decisão do autor, ADR-023 (3.9) |
 | Inflação por regras fora do WCAG | antes da ADR-012 | filtro por tags WCAG A/AA |
 | Somar *incomplete* a violações | — | colunas separadas, ADR-007 |
 | Dupla contagem por critério | mapeamento WCAG | aviso na legenda (3.4) |
@@ -420,31 +474,38 @@ Ligadas às barreiras mais recorrentes:
 
 | Arquivo | Sugestão de legenda / nota |
 |---|---|
-| `run_9_presenca.png` | "Classificação de presença digital dos 224 municípios do Piauí." Regenerar após o retry (sem a coluna "Pendente"). |
-| `run_9_top_regras.png` | "Regras do axe-core mais recorrentes, em % dos 222 portais avaliados." |
+| `run_9_presenca.png` | "Classificação de presença digital dos 224 municípios do Piauí." Regenerada em 2026-10-21, após o retry e as exclusões. |
+| `run_9_top_regras.png` | "Regras do axe-core mais recorrentes, em % dos 219 portais avaliados." |
 | `run_9_severidade.png` | "Nós do DOM afetados por nível de impacto atribuído pelo axe-core. No escopo WCAG 2.1 A/AA, 63 das 68 regras têm impacto grave ou crítico" (ver 3.2). |
 | `run_9_wcag.png` | "Nós afetados por critério de sucesso do WCAG 2.1. Um elemento pode ser contado em mais de um critério" (ver 3.4). |
-| `run_9_dispersao.png` | "Número de regras violadas por portal (n = 222)." O eixo conta regras distintas, não nós. |
+| `run_9_dispersao.png` | "Número de regras violadas por portal (n = 219)." O eixo conta regras distintas, não nós. |
 
 Fonte das figuras: "elaborado pelo autor a partir da execução 9 da ferramenta
-a11y-piaui (axe-core 4.10.2)" — ajustar ao padrão do manual do IFPI.
+a11y-piaui (axe-core 4.10.2), com repescagem na execução 10" — ajustar ao
+padrão do manual do IFPI.
 
 ---
 
 ## 7. Pendências antes da redação final dos Resultados
 
-- [ ] **Retry dos pendentes:** `a11y-piaui evaluate retry-failed 9`, em dia
-  diferente de 2026-10-19 (Sussuapara e Flores do Piauí).
-- [ ] **Passagem Franca do Piauí:** a página avaliada é "Acesso Indisponível -
-  Unidade Gestora" (redireciona para `/unidade-gestora-invalid`, HTTP 200).
-  Decidir se entra na análise ou se vai para indisponível/sem portal.
-- [ ] **Boqueirão do Piauí:** página "Site em migração". Mesma decisão.
-- [ ] **Subdomínios de transparência** (Caridade, Corrente, Curral Novo):
-  decidir se a URL deve ser o domínio institucional.
+- [x] **Retry dos pendentes:** `a11y-piaui evaluate retry-failed 9` em
+  2026-10-21 → execução 10, 2/2 sucessos (Sussuapara e Flores do Piauí).
+- [x] **Passagem Franca e Boqueirão:** excluídos como indisponíveis em
+  2026-10-21 (ADR-023, 3.9).
+- [x] **Subdomínios de transparência** (Caridade, Corrente, Curral Novo):
+  excluídos como indisponíveis por decisão do autor, após verificação manual
+  em 2026-10-21 (3.9).
+- [x] **Alto Longá:** mantido na análise (decisão do autor, 2026-10-21). A
+  triagem de 2026-10-20 deu timeout e a conferência registrou "site não
+  responde", mas a execução 9 avaliou o portal real (título "Prefeitura
+  Municipal de Alto Longá - PI", 2 violações). Vale o estado da página no
+  momento da coleta; a instabilidade posterior pode ser citada em limitações.
+- [ ] **Coluna `conferido`** de `exports/auditoria_urls.csv`: vazia nas 224
+  linhas; as decisões foram escritas na coluna `decisao`.
 - [ ] **Amostra das 204 URLs confirmadas em lote**, ou declaração da
   limitação (3.7).
-- [ ] Gerar novamente as figuras e o painel: `export charts 9`,
-  `export dashboard 9`.
+- [x] Figuras e painel regenerados em 2026-10-21, após as exclusões
+  (`export charts 9`, `export dashboard 9`).
 - [ ] Corrigir no artigo a referência WCAG 2.2 → 2.1
   (`../docs/inconsistencias-conhecidas.md`, item 2).
 
@@ -454,10 +515,10 @@ a11y-piaui (axe-core 4.10.2)" — ajustar ao padrão do manual do IFPI.
 
 ```bash
 a11y-piaui status                    # catálogo e execução mais recente
-a11y-piaui metrics summary           # seção 4.2
-a11y-piaui metrics rules --limit 31  # seção 4.3
-a11y-piaui metrics wcag              # seção 4.4
-a11y-piaui metrics presenca 9        # seções 3.8 e 4.1
+a11y-piaui metrics summary 9           # seção 4.2 (inclui a repescagem 10)
+a11y-piaui metrics rules 9 --limit 31  # seção 4.3
+a11y-piaui metrics wcag 9              # seção 4.4
+a11y-piaui metrics presenca 9 --detalhes  # seções 3.8, 3.9 e 4.1 (motivo das exclusões)
 a11y-piaui export run 9 --format csv # dados por município
 a11y-piaui export charts 9           # figuras
 a11y-piaui export dashboard 9        # painel HTML
@@ -466,4 +527,5 @@ a11y-piaui export dashboard 9        # painel HTML
 Correções feitas diretamente na execução 9 ficam registradas em
 `evaluation_runs.notes`. O registro removido de Campinas do Piauí está
 preservado em `backups/a11y_piaui_2026-10-19_antes-correcao-campinas.db`
-(não versionado).
+(não versionado). O banco anterior às exclusões da ADR-023 está em
+`backups/a11y_piaui_2026-10-21_antes-exclusoes-adr023.db`.

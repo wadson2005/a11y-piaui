@@ -11,13 +11,19 @@ from a11y_piaui.metrics import (
     violations_by_impact,
     wcag_breakdown,
 )
-from a11y_piaui.metrics.queries import recompute_counts_from_raw
+from a11y_piaui.metrics.queries import (
+    final_evaluation_ids,
+    recompute_counts_from_raw,
+    violations_per_site,
+)
 from a11y_piaui.persistence.repositories import EvaluationRepository
 
 
-def _run_with(session, municipalities_payloads, trigger=RunTrigger.FULL):
+def _run_with(session, municipalities_payloads, trigger=RunTrigger.FULL, parent_run_id=None):
     repo = EvaluationRepository(session)
-    run = repo.create_run(trigger=trigger, total_targets=len(municipalities_payloads))
+    run = repo.create_run(
+        trigger=trigger, total_targets=len(municipalities_payloads), parent_run_id=parent_run_id
+    )
     for outcome in municipalities_payloads:
         repo.persist_outcome(run.id, outcome)
     from a11y_piaui.enums import EvaluationRunStatus
@@ -134,3 +140,131 @@ def test_wcag_breakdown_usa_camada_de_interpretacao(session, make_municipality, 
     sc_111 = next(r for r in rows if r["success_criterion"] == "1.1.1")
     assert sc_111["level"] == "A"
     assert sc_111["nodes"] == 2
+
+
+# --- repescagens entram na execucao principal --------------------------------
+def _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload,
+                        confirmed=False):
+    def mun(name):
+        url = f"https://{name.lower()}.pi.gov.br" if confirmed else None
+        return make_municipality(name, url=url, confirmed=confirmed)
+
+    a = mun("Teresina")
+    b = mun("Parnaiba")
+    base = _run_with(
+        session,
+        [
+            outcome_factory(a, axe_payload),
+            outcome_factory(b, None, status=SiteEvaluationStatus.DNS_ERROR, error_type="dns_error"),
+        ],
+    )
+    retry = _run_with(
+        session, [outcome_factory(b, axe_payload)],
+        trigger=RunTrigger.RETRY_FAILED, parent_run_id=base,
+    )
+    return base, retry
+
+
+def test_metricas_consolidam_repescagem(session, make_municipality, outcome_factory,
+                                        axe_payload):
+    base, retry = _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload)
+    s = run_summary(session, base)
+    assert s.total_evaluations == 2  # 1 avaliacao final por municipio, nao 3
+    assert s.successful == 2
+    assert s.failed == 0
+    assert s.total_violations == 6
+    assert violations_by_impact(session, base)["critical"] == 4
+    image_alt = next(r for r in top_rules(session, base) if r["rule_id"] == "image-alt")
+    assert image_alt["sites_affected"] == 2
+    assert image_alt["pct_sites"] == 100.0
+    assert violations_per_site(session, base) == [3, 3]
+    # mesmo payload nos 2 municipios: cada criterio tem o dobro dos nos da repescagem
+    so_retry = {e["success_criterion"]: e["nodes"] for e in wcag_breakdown(session, retry)}
+    assert so_retry
+    assert {e["success_criterion"]: e["nodes"] for e in wcag_breakdown(session, base)} == {
+        k: 2 * v for k, v in so_retry.items()
+    }
+
+
+def test_avaliacao_final_e_a_mais_recente(session, make_municipality, outcome_factory,
+                                          axe_payload):
+    base, retry = _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload)
+    ids = final_evaluation_ids(session, base)
+    assert len(ids) == 2
+    # a repescagem sozinha continua consultavel e nao enxerga a principal
+    assert run_summary(session, retry).total_evaluations == 1
+
+
+# --- exclusao manual (ADR-023) -----------------------------------------------
+def test_exclusao_manual_sai_das_metricas_e_vira_indisponivel(
+    session, make_municipality, outcome_factory, axe_payload
+):
+    from a11y_piaui.enums import PresenceCategory
+    from a11y_piaui.metrics.presence import presence_report
+
+    base, retry = _run_com_repescagem(
+        session, make_municipality, outcome_factory, axe_payload, confirmed=True
+    )
+    repo = EvaluationRepository(session)
+    # Parnaiba teve sucesso na repescagem: e essa avaliacao final que e excluida
+    ev = repo.set_manual_exclusion(base, "parnaiba", "  pagina de servico indisponivel ")
+    session.commit()
+    assert ev.run_id == retry
+    assert ev.manual_exclusion_reason == "pagina de servico indisponivel"
+    assert ev.manual_exclusion_at is not None
+
+    s = run_summary(session, base)
+    assert s.total_evaluations == 2
+    assert s.successful == 1
+    assert s.manually_excluded == 1
+    assert s.failed == 0
+    assert s.total_violations == 3
+    assert s.sites_with_violations == 1
+    assert violations_by_impact(session, base)["critical"] == 2
+    image_alt = next(r for r in top_rules(session, base) if r["rule_id"] == "image-alt")
+    assert image_alt["sites_affected"] == 1
+    assert image_alt["pct_sites"] == 100.0  # denominador tambem perde o excluido
+    assert violations_per_site(session, base) == [3]
+    assert wcag_breakdown(session, retry) == []
+
+    rows = {r["slug"]: r for r in presence_report(session, base).rows}
+    assert rows["teresina"]["categoria"] == PresenceCategory.AVALIADO.value
+    assert rows["parnaiba"]["categoria"] == PresenceCategory.INDISPONIVEL.value
+    assert rows["parnaiba"]["exclusao_manual"] == "pagina de servico indisponivel"
+    assert rows["teresina"]["exclusao_manual"] == ""
+
+
+def test_exclusao_manual_pode_ser_desfeita(session, make_municipality, outcome_factory,
+                                           axe_payload):
+    base, _ = _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload)
+    repo = EvaluationRepository(session)
+    repo.set_manual_exclusion(base, "teresina", "pagina de erro")
+    ev = repo.set_manual_exclusion(base, "teresina", None)
+    session.commit()
+    assert ev.manual_exclusion_reason is None
+    assert ev.manual_exclusion_at is None
+    s = run_summary(session, base)
+    assert (s.successful, s.manually_excluded) == (2, 0)
+
+
+def test_exclusao_manual_recusa_casos_invalidos(session, make_municipality, outcome_factory,
+                                                axe_payload):
+    import pytest
+
+    a = make_municipality("Teresina")
+    b = make_municipality("Parnaiba")
+    make_municipality("Picos")  # sem avaliacao
+    run_id = _run_with(
+        session,
+        [
+            outcome_factory(a, axe_payload),
+            outcome_factory(b, None, status=SiteEvaluationStatus.DNS_ERROR, error_type="dns_error"),
+        ],
+    )
+    repo = EvaluationRepository(session)
+    with pytest.raises(ValueError, match="nao encontrado"):
+        repo.set_manual_exclusion(run_id, "inexistente", "x")
+    with pytest.raises(ValueError, match="nao foi avaliado"):
+        repo.set_manual_exclusion(run_id, "picos", "x")
+    with pytest.raises(ValueError, match="so avaliacoes com sucesso"):
+        repo.set_manual_exclusion(run_id, "parnaiba", "x")

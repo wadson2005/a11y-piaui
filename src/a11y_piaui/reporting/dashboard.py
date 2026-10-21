@@ -51,7 +51,7 @@ _ASSETS = files("a11y_piaui.reporting") / "dashboard_assets"
 PRESENCE_LABELS: dict[str, str] = {
     PresenceCategory.AVALIADO.value: "Portal avaliado",
     PresenceCategory.SEM_SITE.value: "Sem portal identificado",
-    PresenceCategory.INDISPONIVEL.value: "Indisponível em 2 tentativas",
+    PresenceCategory.INDISPONIVEL.value: "Indisponível (2 tentativas ou verificação manual)",
     PresenceCategory.BLOQUEIO.value: "Bloqueio ao acesso automatizado",
     PresenceCategory.AGUARDA_2A_TENTATIVA.value: "Pendente: aguarda 2ª tentativa",
     PresenceCategory.URL_PENDENTE_REVISAO.value: "Pendente: URL em revisão",

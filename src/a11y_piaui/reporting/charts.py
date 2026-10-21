@@ -163,7 +163,7 @@ def plot_wcag_breakdown(session: Session, run_id: int, out_path: Path, *, limit:
 _PRESENCE_LABELS = {
     "avaliado": "Avaliado",
     "sem_site_identificado": "Sem portal\nidentificado",
-    "indisponivel": "Indisponível\n(2 tentativas)",
+    "indisponivel": "Indisponível",
     "bloqueio_acesso_automatizado": "Bloqueio ao\nacesso automatizado",
 }
 

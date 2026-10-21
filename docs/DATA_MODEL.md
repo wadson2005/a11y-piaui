@@ -85,6 +85,10 @@ impedir novo registro em execução futura.
 - `started_at`, `finished_at`, `duration_ms`, `attempts`
 - `error_type`, `error_message`
 - `page_title`, `axe_version`, `user_agent`, `viewport`
+- `ssl_invalid` — página avaliada ignorando certificado inválido.
+- `manual_exclusion_reason`, `manual_exclusion_at` — decisão do pesquisador
+  de que a página avaliada não é o portal (ADR-023). Únicos campos alterados
+  depois da gravação; a avaliação sai das métricas, mas o bruto é preservado.
 - Contagens agregadas (**recalculáveis**, materializadas só para consulta rápida):
   `violations_count`, `incomplete_count`, `passes_count`, `inapplicable_count`,
   `violation_nodes_count`.

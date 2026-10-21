@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from a11y_piaui.db.models import (
@@ -24,13 +24,15 @@ from a11y_piaui.enums import (
     ResultGroup,
     SiteEvaluationStatus,
 )
+from a11y_piaui.metrics.presence import run_chain
 
 
 @dataclass(slots=True)
 class RunSummary:
     run_id: int
     total_evaluations: int
-    successful: int
+    successful: int  # sucesso do axe-core, sem as exclusoes manuais
+    manually_excluded: int  # ADR-023: axe-core rodou, mas a pagina nao e o portal
     failed: int
     skipped_no_url: int
     no_digital_presence: int
@@ -48,14 +50,48 @@ class RunSummary:
 
 
 def _success_filter():
-    return SiteEvaluation.status == SiteEvaluationStatus.SUCCESS
+    """Avaliacoes que entram nas metricas: sucesso e sem exclusao manual (ADR-023)."""
+    return and_(
+        SiteEvaluation.status == SiteEvaluationStatus.SUCCESS,
+        SiteEvaluation.manual_exclusion_reason.is_(None),
+    )
+
+
+def final_evaluation_ids(session: Session, run_id: int) -> list[int]:
+    """Avaliacao final de cada municipio na execucao ``run_id`` + repescagens.
+
+    Mesmo criterio de ``presence_report``: vale a avaliacao mais recente
+    (``started_at``/``created_at``, desempate por id). Assim um municipio que
+    falhou na execucao principal e teve sucesso na repescagem conta uma vez,
+    com o resultado da repescagem.
+    """
+    rows = session.execute(
+        select(
+            SiteEvaluation.id,
+            SiteEvaluation.municipality_id,
+            SiteEvaluation.started_at,
+            SiteEvaluation.created_at,
+        ).where(SiteEvaluation.run_id.in_(run_chain(session, run_id)))
+    ).all()
+    final: dict[int, tuple] = {}
+    for ev_id, mun_id, started, created in rows:
+        key = (started or created, ev_id)
+        if mun_id not in final or key > final[mun_id]:
+            final[mun_id] = key
+    return sorted(key[1] for key in final.values())
+
+
+def _in_run(session: Session, run_id: int):
+    """Filtro: avaliacoes finais da execucao, repescagens incluidas."""
+    return SiteEvaluation.id.in_(final_evaluation_ids(session, run_id))
 
 
 def run_summary(session: Session, run_id: int) -> RunSummary:
+    in_run = _in_run(session, run_id)
     status_counts = dict(
         session.execute(
             select(SiteEvaluation.status, func.count())
-            .where(SiteEvaluation.run_id == run_id)
+            .where(in_run)
             .group_by(SiteEvaluation.status)
         ).all()
     )
@@ -68,13 +104,13 @@ def run_summary(session: Session, run_id: int) -> RunSummary:
             func.coalesce(func.sum(SiteEvaluation.passes_count), 0),
             func.coalesce(func.sum(SiteEvaluation.inapplicable_count), 0),
             func.avg(SiteEvaluation.duration_ms),
-        ).where(SiteEvaluation.run_id == run_id, _success_filter())
+        ).where(in_run, _success_filter())
     ).one()
 
     sites_with_violations = (
         session.scalar(
             select(func.count(SiteEvaluation.id)).where(
-                SiteEvaluation.run_id == run_id,
+                in_run,
                 _success_filter(),
                 SiteEvaluation.violations_count > 0,
             )
@@ -86,8 +122,19 @@ def run_summary(session: Session, run_id: int) -> RunSummary:
             select(func.count(func.distinct(RuleResult.rule_id)))
             .join(SiteEvaluation, SiteEvaluation.id == RuleResult.site_evaluation_id)
             .where(
-                SiteEvaluation.run_id == run_id,
+                in_run,
+                _success_filter(),
                 RuleResult.result_group == ResultGroup.VIOLATIONS,
+            )
+        )
+        or 0
+    )
+    manually_excluded = (
+        session.scalar(
+            select(func.count(SiteEvaluation.id)).where(
+                in_run,
+                SiteEvaluation.status == SiteEvaluationStatus.SUCCESS,
+                SiteEvaluation.manual_exclusion_reason.is_not(None),
             )
         )
         or 0
@@ -99,7 +146,7 @@ def run_summary(session: Session, run_id: int) -> RunSummary:
     conf_counts = dict(
         session.execute(
             select(SiteEvaluation.site_confirmation_status, func.count())
-            .where(SiteEvaluation.run_id == run_id, _success_filter())
+            .where(in_run, _success_filter())
             .group_by(SiteEvaluation.site_confirmation_status)
         ).all()
     )
@@ -110,7 +157,8 @@ def run_summary(session: Session, run_id: int) -> RunSummary:
     return RunSummary(
         run_id=run_id,
         total_evaluations=sum(status_counts.values()),
-        successful=count_for(SiteEvaluationStatus.SUCCESS),
+        successful=count_for(SiteEvaluationStatus.SUCCESS) - manually_excluded,
+        manually_excluded=manually_excluded,
         failed=sum(status_counts.values())
         - count_for(
             SiteEvaluationStatus.SUCCESS,
@@ -138,8 +186,8 @@ def violations_by_impact(session: Session, run_id: int) -> dict[str, int]:
         select(RuleResult.impact, func.coalesce(func.sum(RuleResult.nodes_count), 0))
         .join(SiteEvaluation, SiteEvaluation.id == RuleResult.site_evaluation_id)
         .where(
-            SiteEvaluation.run_id == run_id,
-            SiteEvaluation.status == SiteEvaluationStatus.SUCCESS,
+            _in_run(session, run_id),
+            _success_filter(),
             RuleResult.result_group == ResultGroup.VIOLATIONS,
         )
         .group_by(RuleResult.impact)
@@ -159,11 +207,10 @@ def top_rules(
     limit: int | None = 20,
 ) -> list[dict]:
     """Regras mais recorrentes: sites afetados, % de sites e total de nós."""
+    in_run = _in_run(session, run_id)
     total_success = (
         session.scalar(
-            select(func.count(SiteEvaluation.id)).where(
-                SiteEvaluation.run_id == run_id, _success_filter()
-            )
+            select(func.count(SiteEvaluation.id)).where(in_run, _success_filter())
         )
         or 0
     )
@@ -179,7 +226,7 @@ def top_rules(
         )
         .join(SiteEvaluation, SiteEvaluation.id == RuleResult.site_evaluation_id)
         .where(
-            SiteEvaluation.run_id == run_id,
+            in_run,
             _success_filter(),
             RuleResult.result_group == group,
         )
@@ -289,7 +336,7 @@ def wcag_breakdown(session: Session, run_id: int) -> list[dict]:
         select(RuleResult.tags, RuleResult.nodes_count, RuleResult.rule_id)
         .join(SiteEvaluation, SiteEvaluation.id == RuleResult.site_evaluation_id)
         .where(
-            SiteEvaluation.run_id == run_id,
+            _in_run(session, run_id),
             _success_filter(),
             RuleResult.result_group == ResultGroup.VIOLATIONS,
         )
@@ -327,7 +374,7 @@ def violations_per_site(session: Session, run_id: int) -> list[int]:
     """Numero de violations de cada avaliacao com sucesso (para analise de dispersao)."""
     rows = session.execute(
         select(SiteEvaluation.violations_count).where(
-            SiteEvaluation.run_id == run_id, _success_filter()
+            _in_run(session, run_id), _success_filter()
         )
     ).scalars()
     return [int(v or 0) for v in rows]
@@ -344,7 +391,7 @@ def site_results(session: Session, run_id: int) -> dict[str, dict[str, int]]:
             SiteEvaluation.passes_count,
         )
         .join(Municipality, Municipality.id == SiteEvaluation.municipality_id)
-        .where(SiteEvaluation.run_id == run_id, _success_filter())
+        .where(_in_run(session, run_id), _success_filter())
     ).all()
     return {
         slug: {
@@ -382,5 +429,6 @@ __all__ = [
     "wcag_breakdown",
     "violations_per_site",
     "site_results",
+    "final_evaluation_ids",
     "recompute_counts_from_raw",
 ]

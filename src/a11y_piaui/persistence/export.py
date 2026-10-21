@@ -19,7 +19,7 @@ _EVAL_COLUMNS = [
     "requested_url", "final_url", "http_status", "ssl_invalid", "duration_ms", "attempts",
     "axe_version",
     "violations_count", "incomplete_count", "passes_count", "inapplicable_count",
-    "violation_nodes_count", "error_type",
+    "violation_nodes_count", "error_type", "manual_exclusion_reason",
 ]
 _RULE_COLUMNS = [
     "ibge_code", "municipio", "result_group", "rule_id", "impact",
@@ -49,6 +49,7 @@ def _eval_rows(session: Session, run_id: int) -> list[dict]:
                 "final_url": ev.final_url or "",
                 "http_status": ev.http_status if ev.http_status is not None else "",
                 "ssl_invalid": int(bool(ev.ssl_invalid)),
+                "manual_exclusion_reason": ev.manual_exclusion_reason or "",
                 "duration_ms": ev.duration_ms if ev.duration_ms is not None else "",
                 "attempts": ev.attempts,
                 "axe_version": ev.axe_version or "",

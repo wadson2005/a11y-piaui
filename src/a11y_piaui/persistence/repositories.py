@@ -217,6 +217,42 @@ class EvaluationRepository:
         ).scalars()
         return list(rows)
 
+    def set_manual_exclusion(
+        self, run_id: int, slug: str, reason: str | None
+    ) -> SiteEvaluation:
+        """Exclui (ou, com ``reason=None``, reinclui) a avaliacao final de um
+        municipio na execucao ``run_id`` + repescagens (ADR-023).
+
+        So vale para avaliacoes com sucesso: as demais ja nao entram nas
+        metricas. O resultado bruto e normalizado nao e alterado.
+        """
+        from a11y_piaui.metrics.queries import final_evaluation_ids
+
+        municipality = MunicipalityRepository(self.session).get_by_slug(slug)
+        if municipality is None:
+            raise ValueError(f"municipio nao encontrado: {slug}")
+        evaluation = self.session.scalars(
+            select(SiteEvaluation).where(
+                SiteEvaluation.id.in_(final_evaluation_ids(self.session, run_id)),
+                SiteEvaluation.municipality_id == municipality.id,
+            )
+        ).first()
+        if evaluation is None:
+            raise ValueError(f"{slug} nao foi avaliado na execucao {run_id}")
+        if evaluation.status is not SiteEvaluationStatus.SUCCESS:
+            raise ValueError(
+                f"a avaliacao final de {slug} tem status {evaluation.status.value}; "
+                "so avaliacoes com sucesso podem ser excluidas"
+            )
+        reason = reason.strip() if reason else None
+        evaluation.manual_exclusion_reason = reason or None
+        evaluation.manual_exclusion_at = datetime.now(UTC) if reason else None
+        logger.info(
+            "exclusao manual %s: %s (avaliacao %s, execucao %s)",
+            "registrada" if reason else "removida", slug, evaluation.id, evaluation.run_id,
+        )
+        return evaluation
+
     # --- Resultado por municipio --------------------------------------
     def persist_outcome(self, run_id: int, outcome: EvaluationOutcome) -> SiteEvaluation:
         """Grava o resultado de um municipio dentro de uma execucao.
