@@ -1,0 +1,10 @@
+Portais analisados: 222
+Paginas com credito de desenvolvedor: 42
+Rotulo | tipo | paginas | combinacoes distintas de regras violadas | maior grupo
+Fornecedor A | empresa | 21 | 11 | 4
+Fornecedor B | empresa | 8 | 3 | 5
+Fornecedor C | e-mail | 8 | 1 | 8
+Fornecedor D | empresa | 2 | 1 | 2
+Fornecedor E | empresa | 1 | 1 | 1
+Fornecedor F | empresa | 1 | 1 | 1
+Fornecedor G | empresa | 1 | 1 | 1

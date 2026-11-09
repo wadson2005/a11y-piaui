@@ -1,0 +1,24 @@
+Portais (n): 222; mesorregioes (k): 4
+Mesorregiao | portais | media regras | mediana regras | media nos
+Sudeste Piauiense | 66 | 4.56 | 4 | 39.3
+Sudoeste Piauiense | 62 | 4.18 | 4 | 40.9
+Norte Piauiense | 32 | 3.62 | 4 | 36.7
+Centro-Norte Piauiense | 62 | 3.42 | 3 | 32.9
+
+Regras violadas: H = 18.9527; gl = 3; p = 0.000280; eta2_H = 0.0732; epsilon2 = H/(n-1) = 0.0858
+Nos afetados:    H = 5.3284; p = 0.149272; eta2_H = 0.0107
+Conferencia: (n-1)*SQentre/SQtotal dos postos = 18.9527 (= H); epsilon2 ajustado da ANOVA de postos = 0.0732 (= eta2_H)
+Valores distintos: 9; fator de correcao de empates = 0.9461
+Permutacao (20000 rearranjos, semente 20261106): p = 0.00035
+Levene (mediana): estatistica = 1.793; p = 0.149
+
+Comparacoes par a par (Mann-Whitney; Bonferroni), nao citadas no artigo:
+  Centro-Norte Piauiense x Norte Piauiense: p = 0.34822; p ajustado = 1.00000
+  Centro-Norte Piauiense x Sudeste Piauiense: p = 0.00016; p ajustado = 0.00093
+  Centro-Norte Piauiense x Sudoeste Piauiense: p = 0.00303; p ajustado = 0.01820
+  Norte Piauiense x Sudeste Piauiense: p = 0.00865; p ajustado = 0.05188
+  Norte Piauiense x Sudoeste Piauiense: p = 0.06396; p ajustado = 0.38373
+  Sudeste Piauiense x Sudoeste Piauiense: p = 0.20440; p ajustado = 1.00000
+
+Sensibilidade 1 - uma observacao por combinacao de regras em cada mesorregiao: n = 92; H = 2.4653; p = 0.4816; eta2_H = -0.0061
+Sensibilidade 2 - sem os portais de Fornecedor A (21), Fornecedor B (8), Fornecedor C (8): n = 185; H = 20.2585; p = 0.000150; eta2_H = 0.0954

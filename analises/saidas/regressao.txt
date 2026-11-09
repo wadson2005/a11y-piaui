@@ -1,0 +1,106 @@
+SHA-256 do banco: 7b85f3e61cb9250e3e1530bf029ce604653946354c487819406f58840c8b7567
+{
+ "portais_avaliados": 222,
+ "portais_com_violacao": 221,
+ "violacoes": 888,
+ "nos_afetados": 8351,
+ "nos_graves": 6576,
+ "nos_criticos": 1775,
+ "regras_distintas": 31,
+ "portais_com_violacao_critica": 174,
+ "incomplete_itens": 322,
+ "incomplete_portais": 221,
+ "regras_principais": {
+  "color-contrast": [
+   214,
+   4143
+  ],
+  "link-name": [
+   186,
+   1977
+  ],
+  "button-name": [
+   145,
+   349
+  ],
+  "image-alt": [
+   115,
+   1336
+  ],
+  "frame-title": [
+   67,
+   73
+  ],
+  "list": [
+   57,
+   58
+  ]
+ },
+ "seis_regras_violacoes": 784,
+ "portais_leitor_de_tela": 199,
+ "nos_por_criterio": {
+  "1.4.3": 4143,
+  "4.1.2": 2523,
+  "2.4.4": 1977,
+  "1.1.1": 1349
+ },
+ "criterios_violados": 12,
+ "criterios_nivel_a": 9,
+ "portais_nivel_a": 214,
+ "portais_3_a_6_regras": 177,
+ "combinacoes_distintas": 58,
+ "combinacao_mais_frequente": 46,
+ "portais_combinacao_com_5_ou_mais": 157,
+ "titulo_home": [
+  8,
+  7
+ ],
+ "kruskal_h": 18.95,
+ "kruskal_p_menor_que": 0.0002796266938306133,
+ "eta2_h": 0.07,
+ "nos_kruskal_h": 5.33,
+ "nos_kruskal_p": 0.15,
+ "sensibilidade_perfis": [
+  92,
+  2.47,
+  0.48
+ ],
+ "sensibilidade_fornecedores": [
+  37,
+  20.26
+ ],
+ "creditos": {
+  "paginas": 42,
+  "maior": 21,
+  "maior_combinacoes": 11,
+  "segunda_empresa": 8,
+  "email": 8,
+  "email_combinacoes": 1
+ },
+ "ip": {
+  "urls": 224,
+  "maior": 49,
+  "oito_maiores": 118
+ },
+ "estabilidade": {
+  "pareados": 220,
+  "mesmo_conjunto": 215,
+  "violacoes": 883,
+  "nos": 8277,
+  "regras": 31,
+  "nos_mudaram": 26,
+  "dif_media_nos": 0.3,
+  "pct": {
+   "color-contrast": 96.8,
+   "link-name": 84.5,
+   "button-name": 65.9,
+   "image-alt": 51.8
+  }
+ },
+ "_ferramenta_execucao_11": {
+  "avaliacoes": 222,
+  "violacoes": 884,
+  "nos": 8278
+ }
+}
+Resultado: todos os valores conferem
