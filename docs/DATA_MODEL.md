@@ -74,7 +74,7 @@ registro; nunca sobrescreve.
 - `tool_versions` (JSON: python, playwright, axe_core)
 - `total_targets`, `completed_count`, `failed_count`, `skipped_count`
 
-## 3. `site_evaluations` (histórico imutável)
+## 3. `site_evaluations` (histórico de avaliações)
 Avaliação de um município **dentro de** uma execução.
 `UniqueConstraint(run_id, municipality_id)` → idempotência ao retomar, sem
 impedir novo registro em execução futura.
@@ -87,8 +87,16 @@ impedir novo registro em execução futura.
 - `page_title`, `axe_version`, `user_agent`, `viewport`
 - `ssl_invalid` — página avaliada ignorando certificado inválido.
 - `manual_exclusion_reason`, `manual_exclusion_at` — decisão do pesquisador
-  de que a página avaliada não é o portal (ADR-023). Únicos campos alterados
-  depois da gravação; a avaliação sai das métricas, mas o bruto é preservado.
+  de que a página avaliada não é o portal (ADR-023). A avaliação sai das
+  métricas, mas o bruto é preservado.
+
+A ferramenta não altera uma avaliação depois de gravada, exceto pelos dois
+campos de exclusão manual. O banco da pesquisa teve, porém, duas intervenções
+manuais diretas, registradas em `evaluation_runs.notes` da execução 9: a
+remoção da avaliação 578 (Campinas do Piauí avaliada com a URL de São José do
+Peixe, 19/10/2026; o registro original está no backup do banco daquele dia) e
+a reversão de três exclusões manuais diretamente no SQLite (ADR-024,
+26/10/2026).
 - Contagens agregadas (**recalculáveis**, materializadas só para consulta rápida):
   `violations_count`, `incomplete_count`, `passes_count`, `inapplicable_count`,
   `violation_nodes_count`.
@@ -128,6 +136,9 @@ Mapa `axe_tag → critério WCAG`, curado da especificação do W3C.
 `axe_tag` (único), `wcag_version`, `success_criterion`, `level` (A/AA/AAA),
 `title`, `source` (= "W3C WCAG 2.1 - W3C Recommendation"), `source_url`
 (`https://www.w3.org/TR/WCAG21/`), `retrieved_at` (data da consulta).
+O valor gravado, `2026-01-15`, vem da constante `WCAG_RETRIEVED_AT` de
+`db/seed.py`, presente desde o primeiro commit (31/08/2026); não há outro
+registro da data real da consulta, que segue pendente de confirmação.
 Usado por `metrics.wcag_breakdown` via *join* com `rule_results.tags`. As tags
 originais permanecem intactas em `rule_results`.
 

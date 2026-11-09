@@ -35,50 +35,63 @@ responsabilidade única e acopladas por DTOs (não por ORM).
 
 ```
 src/a11y_piaui/
-├── config.py            Configuração (pydantic-settings). Único lugar de parâmetros.
-├── enums.py             Vocabulário controlado (status, grupos, impacto).
+├── config.py            Configuração (pydantic-settings, lida do .env).
+├── enums.py             Vocabulário controlado (status, grupos, impacto, presença).
 ├── dto.py               DTOs entre camadas (dataclasses, sem ORM).
 ├── logging_conf.py      Logging (console Rich + arquivo rotativo, opcional JSON).
-├── data/wcag_2_1.csv    Mapa tag axe-core → critério WCAG (curadoria do sistema).
+├── data/wcag_2_1.csv    Mapa tag axe-core → critério WCAG (curadoria do projeto).
 ├── db/
 │   ├── base.py          Engine, sessão, session_scope, TypeDecorator EnumStr.
 │   ├── models.py        Modelos ORM (ver DATA_MODEL.md).
 │   └── seed.py          Carga de wcag_criteria.
 ├── discovery/
-│   ├── ibge.py          Municípios do Piauí (API IBGE, UF 22) + slugify.
+│   ├── ibge.py          Municípios do Piauí (API do IBGE, UF 22) + slugify.
 │   ├── candidates.py    Heurística de domínio ({slug}.pi.gov.br, ...).
-│   ├── search.py        SearchProvider (DuckDuckGo / Google CSE / Null) + blocklist.
+│   ├── search.py        Provedores de busca (DuckDuckGo / Google CSE / nenhum) + blocklist.
 │   ├── validator.py     Validação HTTP (DNS/SSL/timeout/redirect) + <title>.
-│   ├── scoring.py       discovery_score 0–1 (puro, determinístico).
-│   └── service.py       sync IBGE; descoberta; 3 eixos (score/validação/
-│                        confirmação); set-url/reject-url/import-seed; revisão.
+│   ├── scoring.py       discovery_score de 0 a 1 (função pura).
+│   ├── url_audit.py     Triagem das URLs por risco para conferência humana (ADR-021).
+│   └── service.py       Sincronização com o IBGE; descoberta; confirmação; revisão.
 ├── crawler/
 │   ├── browser.py       Ciclo de vida do Playwright; 1 contexto isolado por município.
-│   ├── page_loader.py   Navegação até a homepage (timeout, retry, settle).
-│   └── errors.py        Taxonomia de falhas + classify_exception().
+│   ├── page_loader.py   Carregamento da página inicial (timeout, retry, espera, tela anti-robô).
+│   ├── host_throttle.py Um acesso por vez a cada IP, com intervalo mínimo (ADR-019).
+│   └── errors.py        Classificação das falhas (classify_exception).
 ├── accessibility/
-│   ├── axe_runner.py    Injeta axe-core vendorizado e executa axe.run().
-│   └── normalizer.py    Payload bruto → NormalizedAxeResult (regras + nós).
+│   ├── axe_runner.py    Injeta o axe-core de vendor/ e executa axe.run() com as tags configuradas.
+│   └── normalizer.py    Resultado bruto → regras e nós normalizados.
 ├── evaluation/
-│   ├── site_evaluator.py  Avalia UM município (Protocol + impl Playwright + fakes nos testes).
-│   └── service.py         Execução: concorrência limitada, isolamento, resume, retry.
+│   ├── site_evaluator.py  Avalia um município (Protocol + implementação Playwright).
+│   └── service.py         Execução: concorrência, espaçamento por IP, resume, retry-failed.
 ├── persistence/
-│   ├── repositories.py   Escrita/leitura; regras de idempotência e histórico.
-│   ├── raw_store.py      Payload bruto gzip (db ou file).
-│   └── export.py         Exportação CSV/JSON de uma execução.
-├── metrics/queries.py    Resumo, top regras, impacto, WCAG, comparação entre execuções.
+│   ├── repositories.py  Escrita e leitura; exclusão manual (ADR-023).
+│   ├── raw_store.py     Resultado bruto compactado (no banco ou em arquivo).
+│   └── export.py        Exportação CSV/JSON de uma execução.
+├── metrics/
+│   ├── queries.py       Resumo, regras, impacto, critérios WCAG, comparação de execuções.
+│   └── presence.py      Classificação de presença digital em quatro categorias (ADR-017).
+├── reporting/
+│   ├── charts.py        Figuras PNG.
+│   ├── dashboard.py     Painel HTML acessível (ADR-018) + dashboard_assets/.
+│   └── formatting.py    Formatação de números em pt-BR.
 └── cli/
-    ├── main.py           App Typer (db / discovery / evaluate / status / metrics / export).
-    └── db_ops.py         Migrações Alembic + bootstrap.
+    ├── main.py          App Typer (db / discovery / evaluate / status / metrics / export).
+    └── db_ops.py        Migrações Alembic.
 ```
+
+Fora de `src/`: `analises/` (cálculos do artigo sobre o banco congelado; não fazem
+parte da ferramenta), `tests/`, `migrations/`, `vendor/axe-core/` e `scripts/`.
 
 ## Fluxo de uma execução (`evaluate run`)
 
 1. `EvaluationService.run_full` monta a lista de `EvaluationTarget` a partir do
    catálogo (`MunicipalitySite`).
 2. Cria uma `EvaluationRun` com snapshot de configuração e versões de ferramentas.
-3. `_run_loop`: `asyncio.Semaphore(CRAWLER_CONCURRENCY)` limita a concorrência;
-   cada município roda em um `worker` isolado.
+3. `_run_loop`: cada município roda em um `worker` isolado. Antes de ocupar uma
+   das `CRAWLER_CONCURRENCY` vagas, o worker passa pelo `HostThrottle`, que
+   agrupa as URLs pelo primeiro IPv4 resolvido e garante um acesso por vez a
+   cada IP, com `HOST_MIN_INTERVAL_S` (180 s) entre o fim de um e o início do
+   próximo. A espera fica fora do semáforo para não bloquear outros servidores.
 4. `PlaywrightSiteEvaluator.evaluate` (envolvido por `asyncio.wait_for` com
    `EVALUATION_TIMEOUT_MS`):
    - novo `BrowserContext` isolado → `page.goto` (retry/backoff) → *settle* →
@@ -97,7 +110,9 @@ src/a11y_piaui/
 - Navegador reiniciado a cada `BROWSER_RESTART_EVERY` avaliações (contém memória).
 - Concorrência padrão 4 (limitada a 1–16 pela validação de config) — suficiente
   para ~224 sites sem gerar carga anormal nos servidores públicos.
-- `SETTLE_MS` e `USER_AGENT` identificado tornam o acesso previsível e educado.
+- Um acesso por vez a cada IP, com 180 s de intervalo (ADR-019): vários portais
+  compartilham o mesmo IP, e acessos seguidos provocavam bloqueio temporário.
+- `USER_AGENT` identifica a pesquisa; o `robots.txt` não é consultado.
 
 ## Testabilidade
 
