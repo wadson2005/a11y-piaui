@@ -11,27 +11,19 @@ violadas por portal; o numero de nos afetados e testado da mesma forma.
   violadas em cada mesorregiao. Muda a unidade de analise (perfis, nao portais)
   e, portanto, nao substitui o teste original.
 - Sensibilidade 2: sem os portais com credito dos tres fornecedores mais
-  frequentes (ver ``creditos.py``). Perfil identico nao e o mesmo que fornecedor.
+  frequentes (``dados/creditos_desenvolvedor.csv``). Perfil identico nao e o
+  mesmo que fornecedor.
 """
 
 from __future__ import annotations
 
 import itertools
-from collections import Counter, defaultdict
+from collections import Counter
 
 import numpy as np
-from comum import (
-    EXECUCAO_REFERENCIA,
-    SAIDAS,
-    Saida,
-    abrir_banco,
-    argumentos,
-    avaliacoes_analisadas,
-    municipio_por_avaliacao,
-    violacoes,
-)
-from creditos import fornecedores
 from scipy import stats
+
+from dados import EXECUCAO_REFERENCIA, SAIDAS, Base
 
 SEMENTE_PERMUTACAO = 20261106
 PERMUTACOES = 20_000
@@ -44,16 +36,16 @@ def kruskal(valores: np.ndarray, grupos: np.ndarray) -> tuple[float, float, floa
     return h, p, (h - k + 1) / (n - k)
 
 
-def perfis_por_portal(session, ids: list[int]):
+def perfis_por_portal(base: Base, ids: list[str]):
     """Mesorregiao, regras violadas e nos afetados de cada avaliacao, na ordem de ``ids``."""
-    municipio = municipio_por_avaliacao(session, ids)
-    regras: dict[int, set[str]] = defaultdict(set)
-    nos: Counter[int] = Counter()
-    for r in violacoes(session, ids):
-        regras[r.site_evaluation_id].add(r.rule_id)
-        nos[r.site_evaluation_id] += r.nodes_count
-    meso = np.array([municipio[e].mesoregion for e in ids])
-    return meso, regras, np.array([len(regras[e]) for e in ids]), np.array([nos[e] for e in ids])
+    regras = {e: base.regras_violadas(e) for e in ids}
+    meso = np.array([base.municipio(e)["mesorregiao"] for e in ids])
+    return (
+        meso,
+        regras,
+        np.array([len(regras[e]) for e in ids]),
+        np.array([base.nos(e) for e in ids]),
+    )
 
 
 def sensibilidade_perfis(ids, meso, regras, n_regras):
@@ -67,22 +59,31 @@ def sensibilidade_perfis(ids, meso, regras, n_regras):
     return (len(indices), *kruskal(n_regras[indices], meso[indices]))
 
 
-def sensibilidade_fornecedores(session, ids, meso, n_regras):
+def sensibilidade_fornecedores(base: Base, ids, meso, n_regras):
     """Sem os portais com credito dos tres fornecedores mais frequentes."""
-    top3 = fornecedores(session, ids)[:3]
-    excluir = set().union(*(f.avaliacoes for f in top3))
+    por_fornecedor = Counter(base.creditos[e]["fornecedor"] for e in ids if e in base.creditos)
+    top3 = [f for f, _ in sorted(por_fornecedor.items(), key=lambda x: (-x[1], x[0]))[:3]]
+    excluir = {e for e in ids if e in base.creditos and base.creditos[e]["fornecedor"] in top3}
     resto = [i for i, e in enumerate(ids) if e not in excluir]
-    return top3, (len(resto), *kruskal(n_regras[resto], meso[resto]))
+    return [(f, por_fornecedor[f]) for f in top3], (
+        len(resto),
+        *kruskal(n_regras[resto], meso[resto]),
+    )
 
 
 def main() -> None:
-    args = argumentos(__doc__.splitlines()[0])
-    session = abrir_banco(args.banco)
-    ids = avaliacoes_analisadas(session, EXECUCAO_REFERENCIA)
-    meso, regras, n_regras, n_nos = perfis_por_portal(session, ids)
+    base = Base.carregar()
+    ids = base.analisadas(EXECUCAO_REFERENCIA)
+    meso, regras, n_regras, n_nos = perfis_por_portal(base, ids)
     n, k = len(ids), len(set(meso))
 
-    out = Saida(SAIDAS / "mesorregioes.txt")
+    linhas: list[str] = []
+
+    def out(*partes: object) -> None:
+        linha = " ".join(str(p) for p in partes)
+        print(linha)
+        linhas.append(linha)
+
     out(f"Portais (n): {n}; mesorregioes (k): {k}")
     out("Mesorregiao | portais | media regras | mediana regras | media nos")
     for g in sorted(set(meso), key=lambda g: -n_regras[meso == g].mean()):
@@ -137,13 +138,14 @@ def main() -> None:
         f"\nSensibilidade 1 - uma observacao por combinacao de regras em cada mesorregiao: "
         f"n = {n1}; H = {h1:.4f}; p = {p1:.4f}; eta2_H = {eta1:.4f}"
     )
-    top3, (n2, h2, p2, eta2) = sensibilidade_fornecedores(session, ids, meso, n_regras)
-    rotulos = ", ".join(f"Fornecedor {f.rotulo} ({len(f.avaliacoes)})" for f in top3)
+    top3, (n2, h2, p2, eta2) = sensibilidade_fornecedores(base, ids, meso, n_regras)
+    rotulos = ", ".join(f"{f} ({n})" for f, n in top3)
     out(
         f"Sensibilidade 2 - sem os portais de {rotulos}: "
         f"n = {n2}; H = {h2:.4f}; p = {p2:.6f}; eta2_H = {eta2:.4f}"
     )
-    out.fechar()
+    SAIDAS.mkdir(exist_ok=True)
+    (SAIDAS / "mesorregioes.txt").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3 @@
+Gerado por analises/exportar_dados.py a partir do banco congelado
+SHA-256 do banco: 7b85f3e61cb9250e3e1530bf029ce604653946354c487819406f58840c8b7567
+SHA-256 do log: 60cafacdc44e2c80bfe3a50ee96809a5207d2fc5f3629f920044367c7e435f34

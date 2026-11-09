@@ -1,4 +1,6 @@
+Gerado por analises/exportar_dados.py a partir do banco congelado
 SHA-256 do banco: 7b85f3e61cb9250e3e1530bf029ce604653946354c487819406f58840c8b7567
+SHA-256 do log: 60cafacdc44e2c80bfe3a50ee96809a5207d2fc5f3629f920044367c7e435f34
 {
  "portais_avaliados": 222,
  "portais_com_violacao": 221,
@@ -97,7 +99,7 @@ SHA-256 do banco: 7b85f3e61cb9250e3e1530bf029ce604653946354c487819406f58840c8b75
    "image-alt": 51.8
   }
  },
- "_ferramenta_execucao_11": {
+ "_execucao_11_sem_parear": {
   "avaliacoes": 222,
   "violacoes": 884,
   "nos": 8278

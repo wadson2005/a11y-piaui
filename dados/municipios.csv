@@ -1,0 +1,225 @@
+ibge_code,municipio,slug,microrregiao,mesorregiao,url_referencia,confirmacao,fonte_confirmacao,situacao_coleta_referencia
+2200053,Acauã,acaua,Alto Médio Canindé,Sudeste Piauiense,https://acaua.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200103,Agricolândia,agricolandia,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://agricolandia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200202,Água Branca,agua-branca,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://prefeituraaguabranca.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200251,Alagoinha do Piauí,alagoinha-do-piaui,Pio IX,Sudeste Piauiense,https://alagoinha.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200277,Alegrete do Piauí,alegrete-do-piaui,Pio IX,Sudeste Piauiense,https://alegretedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200301,Alto Longá,alto-longa,Campo Maior,Centro-Norte Piauiense,https://altolonga.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200400,Altos,altos,Teresina,Centro-Norte Piauiense,https://altos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200459,Alvorada do Gurguéia,alvorada-do-gurgueia,Alto Médio Gurguéia,Sudoeste Piauiense,https://alvoradadogurgueia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200509,Amarante,amarante,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://amarante.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200608,Angical do Piauí,angical-do-piaui,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://angical.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200707,Anísio de Abreu,anisio-de-abreu,São Raimundo Nonato,Sudoeste Piauiense,https://anisiodeabreu.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200806,Antônio Almeida,antonio-almeida,Bertolínia,Sudoeste Piauiense,https://antonioalmeida.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200905,Aroazes,aroazes,Valença do Piauí,Centro-Norte Piauiense,https://aroazes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2200954,Aroeiras do Itaim,aroeiras-do-itaim,Picos,Sudeste Piauiense,https://aroeirasdoitaim.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201002,Arraial,arraial,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://arraial.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201051,Assunção do Piauí,assuncao-do-piaui,Campo Maior,Centro-Norte Piauiense,https://assuncaodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201101,Avelino Lopes,avelino-lopes,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://avelinolopes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201150,Baixa Grande do Ribeiro,baixa-grande-do-ribeiro,Alto Parnaíba Piauiense,Sudoeste Piauiense,https://baixagrandedoribeiro.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201176,Barra D'Alcântara,barra-d-alcantara,Valença do Piauí,Centro-Norte Piauiense,https://barradalcantara.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201200,Barras,barras,Baixo Parnaíba Piauiense,Norte Piauiense,https://barras.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201309,Barreiras do Piauí,barreiras-do-piaui,Alto Médio Gurguéia,Sudoeste Piauiense,https://barreirasdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201408,Barro Duro,barro-duro,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://barroduro.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201507,Batalha,batalha,Baixo Parnaíba Piauiense,Norte Piauiense,https://batalha.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201556,Bela Vista do Piauí,bela-vista-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://belavistadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201572,Belém do Piauí,belem-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://belemdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201606,Beneditinos,beneditinos,Teresina,Centro-Norte Piauiense,https://beneditinos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201705,Bertolínia,bertolinia,Bertolínia,Sudoeste Piauiense,https://bertolinia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201739,Betânia do Piauí,betania-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://betaniadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201770,Boa Hora,boa-hora,Baixo Parnaíba Piauiense,Norte Piauiense,https://boahora.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201804,Bocaina,bocaina,Picos,Sudeste Piauiense,https://bocaina.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201903,Bom Jesus,bom-jesus,Alto Médio Gurguéia,Sudoeste Piauiense,https://bomjesus.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201919,Bom Princípio do Piauí,bom-principio-do-piaui,Litoral Piauiense,Norte Piauiense,https://bomprincipiodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201929,Bonfim do Piauí,bonfim-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://bonfimdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201945,Boqueirão do Piauí,boqueirao-do-piaui,Campo Maior,Centro-Norte Piauiense,https://boqueiraodopiaui.pi.gov.br/,individual,conferido via busca web: candidata anterior tinha dominio invalido (pi duplicado),indisponivel
+2201960,Brasileira,brasileira,Baixo Parnaíba Piauiense,Norte Piauiense,https://brasileira.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2201988,Brejo do Piauí,brejo-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://brejodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202000,Buriti dos Lopes,buriti-dos-lopes,Litoral Piauiense,Norte Piauiense,https://buritidoslopes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202026,Buriti dos Montes,buriti-dos-montes,Campo Maior,Centro-Norte Piauiense,https://buritidosmontes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202059,Cabeceiras do Piauí,cabeceiras-do-piaui,Baixo Parnaíba Piauiense,Norte Piauiense,https://cabeceirasdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202075,Cajazeiras do Piauí,cajazeiras-do-piaui,Picos,Sudeste Piauiense,https://cajazeirasdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202083,Cajueiro da Praia,cajueiro-da-praia,Litoral Piauiense,Norte Piauiense,https://cajueirodapraia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202091,Caldeirão Grande do Piauí,caldeirao-grande-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://caldeiraograndedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202109,Campinas do Piauí,campinas-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://campinasdopiaui.pi.gov.br,individual,"conferido em 2026-10-19: dominio .pi.gov.br com o nome do municipio, titulo 'Prefeitura Municipal de Campinas do Piaui', CNPJ 06.553.978/0001-67 na pagina; URL anterior (saojosedopeixe.pi.gov.br) era o portal de Sao Jose do Peixe, confirmada em lote por engano",avaliado
+2202117,Campo Alegre do Fidalgo,campo-alegre-do-fidalgo,Alto Médio Canindé,Sudeste Piauiense,https://campoalegredofidalgo.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202133,Campo Grande do Piauí,campo-grande-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://campograndedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202174,Campo Largo do Piauí,campo-largo-do-piaui,Baixo Parnaíba Piauiense,Norte Piauiense,https://campolargo.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202208,Campo Maior,campo-maior,Campo Maior,Centro-Norte Piauiense,https://campomaior.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202251,Canavieira,canavieira,Floriano,Sudoeste Piauiense,https://canavieira.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202307,Canto do Buriti,canto-do-buriti,São Raimundo Nonato,Sudoeste Piauiense,https://cantodoburiti.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202406,Capitão de Campos,capitao-de-campos,Campo Maior,Centro-Norte Piauiense,https://capitaodecampos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202455,Capitão Gervásio Oliveira,capitao-gervasio-oliveira,Alto Médio Canindé,Sudeste Piauiense,https://capitaogervasiooliveira.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202505,Caracol,caracol,São Raimundo Nonato,Sudoeste Piauiense,https://caracol.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202539,Caraúbas do Piauí,caraubas-do-piaui,Litoral Piauiense,Norte Piauiense,https://caraubas.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202554,Caridade do Piauí,caridade-do-piaui,Alto Médio Canindé,Sudeste Piauiense,http://transparencia.caridade.pi.gov.br/,lote,confirmacao em lote (discovery_score),avaliado
+2202604,Castelo do Piauí,castelo-do-piaui,Campo Maior,Centro-Norte Piauiense,https://castelodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202653,Caxingó,caxingo,Litoral Piauiense,Norte Piauiense,https://caxingo.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202703,Cocal,cocal,Litoral Piauiense,Norte Piauiense,https://cocal.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202711,Cocal de Telha,cocal-de-telha,Campo Maior,Centro-Norte Piauiense,https://cocaldetelha.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202729,Cocal dos Alves,cocal-dos-alves,Litoral Piauiense,Norte Piauiense,https://cocaldosalves.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202737,Coivaras,coivaras,Teresina,Centro-Norte Piauiense,https://coivaras.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2202752,Colônia do Gurguéia,colonia-do-gurgueia,Bertolínia,Sudoeste Piauiense,https://coloniadogurgueia.pi.gov.br/,individual,conferido via busca web: candidata anterior tinha dominio invalido (pi duplicado),avaliado
+2202778,Colônia do Piauí,colonia-do-piaui,Picos,Sudeste Piauiense,https://coloniadopiaui.pi.gov.br/,individual,conferido via busca web: portal institucional oficial,avaliado
+2202802,Conceição do Canindé,conceicao-do-caninde,Alto Médio Canindé,Sudeste Piauiense,https://conceicaodocaninde.pi.gov.br/,individual,conferido via busca web: candidata anterior tinha dominio invalido (pi duplicado),avaliado
+2202851,Coronel José Dias,coronel-jose-dias,São Raimundo Nonato,Sudoeste Piauiense,https://coroneljosedias.pi.gov.br/,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2202901,Corrente,corrente,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,http://transparencia.corrente.pi.gov.br/,lote,confirmacao em lote (discovery_score),avaliado
+2203008,Cristalândia do Piauí,cristalandia-do-piaui,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://cristalandia.pi.gov.br/,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2203107,Cristino Castro,cristino-castro,Alto Médio Gurguéia,Sudoeste Piauiense,https://cristinocastro.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203206,Curimatá,curimata,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://curimata.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203230,Currais,currais,Alto Médio Gurguéia,Sudoeste Piauiense,https://currais.pi.gov.br/,individual,conferido via busca web: candidata anterior tinha dominio invalido (pi duplicado),avaliado
+2203255,Curralinhos,curralinhos,Teresina,Centro-Norte Piauiense,https://curralinhos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203271,Curral Novo do Piauí,curral-novo-do-piaui,Alto Médio Canindé,Sudeste Piauiense,http://transparencia.curralnovo.pi.gov.br/,lote,confirmacao em lote (discovery_score),avaliado
+2203305,Demerval Lobão,demerval-lobao,Teresina,Centro-Norte Piauiense,https://demervallobao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203354,Dirceu Arcoverde,dirceu-arcoverde,São Raimundo Nonato,Sudoeste Piauiense,https://dirceuarcoverde.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203404,Dom Expedito Lopes,dom-expedito-lopes,Picos,Sudeste Piauiense,https://domexpeditolopes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203420,Domingos Mourão,domingos-mourao,Campo Maior,Centro-Norte Piauiense,https://domingosmourao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203453,Dom Inocêncio,dom-inocencio,São Raimundo Nonato,Sudoeste Piauiense,https://dominocencio.pi.gov.br/,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2203503,Elesbão Veloso,elesbao-veloso,Valença do Piauí,Centro-Norte Piauiense,https://elesbaoveloso.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203602,Eliseu Martins,eliseu-martins,Bertolínia,Sudoeste Piauiense,https://eliseumartins.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203701,Esperantina,esperantina,Baixo Parnaíba Piauiense,Norte Piauiense,https://esperantina.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203750,Fartura do Piauí,fartura-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://farturadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203800,Flores do Piauí,flores-do-piaui,Floriano,Sudoeste Piauiense,https://floresdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203859,Floresta do Piauí,floresta-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://florestadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2203909,Floriano,floriano,Floriano,Sudoeste Piauiense,https://floriano.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204006,Francinópolis,francinopolis,Valença do Piauí,Centro-Norte Piauiense,https://francinopolis.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204105,Francisco Ayres,francisco-ayres,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://franciscoayres.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204154,Francisco Macedo,francisco-macedo,Alto Médio Canindé,Sudeste Piauiense,https://franciscomacedo.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204204,Francisco Santos,francisco-santos,Pio IX,Sudeste Piauiense,https://franciscosantos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204303,Fronteiras,fronteiras,Alto Médio Canindé,Sudeste Piauiense,https://fronteiras.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204352,Geminiano,geminiano,Picos,Sudeste Piauiense,https://geminiano.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204402,Gilbués,gilbues,Alto Médio Gurguéia,Sudoeste Piauiense,https://gilbues.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204501,Guadalupe,guadalupe,Floriano,Sudoeste Piauiense,https://guadalupe.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204550,Guaribas,guaribas,São Raimundo Nonato,Sudoeste Piauiense,https://guaribas.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204600,Hugo Napoleão,hugo-napoleao,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://hugonapoleao.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2204659,Ilha Grande,ilha-grande,Litoral Piauiense,Norte Piauiense,https://ilhagrande.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204709,Inhuma,inhuma,Valença do Piauí,Centro-Norte Piauiense,https://inhuma.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204808,Ipiranga do Piauí,ipiranga-do-piaui,Picos,Sudeste Piauiense,https://ipiranga.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2204907,Isaías Coelho,isaias-coelho,Alto Médio Canindé,Sudeste Piauiense,https://isaiascoelho.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205003,Itainópolis,itainopolis,Alto Médio Canindé,Sudeste Piauiense,https://itainopolis.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205102,Itaueira,itaueira,Floriano,Sudoeste Piauiense,https://itaueira.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205151,Jacobina do Piauí,jacobina-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://jacobinadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205201,Jaicós,jaicos,Alto Médio Canindé,Sudeste Piauiense,https://jaicos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205250,Jardim do Mulato,jardim-do-mulato,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://jardimdomulato.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2205276,Jatobá do Piauí,jatoba-do-piaui,Campo Maior,Centro-Norte Piauiense,https://jatobadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205300,Jerumenha,jerumenha,Floriano,Sudoeste Piauiense,https://jerumenha.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205359,João Costa,joao-costa,Alto Médio Canindé,Sudeste Piauiense,https://joaocosta.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205409,Joaquim Pires,joaquim-pires,Baixo Parnaíba Piauiense,Norte Piauiense,https://joaquimpires.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205458,Joca Marques,joca-marques,Baixo Parnaíba Piauiense,Norte Piauiense,https://jocamarques.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205508,José de Freitas,jose-de-freitas,Teresina,Centro-Norte Piauiense,https://josedefreitas.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205516,Juazeiro do Piauí,juazeiro-do-piaui,Campo Maior,Centro-Norte Piauiense,https://juazeirodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205524,Júlio Borges,julio-borges,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://julioborges.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205532,Jurema,jurema,São Raimundo Nonato,Sudoeste Piauiense,https://jurema.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205540,Lagoinha do Piauí,lagoinha-do-piaui,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://lagoinhadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205557,Lagoa Alegre,lagoa-alegre,Teresina,Centro-Norte Piauiense,https://lagoaalegre.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205565,Lagoa do Barro do Piauí,lagoa-do-barro-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://lagoadobarro.pi.gov.br/,lote,confirmacao em lote (discovery_score),avaliado
+2205573,Lagoa de São Francisco,lagoa-de-sao-francisco,Campo Maior,Centro-Norte Piauiense,https://lagoadesaofrancisco.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205581,Lagoa do Piauí,lagoa-do-piaui,Teresina,Centro-Norte Piauiense,https://lagoadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205599,Lagoa do Sítio,lagoa-do-sitio,Valença do Piauí,Centro-Norte Piauiense,https://lagoadositio.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205607,Landri Sales,landri-sales,Bertolínia,Sudoeste Piauiense,https://landrisales.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205706,Luís Correia,luis-correia,Litoral Piauiense,Norte Piauiense,https://luiscorreia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205805,Luzilândia,luzilandia,Baixo Parnaíba Piauiense,Norte Piauiense,https://luzilandia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205854,Madeiro,madeiro,Baixo Parnaíba Piauiense,Norte Piauiense,https://madeiro.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205904,Manoel Emídio,manoel-emidio,Bertolínia,Sudoeste Piauiense,https://manoelemidio.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2205953,Marcolândia,marcolandia,Alto Médio Canindé,Sudeste Piauiense,https://marcolandia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206001,Marcos Parente,marcos-parente,Bertolínia,Sudoeste Piauiense,https://marcosparente.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206050,Massapê do Piauí,massape-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://massapedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206100,Matias Olímpio,matias-olimpio,Baixo Parnaíba Piauiense,Norte Piauiense,https://matiasolimpio.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206209,Miguel Alves,miguel-alves,Baixo Parnaíba Piauiense,Norte Piauiense,https://miguelalves.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206308,Miguel Leão,miguel-leao,Teresina,Centro-Norte Piauiense,https://miguelleao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206357,Milton Brandão,milton-brandao,Campo Maior,Centro-Norte Piauiense,https://miltonbrandao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206407,Monsenhor Gil,monsenhor-gil,Teresina,Centro-Norte Piauiense,https://monsenhorgil.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206506,Monsenhor Hipólito,monsenhor-hipolito,Pio IX,Sudeste Piauiense,https://monsenhorhipolito.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2206605,Monte Alegre do Piauí,monte-alegre-do-piaui,Alto Médio Gurguéia,Sudoeste Piauiense,https://montealegredopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206654,Morro Cabeça no Tempo,morro-cabeca-no-tempo,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://morrocabecanotempo.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206670,Morro do Chapéu do Piauí,morro-do-chapeu-do-piaui,Baixo Parnaíba Piauiense,Norte Piauiense,https://morrodochapeu.pi.gov.br/,lote,confirmacao em lote (discovery_score),avaliado
+2206696,Murici dos Portelas,murici-dos-portelas,Litoral Piauiense,Norte Piauiense,https://muricidosportelas.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206704,Nazaré do Piauí,nazare-do-piaui,Floriano,Sudoeste Piauiense,https://nazaredopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206720,Nazária,nazaria,Teresina,Centro-Norte Piauiense,https://nazaria.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206753,Nossa Senhora de Nazaré,nossa-senhora-de-nazare,Campo Maior,Centro-Norte Piauiense,https://nossasenhoradenazare.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206803,Nossa Senhora dos Remédios,nossa-senhora-dos-remedios,Baixo Parnaíba Piauiense,Norte Piauiense,https://nossasenhoradosremedios.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206902,Novo Oriente do Piauí,novo-oriente-do-piaui,Valença do Piauí,Centro-Norte Piauiense,https://novoorientedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2206951,Novo Santo Antônio,novo-santo-antonio,Campo Maior,Centro-Norte Piauiense,https://novosantoantonio.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207009,Oeiras,oeiras,Picos,Sudeste Piauiense,https://oeiras.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207108,Olho D'Água do Piauí,olho-d-agua-do-piaui,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://olhodaguadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207207,Padre Marcos,padre-marcos,Alto Médio Canindé,Sudeste Piauiense,https://padremarcos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207306,Paes Landim,paes-landim,Alto Médio Canindé,Sudeste Piauiense,https://paeslandim.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207355,Pajeú do Piauí,pajeu-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://pajeudopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207405,Palmeira do Piauí,palmeira-do-piaui,Alto Médio Gurguéia,Sudoeste Piauiense,https://palmeiradopiaui.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2207504,Palmeirais,palmeirais,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://palmeirais.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2207553,Paquetá,paqueta,Picos,Sudeste Piauiense,https://paqueta.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207603,Parnaguá,parnagua,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://parnagua.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207702,Parnaíba,parnaiba,Litoral Piauiense,Norte Piauiense,https://parnaiba.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207751,Passagem Franca do Piauí,passagem-franca-do-piaui,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://passagemfranca.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,indisponivel
+2207777,Patos do Piauí,patos-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://patosdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207793,Pau D'Arco do Piauí,pau-d-arco-do-piaui,Teresina,Centro-Norte Piauiense,https://paudarcodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207801,Paulistana,paulistana,Alto Médio Canindé,Sudeste Piauiense,https://paulistana.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207850,Pavussu,pavussu,Floriano,Sudoeste Piauiense,https://pavussu.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207900,Pedro II,pedro-ii,Campo Maior,Centro-Norte Piauiense,https://pedroii.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207934,Pedro Laurentino,pedro-laurentino,Alto Médio Canindé,Sudeste Piauiense,https://pedrolaurentino.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2207959,Nova Santa Rita,nova-santa-rita,Alto Médio Canindé,Sudeste Piauiense,https://novasantarita.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208007,Picos,picos,Picos,Sudeste Piauiense,https://picos.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208106,Pimenteiras,pimenteiras,Valença do Piauí,Centro-Norte Piauiense,https://pimenteiras.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208205,Pio IX,pio-ix,Pio IX,Sudeste Piauiense,https://pioix.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208304,Piracuruca,piracuruca,Litoral Piauiense,Norte Piauiense,https://piracuruca.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208403,Piripiri,piripiri,Baixo Parnaíba Piauiense,Norte Piauiense,https://piripiri.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208502,Porto,porto,Baixo Parnaíba Piauiense,Norte Piauiense,https://porto.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208551,Porto Alegre do Piauí,porto-alegre-do-piaui,Bertolínia,Sudoeste Piauiense,https://portoalegredopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208601,Prata do Piauí,prata-do-piaui,Valença do Piauí,Centro-Norte Piauiense,https://pratadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208650,Queimada Nova,queimada-nova,Alto Médio Canindé,Sudeste Piauiense,https://queimadanova.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208700,Redenção do Gurguéia,redencao-do-gurgueia,Alto Médio Gurguéia,Sudoeste Piauiense,https://redencaodogurgueia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208809,Regeneração,regeneracao,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://regeneracao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2208858,Riacho Frio,riacho-frio,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://riachofrio.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2208874,Ribeira do Piauí,ribeira-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://ribeiradopiaui.pi.gov.br,individual,conferido via busca web + fetch da pagina: site oficial da prefeitura,avaliado
+2208908,Ribeiro Gonçalves,ribeiro-goncalves,Alto Parnaíba Piauiense,Sudoeste Piauiense,https://ribeirogoncalves.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209005,Rio Grande do Piauí,rio-grande-do-piaui,Floriano,Sudoeste Piauiense,https://riograndedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209104,Santa Cruz do Piauí,santa-cruz-do-piaui,Picos,Sudeste Piauiense,https://santacruzdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209153,Santa Cruz dos Milagres,santa-cruz-dos-milagres,Valença do Piauí,Centro-Norte Piauiense,https://prefeiturasantacruzdosmilagres.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209203,Santa Filomena,santa-filomena,Alto Parnaíba Piauiense,Sudoeste Piauiense,https://santafilomena.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209302,Santa Luz,santa-luz,Alto Médio Gurguéia,Sudoeste Piauiense,https://santaluz.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209351,Santana do Piauí,santana-do-piaui,Picos,Sudeste Piauiense,https://santanadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209377,Santa Rosa do Piauí,santa-rosa-do-piaui,Picos,Sudeste Piauiense,https://santarosadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209401,Santo Antônio de Lisboa,santo-antonio-de-lisboa,Pio IX,Sudeste Piauiense,https://santoantoniodelisboa.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209450,Santo Antônio dos Milagres,santo-antonio-dos-milagres,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://santoantoniodosmilagres.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209500,Santo Inácio do Piauí,santo-inacio-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://santoinaciodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209559,São Braz do Piauí,sao-braz-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://saobrazdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209609,São Félix do Piauí,sao-felix-do-piaui,Valença do Piauí,Centro-Norte Piauiense,https://saofelixdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209658,São Francisco de Assis do Piauí,sao-francisco-de-assis-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://saofranciscodeassis.pi.gov.br/,lote,confirmacao em lote (discovery_score),avaliado
+2209708,São Francisco do Piauí,sao-francisco-do-piaui,Floriano,Sudoeste Piauiense,https://saofranciscodopiaui.pi.gov.br,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2209757,São Gonçalo do Gurguéia,sao-goncalo-do-gurgueia,Alto Médio Gurguéia,Sudoeste Piauiense,https://saogoncalodogurgueia.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209807,São Gonçalo do Piauí,sao-goncalo-do-piaui,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://saogoncalodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209856,São João da Canabrava,sao-joao-da-canabrava,Picos,Sudeste Piauiense,https://saojoaodacanabrava.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209872,São João da Fronteira,sao-joao-da-fronteira,Litoral Piauiense,Norte Piauiense,https://saojoaodafronteira.pi.gov.br/,individual,conferido via busca web: site oficial da prefeitura,avaliado
+2209906,São João da Serra,sao-joao-da-serra,Campo Maior,Centro-Norte Piauiense,https://saojoaodaserra.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209955,São João da Varjota,sao-joao-da-varjota,Picos,Sudeste Piauiense,https://saojoaodavarjota.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2209971,São João do Arraial,sao-joao-do-arraial,Baixo Parnaíba Piauiense,Norte Piauiense,https://saojoaodoarraial.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210003,São João do Piauí,sao-joao-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://saojoaodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210052,São José do Divino,sao-jose-do-divino,Litoral Piauiense,Norte Piauiense,https://saojosedodivino.pi.gov.br/,individual,conferido via busca web + fetch: candidata anterior era subdominio de transparencia com certificado expirado,avaliado
+2210102,São José do Peixe,sao-jose-do-peixe,Floriano,Sudoeste Piauiense,https://saojosedopeixe.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210201,São José do Piauí,sao-jose-do-piaui,Picos,Sudeste Piauiense,https://saojosedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210300,São Julião,sao-juliao,Pio IX,Sudeste Piauiense,https://saojuliao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210359,São Lourenço do Piauí,sao-lourenco-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://saolourencodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210375,São Luis do Piauí,sao-luis-do-piaui,Picos,Sudeste Piauiense,https://saoluisdopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210383,São Miguel da Baixa Grande,sao-miguel-da-baixa-grande,Valença do Piauí,Centro-Norte Piauiense,https://saomigueldabaixagrande.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210391,São Miguel do Fidalgo,sao-miguel-do-fidalgo,Floriano,Sudoeste Piauiense,https://saomigueldofidalgo.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210409,São Miguel do Tapuio,sao-miguel-do-tapuio,Campo Maior,Centro-Norte Piauiense,https://saomigueldotapuio.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210508,São Pedro do Piauí,sao-pedro-do-piaui,Médio Parnaíba Piauiense,Centro-Norte Piauiense,https://saopedrodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210607,São Raimundo Nonato,sao-raimundo-nonato,São Raimundo Nonato,Sudoeste Piauiense,https://saoraimundononato.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210623,Sebastião Barros,sebastiao-barros,Chapadas do Extremo Sul Piauiense,Sudoeste Piauiense,https://sebastiaobarros.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210631,Sebastião Leal,sebastiao-leal,Bertolínia,Sudoeste Piauiense,https://sebastiaoleal.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210656,Sigefredo Pacheco,sigefredo-pacheco,Campo Maior,Centro-Norte Piauiense,https://sigefredopacheco.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210706,Simões,simoes,Alto Médio Canindé,Sudeste Piauiense,https://simoes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210805,Simplício Mendes,simplicio-mendes,Alto Médio Canindé,Sudeste Piauiense,https://simpliciomendes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210904,Socorro do Piauí,socorro-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://socorrodopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210938,Sussuapara,sussuapara,Picos,Sudeste Piauiense,https://sussuapara.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210953,Tamboril do Piauí,tamboril-do-piaui,São Raimundo Nonato,Sudoeste Piauiense,https://tamborildopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2210979,Tanque do Piauí,tanque-do-piaui,Picos,Sudeste Piauiense,https://tanquedopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211001,Teresina,teresina,Teresina,Centro-Norte Piauiense,https://teresina.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211100,União,uniao,Teresina,Centro-Norte Piauiense,https://www.uniao.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211209,Uruçuí,urucui,Alto Parnaíba Piauiense,Sudoeste Piauiense,https://urucui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211308,Valença do Piauí,valenca-do-piaui,Valença do Piauí,Centro-Norte Piauiense,https://valencadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211357,Várzea Branca,varzea-branca,São Raimundo Nonato,Sudoeste Piauiense,https://varzeabranca.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211407,Várzea Grande,varzea-grande,Valença do Piauí,Centro-Norte Piauiense,https://varzeagrande.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211506,Vera Mendes,vera-mendes,Alto Médio Canindé,Sudeste Piauiense,https://veramendes.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211605,Vila Nova do Piauí,vila-nova-do-piaui,Alto Médio Canindé,Sudeste Piauiense,https://vilanovadopiaui.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
+2211704,Wall Ferraz,wall-ferraz,Picos,Sudeste Piauiense,https://wallferraz.pi.gov.br,lote,confirmacao em lote (discovery_score),avaliado
