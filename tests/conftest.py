@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 import pytest
 
-from a11y_piaui import config as cfg
-from a11y_piaui import logging_conf
-from a11y_piaui.db import base as db_base
-from a11y_piaui.db.base import Base
+# Antes de importar o pacote: os modulos configuram o log na importacao, e os
+# testes nao devem escrever no log da pesquisa (logs/ do projeto).
+os.environ.setdefault("LOG_DIR", tempfile.mkdtemp(prefix="a11y_piaui_testes_"))
+
+from a11y_piaui import config as cfg  # noqa: E402
+from a11y_piaui import logging_conf  # noqa: E402
+from a11y_piaui.db import base as db_base  # noqa: E402
+from a11y_piaui.db.base import Base  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
 _CACHED = (cfg.get_settings, db_base.get_engine, db_base._session_factory)
