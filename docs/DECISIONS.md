@@ -26,7 +26,8 @@ O DOM renderizado e o axe-core permanecem idênticos.
 ## ADR-003 — Persistência: SQLAlchemy 2.0 + Alembic (em vez de Django)
 
 **Decisão.** SQLAlchemy 2.0 (uso síncrono) + Alembic + SQLite por padrão
-(Postgres suportado via `DATABASE_URL`). CLI em Typer.
+(outro banco poderia ser indicado em `DATABASE_URL`, mas só o SQLite foi
+usado e testado). CLI em Typer.
 
 **Justificativa.** O sistema é um *batch pipeline* com consultas analíticas
 pesadas (agregações por regra, impacto, WCAG, evolução temporal). Django traria
@@ -246,7 +247,8 @@ repescagens (`retry-failed`) só entram na classificação de presença.
 ## ADR-019 — Espaçamento mínimo entre acessos ao mesmo servidor
 
 **Contexto.** Na execução 6 (2026-10-14), 44 dos 45 timeouts resolviam para o
-mesmo IP (endereço omitido). Na repescagem 7 (2026-10-19, concorrência 1), os
+mesmo IP (endereço omitido nesta versão; consta dos logs locais da
+execução). Na repescagem 7 (2026-10-19, concorrência 1), os
 dois primeiros portais desse servidor foram avaliados e **todos** os seguintes
 deram `ERR_CONNECTION_TIMED_OUT`; logo depois, os mesmos portais responderam
 HTTP 200 a uma requisição simples. Conclusão: o servidor bloqueia
@@ -373,6 +375,30 @@ pesquisador com resultado da ferramenta.
 avaliados. A exclusão dos 3 subdomínios `transparencia.*` é exceção ao critério
 de duas falhas em dias distintos (ADR-017) e precisa ser declarada na
 metodologia como decisão do autor, não como erro da ferramenta.
+
+## ADR-024 — Reinclusão de Caridade do Piauí, Corrente e Curral Novo do Piauí
+
+**Contexto.** A ADR-023 excluiu essas três avaliações com base em uma verificação manual de 2026-10-21, na qual os endereços `transparencia.*` exibiam apenas mensagem de serviço temporariamente indisponível. A reavaliação de 2026-10-26 mostrou que: (i) as três páginas exibiram conteúdo de portal (título da prefeitura, notícias, menus) nas coletas de 07/10, 14/10 e 19/10, com resultado idêntico em 14 e 19/10; (ii) usam a plataforma `/<município>/portalnoticias`, a mesma de outros 46 portais incluídos, e apresentam a combinação de violações mais comum dessa plataforma; (iii) o CNPJ exibido é o do próprio município; (iv) a exclusão contrariava o critério de duas falhas em dias distintos (ADR-017) e o tratamento dado a Alto Longá, mantido porque vale o estado da página no momento da coleta.
+
+**Decisão.** Desfazer a exclusão manual das avaliações #727, #744 e #747 da execução 9 (equivalente a `evaluate exclude 9 <slug> --desfazer`; aplicado diretamente no SQLite em 2026-10-26 e registrado em `evaluation_runs.notes`). Passagem Franca e Boqueirão continuam excluídos: a página de erro/migração foi registrada em pelo menos duas coletas em dias distintos (07/10 e 19/10; 07, 14 e 19/10), o que já atende à ADR-017.
+
+**Consequência.** A execução 9 consolidada passa de 219 para 222 portais avaliados e 2 indisponíveis: 888 violações, 8.351 nós (6.576 graves, 1.775 críticos), 31 regras, 221 portais com violação, 322 *incomplete*. Figuras, painel e CSVs da execução 9 regenerados. Backup anterior: `backups/a11y_piaui_2026-10-26_antes-reinclusao-adr024.db`.
+
+## Registro de 09/11/2026 — organização do repositório
+
+- O banco da pesquisa foi congelado (cópia de 27/10/2026, SHA-256
+  `7b85f3e6…40c8b7567`) e guardado, com backups, exportações e logs, num arquivo
+  local fora do repositório. Nada no banco foi alterado.
+- Os cálculos do artigo que não estavam no repositório (teste entre
+  mesorregiões, sensibilidade, créditos de desenvolvedor, contagem por IP,
+  integridade) passaram para `analises/`, com a mesma seleção de avaliações
+  da ferramenta. Os resultados conferem com os do artigo.
+- A estabilidade (seção 4.5 do artigo) compara os 220 portais avaliados nas
+  duas coletas. O resumo da ferramenta para a execução 11 inclui Passagem
+  Franca e Boqueirão, porque a exclusão manual só foi registrada na execução 9.
+- Os scripts que geraram a verificação das URLs de 26/10/2026 e a página de
+  inspeção manual de 28/10/2026 não foram preservados (ver `REPRODUCAO.md`).
+- A data em `WCAG_RETRIEVED_AT` (`db/seed.py`) não tem confirmação.
 
 ## Pontos que dependem de decisão acadêmica
 

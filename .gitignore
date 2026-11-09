@@ -49,3 +49,15 @@ playwright-report/
 Thumbs.db
 *.db-shm
 *.db-wal
+
+# --- Dados da pesquisa e arquivos privados (nunca versionar) -------------
+# Backups do banco, CSVs de decisao e qualquer copia do arquivo da pesquisa.
+backups/
+arquivo_pesquisa/
+*.sqlite
+*.db-journal
+*.bundle
+# Saidas de analise com identificacao de terceiros (mapeamento privado).
+analises/saidas/privado/
+# Logs rotacionados
+*.log.*

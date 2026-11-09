@@ -1,5 +1,12 @@
 # Observações para a construção do TCC
 
+> **Documento histórico.** Caderno de trabalho mantido durante a coleta
+> (agosto a outubro de 2026). Contém resultados intermediários (por exemplo,
+> 219 portais e 5 exclusões antes da ADR-024) e hipóteses que depois foram
+> revistas. Os números finais estão no artigo e são recalculados pelos scripts
+> de [`analises/`](../analises/); o procedimento está em
+> [REPRODUCAO.md](REPRODUCAO.md). O texto abaixo foi mantido como registro.
+
 Registro de observações técnicas e metodológicas levantadas durante o
 desenvolvimento e a coleta, organizadas pela seção do artigo em que podem ser
 usadas. Complementa [DECISIONS.md](DECISIONS.md) (decisões de implementação) e
@@ -17,6 +24,34 @@ exclusões manuais** (ADR-023, ver 3.9).
 > (ADR-023). Os
 > números abaixo servem para orientar a redação; antes de citá-los no artigo,
 > gere-os novamente com os comandos da seção 8.
+
+> **Atualização 2026-10-26 (ADR-024):** Caridade do Piauí, Corrente e
+> Curral Novo do Piauí foram **reincluídos**. Valem agora: 222 portais
+> avaliados e 2 indisponíveis (Passagem Franca, Boqueirão); 888 violações;
+> 8.351 nós (6.576 graves, 1.775 críticos); 31 regras; 221 portais com
+> violação; 174 com violação crítica; 322 *incomplete* em 221 portais;
+> `color-contrast` 214 (96,4%), `link-name` 186 (83,8%), `button-name` 145
+> (65,3%), `image-alt` 115 (51,8%), `frame-title` 67 (30,2%), `list` 57
+> (25,7%). Os números das seções 3.9 e 4 abaixo são os anteriores (219
+> portais) e ficam como histórico. Verificação das URLs:
+> [VERIFICACAO_URLS.md](VERIFICACAO_URLS.md).
+
+> **Execução 11 (2026-10-26, `completa-2026-10-26`) — teste de estabilidade.**
+> Mesma configuração da 9. 222 sucessos; falhas: Alto Longá (timeout ×3) e
+> Coronel José Dias (HTTP 503), ambos com sucesso na 9. Passagem Franca e
+> Boqueirão repetiram erro/migração (sem exclusão manual registrada na 11).
+> Nos 220 portais avaliados nas duas, 215 (97,7%) têm o mesmo conjunto de
+> regras violadas; diferenças em Água Branca, Cabeceiras do Piauí, Elesbão
+> Veloso, Paquetá e Simões; variação média de nós por portal 0,3. Agregados
+> da 11 (n = 220): 883 violações, 8.277 nós, 31 regras; contraste 96,8%,
+> link-name 84,5%, button-name 65,9%, image-alt 51,8%. A execução 9 continua
+> sendo a base do artigo; a 11 aparece na seção "Estabilidade dos resultados".
+
+> **Inspeção visual (2026-10-28):** 104 municípios prioritários conferidos
+> pelo autor no navegador; 102 portais oficiais corretos (inclui Buriti dos
+> Montes, reclassificado de "fora do ar" para "oficial desatualizado") e 2
+> fora do ar (Passagem Franca, Boqueirão). Nenhuma URL errada. Ver
+> VERIFICACAO_URLS.md §7.
 
 Convenções usadas neste arquivo:
 
@@ -271,6 +306,11 @@ Duas opções (decisão do autor/orientador):
 **Fato complementar:** todas as 219 URLs que entram na análise estão sob
 `.pi.gov.br`.
 
+**Atualização (2026-10-26):** as 224 URLs foram verificadas individualmente
+(domínio `.pi.gov.br` com o nome do município, nome no conteúdo capturado e
+CNPJ do município no cadastro). Resultado e método em
+[VERIFICACAO_URLS.md](VERIFICACAO_URLS.md).
+
 ### 3.8 Classificação de presença digital
 
 **Fato** (ADR-017, `metrics presenca`): cada município cai em uma de quatro
@@ -502,8 +542,10 @@ padrão do manual do IFPI.
   momento da coleta; a instabilidade posterior pode ser citada em limitações.
 - [ ] **Coluna `conferido`** de `exports/auditoria_urls.csv`: vazia nas 224
   linhas; as decisões foram escritas na coluna `decisao`.
-- [ ] **Amostra das 204 URLs confirmadas em lote**, ou declaração da
-  limitação (3.7).
+- [x] **Verificação individual das 224 URLs** (2026-10-26): domínio,
+  conteúdo capturado na coleta e CNPJ no cadastro. Nenhuma URL de outro
+  município; ver [VERIFICACAO_URLS.md](VERIFICACAO_URLS.md). Pendente: decidir
+  se Corrente e Curral Novo passam aos domínios institucionais (§3.2 de lá).
 - [x] Figuras e painel regenerados em 2026-10-21, após as exclusões
   (`export charts 9`, `export dashboard 9`).
 - [ ] Corrigir no artigo a referência WCAG 2.2 → 2.1
