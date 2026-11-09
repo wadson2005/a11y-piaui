@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     )
 
     # --- Banco ------------------------------------------------------------
+    # Caminho relativo de SQLite e resolvido a partir da raiz do projeto, nao do
+    # diretorio atual (ver _anchor_sqlite_path).
     database_url: str = "sqlite:///a11y_piaui.db"
     db_echo: bool = False
 
@@ -91,7 +93,6 @@ class Settings(BaseSettings):
     # --- axe-core -----------------------------------------------------
     axe_core_version: str = "4.10.2"
     axe_js_path: Path = PROJECT_ROOT / "vendor" / "axe-core" / "axe.min.js"
-    axe_cdn_url: str = "https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js"
     # Escopo das regras executadas (axe.run -> runOnly por tag). Restringe a avaliacao
     # aos criterios de niveis A e AA do WCAG 2.0/2.1, excluindo regras "best-practice"
     # (que nao sao criterios WCAG) e regras exclusivas do WCAG 2.2.
@@ -112,6 +113,20 @@ class Settings(BaseSettings):
         if not path.is_absolute():
             path = (PROJECT_ROOT / path).resolve()
         return path
+
+    @field_validator("database_url")
+    @classmethod
+    def _anchor_sqlite_path(cls, value: str) -> str:
+        prefix = "sqlite:///"
+        if not value.startswith(prefix):
+            return value
+        path_part, sep, query = value[len(prefix):].partition("?")
+        if not path_part or path_part.startswith(("file:", ":memory:")):
+            return value
+        path = Path(path_part).expanduser()
+        if not path.is_absolute():
+            path = PROJECT_ROOT / path
+        return f"{prefix}{path.as_posix()}{sep}{query}"
 
     @field_validator("crawler_concurrency")
     @classmethod

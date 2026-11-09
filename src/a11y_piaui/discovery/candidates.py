@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import unicodedata
 
-from a11y_piaui.enums import UrlSource
-
 
 def ascii_fold(name: str) -> str:
     """Remove acentuacao e normaliza para minusculas ASCII.
@@ -64,6 +62,3 @@ def heuristic_candidates(name: str) -> list[str]:
 
     return [f"https://{h}" for h in hosts]
 
-
-def candidates_with_source(name: str) -> list[tuple[str, UrlSource]]:
-    return [(url, UrlSource.HEURISTIC) for url in heuristic_candidates(name)]

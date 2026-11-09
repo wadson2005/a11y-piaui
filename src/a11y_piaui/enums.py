@@ -108,10 +108,6 @@ class SiteEvaluationStatus(str, Enum):
     BROWSER_ERROR = "browser_error"
     UNKNOWN_ERROR = "unknown_error"
 
-    @property
-    def is_success(self) -> bool:
-        return self is SiteEvaluationStatus.SUCCESS
-
 
 class PresenceCategory(str, Enum):
     """Situacao final de cada municipio para a analise de presenca digital.

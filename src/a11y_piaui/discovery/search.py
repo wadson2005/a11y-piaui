@@ -49,16 +49,6 @@ class SearchHit:
     query: str
 
 
-def registrable_domain(url: str) -> str:
-    host = (urlparse(url).hostname or "").lower()
-    if host.startswith("www."):
-        host = host[4:]
-    parts = host.split(".")
-    if len(parts) >= 3 and parts[-2] in {"gov", "com", "org", "leg"} and parts[-1] == "br":
-        return ".".join(parts[-3:])
-    return ".".join(parts[-2:]) if len(parts) >= 2 else host
-
-
 def is_blocked(url: str) -> bool:
     host = (urlparse(url).hostname or "").lower()
     if not host:

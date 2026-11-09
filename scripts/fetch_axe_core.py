@@ -3,12 +3,14 @@
 Uso:
     python scripts/fetch_axe_core.py 4.10.2
 
-Grava ``vendor/axe-core/axe.min.js`` e ``vendor/axe-core/VERSION``. Depois
-ajuste ``AXE_CORE_VERSION`` e ``AXE_CDN_URL`` no ``.env`` se necessario.
+Grava ``vendor/axe-core/axe.min.js``, ``VERSION`` e ``SHA256``. Depois ajuste
+``AXE_CORE_VERSION`` no ``.env``: a ferramenta recusa um arquivo cuja versao ou
+SHA-256 nao confira. Trocar a versao muda as regras e, portanto, os resultados.
 """
 
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -24,14 +26,17 @@ def main(version: str) -> int:
     resp = httpx.get(url, timeout=60.0, follow_redirects=True)
     resp.raise_for_status()
     if f'axe.version="{version}"' not in resp.text:
-        print("aviso: string de versao esperada nao encontrada no arquivo baixado", file=sys.stderr)
+        print(f"erro: o arquivo baixado nao declara axe.version={version}", file=sys.stderr)
+        return 1
 
     VENDOR_DIR.mkdir(parents=True, exist_ok=True)
-    (VENDOR_DIR / "axe.min.js").write_text(resp.text, encoding="utf-8")
+    conteudo = resp.content
+    (VENDOR_DIR / "axe.min.js").write_bytes(conteudo)
     (VENDOR_DIR / "VERSION").write_text(version + "\n", encoding="utf-8")
-    print(f"gravado {VENDOR_DIR / 'axe.min.js'} ({len(resp.text)} bytes)")
+    digest = hashlib.sha256(conteudo).hexdigest()
+    (VENDOR_DIR / "SHA256").write_text(f"{digest}  axe.min.js\n", encoding="utf-8")
+    print(f"gravado {VENDOR_DIR / 'axe.min.js'} ({len(conteudo)} bytes, sha256 {digest})")
     print(f"ajuste no .env:  AXE_CORE_VERSION={version}")
-    print(f"                 AXE_CDN_URL={url}")
     return 0
 
 

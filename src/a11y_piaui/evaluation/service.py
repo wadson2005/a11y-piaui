@@ -12,11 +12,13 @@ Garantias:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import platform
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 
 from a11y_piaui import __version__
+from a11y_piaui.accessibility.axe_runner import AxeSource
 from a11y_piaui.config import Settings, get_settings
 from a11y_piaui.crawler.browser import BrowserManager
 from a11y_piaui.crawler.errors import classify_exception
@@ -47,6 +49,9 @@ def _tool_versions(browser_version: str | None = None) -> dict:
         "python": platform.python_version(),
         "axe_core": get_settings().axe_core_version,
     }
+    axe_path = get_settings().axe_js_path
+    if axe_path.is_file():
+        versions["axe_core_sha256"] = hashlib.sha256(axe_path.read_bytes()).hexdigest()
     if browser_version:
         versions["browser"] = browser_version
     # O pacote playwright nao expoe __version__; a versao vem dos metadados
@@ -265,6 +270,9 @@ class EvaluationService:
     async def _ensure_evaluator(self):
         if self._evaluator is not None:
             return self._evaluator, None
+        # Falha antes de abrir o navegador ou criar a execucao se o axe-core
+        # vendorizado faltar ou nao for a versao configurada.
+        AxeSource(self._settings).load()
         manager = BrowserManager(self._settings)
         await manager.__aenter__()
         self._own_browser = manager
