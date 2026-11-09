@@ -28,6 +28,7 @@ from rich.console import Console
 from rich.table import Table
 
 from a11y_piaui.cli import db_ops
+from a11y_piaui.cli.auditoria import auditoria_app
 from a11y_piaui.config import get_settings
 from a11y_piaui.db.base import session_scope
 from a11y_piaui.enums import ResultGroup
@@ -46,13 +47,22 @@ app.add_typer(discovery_app, name="discovery")
 app.add_typer(evaluate_app, name="evaluate")
 app.add_typer(metrics_app, name="metrics")
 app.add_typer(export_app, name="export")
+app.add_typer(auditoria_app, name="auditoria")
 
 console = Console()
 logger = get_logger("a11y_piaui.cli")
 
 
 @app.callback()
-def _bootstrap() -> None:
+def _bootstrap(
+    banco: Path | None = typer.Option(
+        None,
+        "--banco",
+        help="Arquivo SQLite a usar neste comando (sobrescreve DATABASE_URL).",
+    ),
+) -> None:
+    if banco is not None:
+        db_ops.usar_banco(banco)
     configure_logging()
 
 

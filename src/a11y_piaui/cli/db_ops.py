@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from alembic import command
@@ -20,6 +21,16 @@ def _alembic_config() -> Config:
     cfg.set_main_option("script_location", str(PROJECT_ROOT / "migrations"))
     cfg.set_main_option("sqlalchemy.url", get_settings().database_url)
     return cfg
+
+
+def usar_banco(caminho: Path) -> None:
+    """Aponta a configuracao e as conexoes deste processo para outro arquivo SQLite."""
+    from a11y_piaui import config
+    from a11y_piaui.db import base
+
+    os.environ["DATABASE_URL"] = f"sqlite:///{Path(caminho).expanduser().resolve().as_posix()}"
+    for cached in (config.get_settings, base.get_engine, base._session_factory):
+        cached.cache_clear()
 
 
 def upgrade(revision: str = "head") -> None:
@@ -46,9 +57,3 @@ def seed_reference_data() -> int:
     with session_scope() as session:
         return seed_wcag_criteria(session)
 
-
-def db_file_exists() -> bool:
-    url = get_settings().database_url
-    if url.startswith("sqlite:///"):
-        return Path(url.replace("sqlite:///", "", 1)).exists()
-    return True

@@ -61,3 +61,6 @@ arquivo_pesquisa/
 analises/saidas/privado/
 # Logs rotacionados
 *.log.*
+
+# Auditorias novas (banco e resultados com HTML de terceiros)
+auditorias/
