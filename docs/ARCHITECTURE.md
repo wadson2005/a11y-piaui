@@ -51,6 +51,7 @@ src/a11y_piaui/
 │   ├── validator.py     Validação HTTP (DNS/SSL/timeout/redirect) + <title>.
 │   ├── scoring.py       discovery_score de 0 a 1 (função pura).
 │   ├── url_audit.py     Triagem das URLs por risco para conferência humana (ADR-021).
+│   ├── referencia.py    Carga de municípios e URLs confirmadas de dados/municipios.csv.
 │   └── service.py       Sincronização com o IBGE; descoberta; confirmação; revisão.
 ├── crawler/
 │   ├── browser.py       Ciclo de vida do Playwright; 1 contexto isolado por município.
@@ -58,7 +59,8 @@ src/a11y_piaui/
 │   ├── host_throttle.py Um acesso por vez a cada IP, com intervalo mínimo (ADR-019).
 │   └── errors.py        Classificação das falhas (classify_exception).
 ├── accessibility/
-│   ├── axe_runner.py    Injeta o axe-core de vendor/ e executa axe.run() com as tags configuradas.
+│   ├── axe_runner.py    Confere versão e SHA-256 de vendor/axe-core, injeta e executa axe.run()
+│   │                    com as tags configuradas; recusa se window.axe.version divergir.
 │   └── normalizer.py    Resultado bruto → regras e nós normalizados.
 ├── evaluation/
 │   ├── site_evaluator.py  Avalia um município (Protocol + implementação Playwright).
@@ -75,12 +77,14 @@ src/a11y_piaui/
 │   ├── dashboard.py     Painel HTML acessível (ADR-018) + dashboard_assets/.
 │   └── formatting.py    Formatação de números em pt-BR.
 └── cli/
-    ├── main.py          App Typer (db / discovery / evaluate / status / metrics / export).
-    └── db_ops.py        Migrações Alembic.
+    ├── main.py          App Typer (db / discovery / evaluate / status / metrics / export /
+    │                    auditoria) e opção global --banco.
+    ├── auditoria.py     Nova auditoria em auditorias/<nome>/ (iniciar, executar, repescar, relatorio).
+    └── db_ops.py        Migrações Alembic; usar_banco() para --banco.
 ```
 
-Fora de `src/`: `analises/` (cálculos do artigo sobre o banco congelado; não fazem
-parte da ferramenta), `tests/`, `migrations/`, `vendor/axe-core/` e `scripts/`.
+Fora de `src/`: `dados/` (conjunto derivado da pesquisa), `analises/` (cálculos
+do artigo a partir de `dados/` ou do banco congelado; não fazem parte da ferramenta), `tests/`, `migrations/`, `vendor/axe-core/` e `scripts/`.
 
 ## Fluxo de uma execução (`evaluate run`)
 

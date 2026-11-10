@@ -1,6 +1,6 @@
 # Verificação individual das URLs oficiais
 
-**Data:** 26/10/2026. **Arquivo de dados:** [`exports/verificacao_urls_2026-10-26.csv`](../exports/verificacao_urls_2026-10-26.csv) (224 linhas, uma por município, separador `;`).
+**Data:** 26/10/2026. **Arquivo de dados:** `exports/verificacao_urls_2026-10-26.csv` (arquivo privado da pesquisa; 224 linhas, uma por município, separador `;`).
 
 Este documento registra a conferência, município a município, das 224 URLs do catálogo (`municipality_sites`), em substituição à confirmação em lote por `discovery_score` (204 URLs) descrita em [OBSERVACOES_TCC.md](OBSERVACOES_TCC.md) §3.7. **O banco não foi alterado.**
 
@@ -96,7 +96,7 @@ Complemento recomendado: abrir no navegador os 101 portais sem CNPJ (ou uma amos
 
 ## 7. Inspeção visual pelo autor (28/10/2026)
 
-**Arquivo:** [`exports/verificacao_manual_urls_2026-10-28.csv`](../exports/verificacao_manual_urls_2026-10-28.csv), exportado da ferramenta `exports/verificar_portais.html` (exportação às 22h30 UTC; o campo `verificador` ficou preenchido com "pendentes_verificados", e a verificação foi feita pelo autor).
+**Arquivo:** `exports/verificacao_manual_urls_2026-10-28.csv` (arquivo privado da pesquisa), exportado da ferramenta `exports/verificar_portais.html` (exportação às 22h30 UTC; o campo `verificador` ficou preenchido com "pendentes_verificados", e a verificação foi feita pelo autor).
 
 **Escopo.** Os 104 municípios prioritários: os 101 portais sem CNPJ na página (incluindo Alto Longá), Coronel José Dias (falhou na coleta de 26/10) e os 2 excluídos (Passagem Franca, Boqueirão). Os 120 portais com CNPJ conferido não foram inspecionados visualmente. Todos os 104 foram abertos antes de classificados; o intervalo mediano entre classificações foi de 38 s (nenhum abaixo de 5 s), o que indica inspeção efetiva.
 

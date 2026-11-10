@@ -2,204 +2,184 @@
 
 Ferramenta de linha de comando que avalia, de forma automatizada, a
 acessibilidade das páginas iniciais dos portais das prefeituras do Piauí em
-relação aos critérios de nível A e AA do WCAG 2.0 e 2.1 que o motor axe-core
-consegue verificar. Ela cataloga os municípios, descobre e registra a URL de
-cada portal, abre a página inicial no Chromium com o Playwright, executa o
-axe-core sobre o DOM renderizado e guarda o resultado bruto e normalizado em um
-banco SQLite, com histórico de execuções.
+relação aos critérios de nível A e AA do WCAG 2.0 e 2.1 que o axe-core consegue
+verificar. Abre cada página no Chromium (Playwright), executa o axe-core 4.10.2
+sobre o DOM renderizado e guarda o resultado bruto e normalizado em SQLite, com
+histórico de execuções.
 
-## Contexto acadêmico
+Desenvolvida para o TCC *Acessibilidade digital em portais municipais do Piauí:
+um diagnóstico automatizado de conformidade com o WCAG 2.1* (ADS, IFPI, 2026).
+O artigo usa a coleta de 19/10/2026 (execução 9, com a repescagem 10) e a de
+26/10/2026 (execução 11). Os dados derivados dessas coletas estão em
+[`dados/`](dados/); o texto do artigo (LaTeX) fica fora deste repositório.
 
-O código foi desenvolvido para o Trabalho de Conclusão de Curso *Acessibilidade
-digital em portais municipais do Piauí: um diagnóstico automatizado de
-conformidade com o WCAG 2.1* (Análise e Desenvolvimento de Sistemas, IFPI,
-2026). O artigo usa a coleta de 19/10/2026 (execução 9, com a repescagem 10) e
-uma segunda coleta de 26/10/2026 (execução 11). A pasta [`analises/`](analises/)
-recalcula os números do artigo e [`docs/REPRODUCAO.md`](docs/REPRODUCAO.md)
-explica o que pode e o que não pode ser reproduzido. O texto do artigo (LaTeX)
-fica fora deste repositório.
+## 1. Instalação
 
-## O que a ferramenta faz
-
-- Obtém os 224 municípios do Piauí na API de Localidades do IBGE.
-- Descobre candidatos a URL oficial (heurística `{município}.pi.gov.br` e busca
-  na web), valida cada um por HTTP e calcula uma pontuação de 0 a 1. A
-  confirmação da URL é registrada à parte (em lote, por pontuação, ou
-  individualmente).
-- Gera uma triagem das URLs por risco (página de erro, nome ausente do título,
-  CNPJ de outro município) para conferência humana (`discovery audit-urls`).
-- Avalia a página inicial de cada portal: contexto de navegador isolado por
-  município, janela 1366×768, espera pelo evento `load` (até 10 s) mais 1,5 s,
-  até 3 tentativas para falhas transitórias, telas anti-robô reconhecidas pelo
-  título e registradas como bloqueio, certificado inválido registrado e página
-  avaliada mesmo assim.
-- Executa só as regras do axe-core marcadas `wcag2a`, `wcag2aa`, `wcag21a` e
-  `wcag21aa` (68 regras na versão 4.10.2), sem as de boas práticas.
-- Acessa um portal por vez em cada endereço IP, com 180 s entre acessos ao
-  mesmo IP, e até 4 portais em paralelo no total.
-- Guarda o resultado bruto (JSON compactado) e tabelas normalizadas por regra e
-  por elemento; os itens `incomplete` ficam separados das violações.
-- Repescagem das falhas em outra execução, retomada de execução interrompida e
-  exclusão manual documentada de páginas que não são o portal.
-- Métricas, classificação de presença digital, exportação CSV/JSON, figuras e
-  um painel HTML.
-
-## Tecnologias
-
-Python ≥ 3.12 (coleta feita com 3.14.4), Playwright (Chromium em modo
-*headless*), axe-core 4.10.2 incluído em `vendor/axe-core/`, SQLAlchemy 2 e
-Alembic sobre SQLite, Typer e Rich (CLI), httpx e BeautifulSoup (descoberta de
-URLs), matplotlib (figuras), pytest. As análises estatísticas usam numpy e scipy.
-
-## Instalação
+Python ≥ 3.12 (a coleta usou 3.14.4).
 
 ```bash
 python -m venv .venv
 # Windows PowerShell:  .venv\Scripts\Activate.ps1
-# bash:                source .venv/bin/activate
+# Linux/macOS:         source .venv/bin/activate
 
-pip install -e ".[dev]"                 # dependências atuais
-# ou, para o mesmo ambiente da coleta:
-# pip install -r requirements-coleta.txt && pip install --no-deps -e .
-pip install -e ".[analise]"             # só para os scripts de analises/
-
+pip install -e ".[dev,analise]"
 python -m playwright install chromium
-cp .env.example .env                    # parâmetros; os padrões são os da coleta
-a11y-piaui db upgrade                   # cria o banco e carrega o mapa de critérios WCAG
 ```
 
-`.env.example` lista todos os parâmetros (banco, tempos de espera,
-concorrência, intervalo por IP, *User-Agent*, versão do axe-core, tags). O banco
-padrão é `a11y_piaui.db` **no diretório em que o comando é executado**; rode os
-comandos a partir da raiz do repositório.
+Para o mesmo ambiente da coleta da pesquisa:
+`pip install -r requirements-coleta.txt && pip install --no-deps -e .`
+(e `pip install scipy` para as análises).
 
-## Uso
+## 2. Configuração
 
 ```bash
-# 1. Municípios (API do IBGE, UF 22)
-a11y-piaui discovery ibge
-
-# 2. Descoberta e validação das URLs
-a11y-piaui discovery urls               # todos os pendentes
-a11y-piaui discovery urls --limit 10
-
-# 3. Confirmação das URLs
-a11y-piaui discovery review                        # pendentes de confirmação
-a11y-piaui discovery set-url teresina https://pmt.pi.gov.br --note "conferido no portal"
-a11y-piaui discovery reject-url teresina https://errada.com --note "domínio de terceiros"
-a11y-piaui discovery confirm-auto --min-score 0.8  # confirmação em lote por pontuação
-a11y-piaui discovery import-seed data/municipios_piaui.seed.csv
-a11y-piaui discovery audit-urls                    # triagem -> exports/auditoria_urls.csv
-
-# 4. Avaliação (cada execução é uma nova EvaluationRun)
-a11y-piaui evaluate run --limit 5
-a11y-piaui evaluate run
-a11y-piaui evaluate run --municipio teresina
-a11y-piaui evaluate resume 9                       # retoma uma execução interrompida
-a11y-piaui evaluate retry-failed 9                 # nova execução só com as falhas
-a11y-piaui evaluate exclude 9 boqueirao-do-piaui --motivo "página 'Site em migração'"
-
-# 5. Consulta e exportação (as repescagens entram nas métricas da execução)
-a11y-piaui status
-a11y-piaui metrics summary 9
-a11y-piaui metrics rules 9 --limit 15
-a11y-piaui metrics wcag 9
-a11y-piaui metrics presenca 9 --detalhes
-a11y-piaui metrics compare 9 11
-a11y-piaui export run 9 --format csv     # -> exports/
-a11y-piaui export charts 9               # -> exports/figures/
-a11y-piaui export dashboard 9            # -> exports/dashboard/run_9.html
+cp .env.example .env
 ```
 
-Uma execução completa leva algumas horas por causa do intervalo de 180 s entre
-acessos ao mesmo IP. Um município que falha fica registrado com o tipo de erro
-(`timeout`, `dns_error`, `http_error`, `blocked` etc.) e a execução continua.
-Para a categoria "indisponível", a repescagem deve ser feita em outro dia.
+Os valores de `.env.example` são os da coleta (janela 1366×768, `load` até 10 s
+\+ 1,5 s, até 3 tentativas, 4 avaliações em paralelo, 180 s entre acessos ao
+mesmo IP, tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`). Não é preciso
+alterá-los.
 
-**Atenção:** os comandos da ferramenta abrem o banco em modo de escrita. Para
-consultar o banco da pesquisa sem alterá-lo, use a cópia congelada e os scripts
-de `analises/`, que abrem o arquivo em modo imutável.
+- **Banco:** `DATABASE_URL` (padrão `sqlite:///a11y_piaui.db`). Caminhos
+  relativos são resolvidos a partir da raiz do projeto, não do diretório atual.
+  Qualquer comando aceita `--banco <arquivo.db>` para usar outro banco.
+- **axe-core:** `vendor/axe-core/axe.min.js`, conferido por versão e SHA-256
+  (`vendor/axe-core/SHA256`) antes de cada avaliação. Não há download
+  automático; para trocar de versão, `python scripts/fetch_axe_core.py <versão>`
+  e atualizar `AXE_CORE_VERSION`.
+- **Log:** `LOG_DIR` (padrão `logs/`).
 
-## Política de acesso aos portais
+## 3. Nova auditoria
 
-A ferramenta acessa apenas páginas públicas, identifica-se com o *User-Agent*
-`Mozilla/5.0 (compatible; a11y-piaui-tcc/0.1; +pesquisa academica de
-acessibilidade WCAG)`, avalia uma URL por vez em cada endereço IP, com 180 s de
-intervalo, e não preenche formulários nem segue links (só a página inicial).
-Não consulta o `robots.txt`. Telas de verificação contra robôs são registradas
-como bloqueio, sem tentativa de contorná-las, e o endereço de origem e o
-*User-Agent* não foram alterados durante as coletas.
+Cada auditoria tem pasta e banco próprios em `auditorias/<nome>/` (ignorada pelo
+Git); nada é gravado nos dados da pesquisa. O nome padrão é a data do dia.
 
-## Testes
+```bash
+a11y-piaui auditoria iniciar 2027-03-15     # cria o banco e carrega as 224 URLs de dados/municipios.csv
+a11y-piaui auditoria executar 2027-03-15 --limite 3    # teste rápido (acessa a rede)
+a11y-piaui auditoria executar 2027-03-15               # todos os municípios
+a11y-piaui auditoria repescar 2027-03-15               # em outro dia: só as falhas
+a11y-piaui auditoria relatorio 2027-03-15              # CSVs, figuras e painel
+```
+
+- `iniciar` recusa um nome já usado; `--referencia <csv>` usa outra lista de URLs
+  (mesmas colunas de `dados/municipios.csv`).
+- `executar` aceita `-m <slug>` (repetível) e `--concorrencia N`. Uma execução
+  completa leva algumas horas por causa do intervalo de 180 s por IP; se for
+  interrompida, `a11y-piaui --banco auditorias/<nome>/a11y_piaui.db evaluate resume <id>`.
+- `relatorio` grava em `auditorias/<nome>/resultados/execucao_<id>/`
+  (`run_<id>_evaluations.csv`, `run_<id>_rules.csv`, `run_<id>_presenca.csv`,
+  figuras e `painel.html`) e mostra o resumo.
+- A variável `A11Y_AUDITORIAS` muda a pasta base.
+
+As URLs de referência são as de outubro de 2026 e **devem ser conferidas de
+novo** antes de uma auditoria real (`a11y-piaui --banco <db> discovery review`,
+`discovery set-url`, `discovery audit-urls`). Os resultados descrevem outra data;
+não reproduzem o artigo (ver [`docs/REPRODUCAO.md`](docs/REPRODUCAO.md)).
+
+### Comandos de baixo nível
+
+Os subcomandos usados na pesquisa continuam disponíveis e operam sobre o banco de
+`DATABASE_URL` ou `--banco`:
+
+```bash
+a11y-piaui db upgrade                         # cria/atualiza o banco
+a11y-piaui discovery ibge                     # municípios (API do IBGE)
+a11y-piaui discovery urls                     # descoberta e validação de URLs
+a11y-piaui discovery review | set-url | reject-url | confirm-auto | import-seed | audit-urls
+a11y-piaui evaluate run | resume <id> | retry-failed <id> | exclude <id> <slug> --motivo "..."
+a11y-piaui status
+a11y-piaui metrics summary <id> | rules <id> | wcag <id> | presenca <id> | compare <a> <b>
+a11y-piaui export run <id> --format csv | charts <id> | dashboard <id>
+```
+
+`a11y-piaui <grupo> --help` lista as opções.
+
+## 4. Resultados da pesquisa
+
+`dados/` é o conjunto derivado das coletas, sem dados pessoais: municípios e
+URLs, execuções e parâmetros, avaliações (status, contagens), regras por
+avaliação, critérios WCAG, créditos de desenvolvedor e contagem por IP
+(anonimizados). Dicionário em [`dados/LEIAME.md`](dados/LEIAME.md); hashes do
+banco e do log de origem em `dados/ORIGEM.txt`.
+
+Recalcular os números do artigo (não precisa do banco nem de rede):
+
+```bash
+python analises/regressao.py      # confere todos os valores do artigo; erro se algum divergir
+python analises/tabelas.py        # Tabelas 1 a 4 e Figura 2 -> analises/saidas/
+python analises/mesorregioes.py   # Kruskal-Wallis e sensibilidade (seção 4.4)
+```
+
+Saídas de referência em `analises/saidas/`; valores esperados em
+`analises/valores_artigo.json`. A correspondência afirmação → script está em
+[`analises/README.md`](analises/README.md).
+
+O banco bruto da pesquisa (`a11y_piaui_congelado_2026-10-27.db`, SHA-256
+`7b85f3e6…8b7567`) e o log da coleta **não** estão no repositório (o HTML
+capturado tem e-mails e telefones de terceiros). Ficam no arquivo privado do
+autor; com eles, `analises/integridade.py`, `creditos.py`, `enderecos_ip.py` e
+`exportar_dados.py` (que regenera `dados/`) podem ser executados.
+
+## 5. Testes
 
 ```bash
 pytest
-pytest --cov=a11y_piaui
+ruff check src tests analises
 ```
 
-São 179 casos de teste, que usam banco temporário e dados sintéticos, sem rede e
-sem navegador. Cobrem normalização, métricas, classificação de presença,
-espaçamento por IP, descoberta, exportação, figuras e painel. Os testes verificam
-o funcionamento do software; não validam os resultados da pesquisa. A
-consistência dos dados reais é conferida por `analises/integridade.py` e os
-números do artigo por `analises/regressao.py`.
+191 testes, sem rede e sem navegador (banco temporário, dados sintéticos e um
+avaliador simulado no fluxo de auditoria). Incluem a regressão dos números do
+artigo a partir de `dados/` e uma verificação de que os CSVs não têm e-mails,
+telefones, IPs nem HTML.
 
-## Estrutura
+## 6. Estrutura
 
 ```
 src/a11y_piaui/
-  config.py, enums.py, dto.py, logging_conf.py
-  data/wcag_2_1.csv      mapa tag do axe-core -> critério WCAG (curadoria)
-  db/                    modelos, sessão, carga do mapa WCAG
-  discovery/             IBGE, candidatos, busca, validação, pontuação, triagem
-  crawler/               navegador, carregamento da página, erros, espaçamento por IP
-  accessibility/         injeção do axe-core e normalização do resultado
+  config.py              parâmetros (.env); banco ancorado na raiz do projeto
+  data/wcag_2_1.csv      mapa tag do axe-core -> critério WCAG
+  db/                    modelos e sessão (SQLAlchemy)
+  discovery/             IBGE, descoberta e validação de URLs, lista de referência
+  crawler/               navegador, carregamento, erros, espaçamento por IP
+  accessibility/         injeção e verificação do axe-core, normalização
   evaluation/            avaliação de um município e coordenação da execução
   persistence/           repositórios, resultado bruto, exportação
-  metrics/               consultas e presença digital
-  reporting/             figuras e painel HTML
-  cli/                   comandos
-analises/                cálculos e verificações do artigo
-tests/                   testes (pytest)
-migrations/              migrações Alembic
-vendor/axe-core/         axe-core 4.10.2 (MPL-2.0)
-scripts/fetch_axe_core.py  baixa e fixa outra versão do axe-core
-docs/                    arquitetura, modelo de dados, decisões, verificação de URLs, reprodução
+  metrics/  reporting/   consultas, presença digital, figuras e painel
+  cli/                   comandos (auditoria.py = nova auditoria)
+dados/                   conjunto derivado da pesquisa (versionado)
+analises/                cálculos do artigo e saídas de referência
+tests/                   pytest
+migrations/              Alembic
+vendor/axe-core/         axe-core 4.10.2 (MPL-2.0) e SHA-256
+scripts/fetch_axe_core.py
+docs/                    arquitetura, modelo de dados, decisões (ADRs),
+                         verificação de URLs, reprodução
 requirements-coleta.txt  versões exatas do ambiente da coleta
 ```
 
-## Dados
+## 7. Política de acesso aos portais
 
-O banco tem as tabelas `municipalities`, `municipality_sites` (URL e
-confirmação), `url_candidates`, `evaluation_runs` (parâmetros e versões de cada
-execução), `site_evaluations` (uma por município e execução), `raw_axe_results`
-(resultado bruto), `rule_results` e `rule_result_nodes` (normalizados) e
-`wcag_criteria` (mapa de critérios). Detalhes em
-[`docs/DATA_MODEL.md`](docs/DATA_MODEL.md). `export run` gera
-`run_<id>_evaluations.csv`, `run_<id>_rules.csv` e `run_<id>_presenca.csv`.
+Só páginas públicas e só a página inicial; *User-Agent* identificado
+(`a11y-piaui-tcc/0.1; +pesquisa academica de acessibilidade WCAG`); uma URL por
+vez em cada IP, com 180 s de intervalo; nenhum formulário preenchido. O
+`robots.txt` não é consultado. Telas anti-robô são registradas como bloqueio,
+sem tentativa de contorno.
 
-O banco da pesquisa, os logs e as exportações **não** estão no repositório: o
-HTML capturado dos portais inclui dados pessoais de terceiros (e-mails e
-telefones publicados nas páginas).
+## 8. Limitações
 
-## Limitações
-
-- A avaliação automatizada cobre só parte dos critérios do WCAG. Ausência de
-  violação não significa conformidade, e o resultado não substitui a avaliação
-  manual nem testes com usuários. Os itens `incomplete` dependem de revisão
-  humana e não são somados às violações.
-- O nível de impacto (*minor* a *critical*) é fixado pelo axe-core para cada
-  regra, não estimado caso a caso.
-- Só a página inicial, na versão para computador (1366×768), no Chromium.
-- Os portais mudam com o tempo; uma nova coleta não reproduz os resultados de
-  outubro de 2026.
-- A descoberta de URLs depende de resultados de busca, que mudam; a lista final
-  usada na pesquisa está preservada no banco.
-- O banco padrão fica no diretório atual e é aberto em modo de escrita; não há
-  verificação de integridade do arquivo do axe-core além da versão registrada.
+- A avaliação automatizada cobre só parte dos critérios do WCAG: ausência de
+  violação não é conformidade. Itens `incomplete` exigem revisão humana e não
+  são somados às violações.
+- O impacto (*minor* a *critical*) é fixado pelo axe-core por regra.
+- Só a página inicial, versão para computador, no Chromium.
+- Os portais mudam: uma nova coleta não reproduz os resultados de outubro de
+  2026. Os scripts da verificação manual das URLs (26 e 28/10/2026) não foram
+  preservados ([`docs/VERIFICACAO_URLS.md`](docs/VERIFICACAO_URLS.md)).
 
 ## Licença
 
-Pendente. O `pyproject.toml` declara MIT, mas o repositório ainda não tem
-arquivo de licença; a decisão está em aberto. O axe-core em `vendor/` é da Deque
-Systems, sob a Mozilla Public License 2.0 (aviso no próprio arquivo).
+Pendente: o repositório ainda não tem arquivo de licença (o `pyproject.toml`
+declara MIT, sem decisão final). O axe-core em `vendor/` é da Deque Systems, sob
+a Mozilla Public License 2.0.

@@ -8,7 +8,21 @@ reproduz os números do artigo.
 **O que reproduz:** exatamente os números do artigo (coleta de 19/10/2026 com a
 repescagem de 21/10, e segunda coleta de 26/10).
 
-**O que é necessário:**
+**Sem o banco (caminho padrão).** O conjunto derivado em [`../dados/`](../dados/)
+basta para todos os números, tabelas e figuras do artigo:
+
+```bash
+pip install -e ".[analise]"
+python analises/regressao.py      # todos os números; termina com erro se algum divergir
+python analises/tabelas.py        # Tabelas 1 a 4 e Figura 2
+python analises/mesorregioes.py   # detalhes da seção 4.4
+```
+
+`dados/ORIGEM.txt` registra os hashes do banco e do log de que `dados/` foi
+gerado. Os testes (`tests/test_dados_artigo.py`) repetem a regressão.
+
+**Com o banco (conferência da origem).** Para verificar a integridade do banco
+ou regenerar `dados/`, é necessário:
 
 - O banco congelado `a11y_piaui_congelado_2026-10-27.db`
   (SHA-256 `7b85f3e61cb9250e3e1530bf029ce604653946354c487819406f58840c8b7567`).
@@ -26,8 +40,10 @@ sha256sum a11y_piaui_congelado_2026-10-27.db
 
 ```bash
 export A11Y_BANCO_CONGELADO=/caminho/a11y_piaui_congelado_2026-10-27.db
-python analises/regressao.py --log /caminho/a11y_piaui.log   # todos os números do artigo
-python analises/mesorregioes.py                              # detalhes da seção 4.4
+python analises/integridade.py                               # bruto x normalizado x resumo
+python analises/creditos.py
+python analises/enderecos_ip.py --log /caminho/a11y_piaui.log
+python analises/exportar_dados.py --log /caminho/a11y_piaui.log   # regenera dados/ (deve sair idêntico)
 ```
 
 Os scripts de `analises/` abrem o banco em modo imutável e não gravam nada nele.
@@ -76,6 +92,18 @@ critérios e os números serão outros. Exige acesso à rede e aos portais, com 
 política de acesso descrita no README. Os resultados podem ser comparados com
 os de outubro de 2026 (por exemplo, com `a11y-piaui metrics compare`), mas não
 servem para reproduzir o artigo.
+
+O procedimento está pronto no comando `a11y-piaui auditoria` (seção 3 do
+README): cria um banco próprio em `auditorias/<nome>/`, carrega as URLs de
+`dados/municipios.csv` e nunca escreve no banco da pesquisa.
+
+## Arquivos citados nas ADRs e nas observações
+
+`docs/DECISIONS.md`, `docs/OBSERVACOES_TCC.md` e `docs/VERIFICACAO_URLS.md`
+citam caminhos da época da coleta (`a11y_piaui.db`, `backups/`, `exports/`,
+`logs/`). Esses arquivos nunca foram versionados e, desde 09/11/2026, estão
+apenas no arquivo privado da pesquisa (`arquivo_pesquisa/`: `banco/`,
+`banco/backups/`, `exports/`, `logs/`), com manifesto SHA-256.
 
 ## Intervenções manuais na base da pesquisa
 
