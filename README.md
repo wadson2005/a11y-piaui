@@ -15,7 +15,7 @@ O artigo usa a coleta de 19/10/2026 (execução 9, com a repescagem 10) e a de
 
 ## 1. Instalação
 
-Python ≥ 3.12 (a coleta usou 3.14.4).
+Python ≥ 3.12 (a coleta usou 3.14.4; a instalação foi testada com 3.13 e 3.14).
 
 ```bash
 python -m venv .venv
@@ -25,6 +25,11 @@ python -m venv .venv
 pip install -e ".[dev,analise]"
 python -m playwright install chromium
 ```
+
+O último comando baixa o Chromium do Playwright (cerca de 170 MB, de
+`cdn.playwright.dev`); sem esse download a ferramenta instala e os testes rodam,
+mas não é possível avaliar páginas. Para conferir:
+`a11y-piaui --help` e `pytest`.
 
 Para o mesmo ambiente da coleta da pesquisa:
 `pip install -r requirements-coleta.txt && pip install --no-deps -e .`
@@ -68,15 +73,62 @@ a11y-piaui auditoria relatorio 2027-03-15              # CSVs, figuras e painel
 - `executar` aceita `-m <slug>` (repetível) e `--concorrencia N`. Uma execução
   completa leva algumas horas por causa do intervalo de 180 s por IP; se for
   interrompida, `a11y-piaui --banco auditorias/<nome>/a11y_piaui.db evaluate resume <id>`.
-- `relatorio` grava em `auditorias/<nome>/resultados/execucao_<id>/`
-  (`run_<id>_evaluations.csv`, `run_<id>_rules.csv`, `run_<id>_presenca.csv`,
-  figuras e `painel.html`) e mostra o resumo.
 - A variável `A11Y_AUDITORIAS` muda a pasta base.
 
-As URLs de referência são as de outubro de 2026 e **devem ser conferidas de
-novo** antes de uma auditoria real (`a11y-piaui --banco <db> discovery review`,
-`discovery set-url`, `discovery audit-urls`). Os resultados descrevem outra data;
-não reproduzem o artigo (ver [`docs/REPRODUCAO.md`](docs/REPRODUCAO.md)).
+**Resultados diferentes são esperados.** Os portais mudam de conteúdo, de modelo
+e de endereço, saem do ar e voltam. Uma nova auditoria descreve os portais na
+data em que for feita: pode ser comparada com a de outubro de 2026, mas não a
+reproduz nem a corrige. As URLs de referência são as de outubro de 2026 e
+**devem ser conferidas de novo** antes de uma auditoria real
+(`a11y-piaui --banco auditorias/<nome>/a11y_piaui.db discovery review`,
+`discovery set-url`, `discovery audit-urls`). Ver
+[`docs/REPRODUCAO.md`](docs/REPRODUCAO.md).
+
+### Relatórios
+
+`auditoria relatorio <nome>` grava em `auditorias/<nome>/resultados/execucao_<id>/`:
+
+- `painel.html`: painel acessível com resumo, severidade, regras, critérios WCAG
+  e lista de municípios (abrir no navegador);
+- `run_<id>_evaluations.csv` (uma linha por município), `run_<id>_rules.csv`
+  (regras por município) e `run_<id>_presenca.csv` (presença digital);
+- `figuras/`: cinco gráficos PNG.
+
+Os arquivos já consideram a repescagem (vale a avaliação mais recente de cada
+município). Para consultar no terminal:
+
+```bash
+a11y-piaui --banco auditorias/<nome>/a11y_piaui.db metrics summary 1
+a11y-piaui --banco auditorias/<nome>/a11y_piaui.db metrics rules 1
+a11y-piaui --banco auditorias/<nome>/a11y_piaui.db metrics wcag 1
+```
+
+### Demonstração com uma página local
+
+Para mostrar a ferramenta funcionando sem acessar nenhum portal, use a página de
+teste em `tests/fixtures/auditoria_local/`, que tem seis violações propositais.
+São necessários três terminais na raiz do projeto, com o ambiente ativado.
+
+```bash
+# terminal 1: servidor da página "Municipio Teste Um"
+python -m http.server 8765 --bind 127.0.0.1 -d tests/fixtures/auditoria_local
+
+# terminal 2: auditoria (o "Municipio Teste Dois", porta 8766, ainda está fora do ar)
+a11y-piaui auditoria iniciar demo --referencia tests/fixtures/auditoria_local/referencia.csv
+a11y-piaui auditoria executar demo        # 1 avaliado, 1 falha (connection_error)
+
+# terminal 3: põe o "Municipio Teste Dois" no ar
+python -m http.server 8766 --bind 127.0.0.1 -d tests/fixtures/auditoria_local
+
+# terminal 2
+a11y-piaui auditoria repescar demo        # a falha é reavaliada com sucesso
+a11y-piaui auditoria relatorio demo       # 2 portais, 12 violações, 14 elementos
+```
+
+Como as duas URLs estão no mesmo IP, a segunda espera o intervalo de 180 s da
+política de acesso. Só na demonstração, para não esperar, defina antes
+`HOST_MIN_INTERVAL_S=0` (PowerShell: `$env:HOST_MIN_INTERVAL_S="0"`; bash:
+`export HOST_MIN_INTERVAL_S=0`). Para recomeçar, apague `auditorias/demo/`.
 
 ### Comandos de baixo nível
 
@@ -129,10 +181,13 @@ pytest
 ruff check src tests analises
 ```
 
-191 testes, sem rede e sem navegador (banco temporário, dados sintéticos e um
-avaliador simulado no fluxo de auditoria). Incluem a regressão dos números do
-artigo a partir de `dados/` e uma verificação de que os CSVs não têm e-mails,
-telefones, IPs nem HTML.
+192 testes. 191 não usam rede nem navegador (banco temporário, dados sintéticos
+e um avaliador simulado); incluem a regressão dos números do artigo a partir de
+`dados/` e uma verificação de que os CSVs não têm e-mails, telefones, IPs nem
+HTML. O teste `tests/test_integracao_navegador.py` faz uma auditoria real
+(Playwright, Chromium, axe-core, banco e relatório) da página local de
+demonstração, servida em 127.0.0.1; é pulado se o Chromium não estiver
+instalado.
 
 ## 6. Estrutura
 
@@ -182,4 +237,5 @@ sem tentativa de contorno.
 
 Pendente: o repositório ainda não tem arquivo de licença (o `pyproject.toml`
 declara MIT, sem decisão final). O axe-core em `vendor/` é da Deque Systems, sob
-a Mozilla Public License 2.0.
+a Mozilla Public License 2.0. Licenças das dependências e proposta de
+regularização em [`docs/LICENCA.md`](docs/LICENCA.md).
