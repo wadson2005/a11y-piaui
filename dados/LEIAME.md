@@ -66,7 +66,12 @@ por `;`). As regras aprovadas e não aplicáveis aparecem só como contagens em
 
 Curadoria do projeto (`src/a11y_piaui/data/wcag_2_1.csv`), só níveis A e AA. A
 coluna `data_consulta_registrada` reproduz o valor gravado no banco
-(`2026-01-15`); a data real de consulta da especificação não está confirmada.
+(`2026-01-15`). Essa data marca o início das atividades de pesquisa,
+planejamento e desenvolvimento do TCC (estudos sobre acessibilidade digital,
+pesquisa de ferramentas e escolha das tecnologias), e não necessariamente o dia
+exato em que a especificação do WCAG foi consultada, que não foi registrado. O
+nome da coluna foi mantido para não alterar o conjunto de dados; ver
+`docs/DATA_MODEL.md`.
 
 ## `creditos_desenvolvedor.csv` — 42 páginas
 

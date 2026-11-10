@@ -18,7 +18,10 @@ _WCAG_CSV = files("a11y_piaui.data").joinpath("wcag_2_1.csv")
 # Procedencia do mapeamento axe_tag -> criterio WCAG (camada de interpretacao).
 WCAG_SOURCE = "W3C Web Content Accessibility Guidelines (WCAG) 2.1 - W3C Recommendation"
 WCAG_SOURCE_URL = "https://www.w3.org/TR/WCAG21/"
-WCAG_RETRIEVED_AT = "2026-01-15"  # data de consulta da especificacao usada na curadoria
+# Inicio das atividades do TCC (estudos, pesquisa de ferramentas, escolha das tecnologias);
+# nao necessariamente o dia exato da consulta ao WCAG, que nao foi registrado.
+# Ver docs/DATA_MODEL.md, secao 6.
+WCAG_RETRIEVED_AT = "2026-01-15"
 
 
 def seed_wcag_criteria(session: Session) -> int:

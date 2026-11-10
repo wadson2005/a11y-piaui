@@ -398,7 +398,11 @@ metodologia como decisão do autor, não como erro da ferramenta.
   Franca e Boqueirão, porque a exclusão manual só foi registrada na execução 9.
 - Os scripts que geraram a verificação das URLs de 26/10/2026 e a página de
   inspeção manual de 28/10/2026 não foram preservados (ver `REPRODUCAO.md`).
-- A data em `WCAG_RETRIEVED_AT` (`db/seed.py`) não tem confirmação.
+- A data em `WCAG_RETRIEVED_AT` (`db/seed.py`), `2026-01-15`, foi esclarecida
+  pelo autor em 09/11/2026: marca o início das atividades de pesquisa,
+  planejamento e desenvolvimento do TCC, e não necessariamente o dia exato da
+  consulta à especificação do WCAG, que não foi registrado. Valor mantido; ver
+  `DATA_MODEL.md`, seção 6.
 
 ## Pontos que dependem de decisão acadêmica
 

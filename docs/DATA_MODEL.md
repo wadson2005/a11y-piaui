@@ -135,10 +135,16 @@ Nó do DOM afetado. Por padrão só de `violations` e `incomplete`
 Mapa `axe_tag → critério WCAG`, curado da especificação do W3C.
 `axe_tag` (único), `wcag_version`, `success_criterion`, `level` (A/AA/AAA),
 `title`, `source` (= "W3C WCAG 2.1 - W3C Recommendation"), `source_url`
-(`https://www.w3.org/TR/WCAG21/`), `retrieved_at` (data da consulta).
+(`https://www.w3.org/TR/WCAG21/`), `retrieved_at` (data de referência).
 O valor gravado, `2026-01-15`, vem da constante `WCAG_RETRIEVED_AT` de
-`db/seed.py`, presente desde o primeiro commit (31/08/2026); não há outro
-registro da data real da consulta, que segue pendente de confirmação.
+`db/seed.py`, presente desde o primeiro commit (31/08/2026). Conforme
+esclarecimento do autor (09/11/2026), a data é verdadeira e representa o início
+das atividades de pesquisa, planejamento e desenvolvimento do TCC: estudos
+sobre acessibilidade digital, pesquisa de ferramentas de avaliação e escolha das
+tecnologias do software. Não é, necessariamente, o dia exato em que a
+especificação do WCAG foi consultada; essa data exata não foi registrada. O
+nome do campo e o valor foram mantidos para não alterar o esquema nem os dados
+da pesquisa.
 Usado por `metrics.wcag_breakdown` via *join* com `rule_results.tags`. As tags
 originais permanecem intactas em `rule_results`.
 

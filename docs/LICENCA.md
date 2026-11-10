@@ -35,8 +35,9 @@ Licenças conferidas nos metadados dos pacotes instalados em 10/11/2026.
   sob a mesma licença do código ou ter licença própria para dados (por exemplo,
   CC BY 4.0). Decisão do autor.
 - **Mapa WCAG** (`src/a11y_piaui/data/wcag_2_1.csv`): traz números e títulos dos
-  critérios de sucesso do WCAG 2.1 (W3C). A data de consulta registrada
-  (`2026-01-15`) não está comprovada; ver `docs/DATA_MODEL.md`.
+  critérios de sucesso do WCAG 2.1 (W3C). A data registrada (`2026-01-15`)
+  marca o início das atividades do TCC, não necessariamente o dia da consulta
+  ao W3C; ver `docs/DATA_MODEL.md`.
 
 ## Para finalizar (somente após confirmação do autor)
 
