@@ -173,7 +173,7 @@ def relatorio(
     run_id = _execucao(execucao)
     destino = pasta / "resultados" / f"execucao_{run_id}"
     with session_scope() as session:
-        csvs = export_run_results(session, run_id, out_dir=destino, fmt="csv")
+        csvs = export_run_results(session, run_id, out_dir=destino, fmt="csv", consolidado=True)
         figuras = generate_all(session, run_id, destino / "figuras")
         painel = export_dashboard(session, run_id, destino / "painel.html")
         resumo = run_summary(session, run_id)

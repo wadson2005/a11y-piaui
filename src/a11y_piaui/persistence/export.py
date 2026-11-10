@@ -27,11 +27,21 @@ _RULE_COLUMNS = [
 ]
 
 
-def _eval_rows(session: Session, run_id: int) -> list[dict]:
+def _filtro(session: Session, run_id: int, consolidado: bool):
+    """Avaliacoes da execucao; com ``consolidado``, a final de cada municipio
+    incluindo as repescagens (mesma selecao de ``metrics.queries``)."""
+    if not consolidado:
+        return SiteEvaluation.run_id == run_id
+    from a11y_piaui.metrics.queries import final_evaluation_ids
+
+    return SiteEvaluation.id.in_(final_evaluation_ids(session, run_id))
+
+
+def _eval_rows(session: Session, run_id: int, consolidado: bool = False) -> list[dict]:
     stmt = (
         select(SiteEvaluation, Municipality)
         .join(Municipality, Municipality.id == SiteEvaluation.municipality_id)
-        .where(SiteEvaluation.run_id == run_id)
+        .where(_filtro(session, run_id, consolidado))
         .order_by(Municipality.name)
     )
     rows = []
@@ -64,12 +74,12 @@ def _eval_rows(session: Session, run_id: int) -> list[dict]:
     return rows
 
 
-def _rule_rows(session: Session, run_id: int) -> list[dict]:
+def _rule_rows(session: Session, run_id: int, consolidado: bool = False) -> list[dict]:
     stmt = (
         select(RuleResult, Municipality)
         .join(SiteEvaluation, SiteEvaluation.id == RuleResult.site_evaluation_id)
         .join(Municipality, Municipality.id == SiteEvaluation.municipality_id)
-        .where(SiteEvaluation.run_id == run_id)
+        .where(_filtro(session, run_id, consolidado))
         .order_by(Municipality.name, RuleResult.result_group, RuleResult.rule_id)
     )
     rows = []
@@ -101,14 +111,20 @@ def _write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
 
 
 def export_run_results(
-    session: Session, run_id: int, *, out_dir: Path, fmt: str = "csv"
+    session: Session, run_id: int, *, out_dir: Path, fmt: str = "csv", consolidado: bool = False
 ) -> list[Path]:
+    """Exporta avaliacoes, regras e presenca digital da execucao ``run_id``.
+
+    Por padrao (``export run``) saem so as avaliacoes da propria execucao. Com
+    ``consolidado=True`` (``auditoria relatorio``) sai a avaliacao final de cada
+    municipio, com as repescagens, como nas metricas, figuras e painel.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     from a11y_piaui.metrics.presence import PRESENCE_COLUMNS, presence_report
 
-    evals = _eval_rows(session, run_id)
-    rules = _rule_rows(session, run_id)
+    evals = _eval_rows(session, run_id, consolidado)
+    rules = _rule_rows(session, run_id, consolidado)
     presence = presence_report(session, run_id).rows
     paths: list[Path] = []
 

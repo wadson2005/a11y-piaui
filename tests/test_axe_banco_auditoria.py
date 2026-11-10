@@ -182,6 +182,7 @@ def test_fluxo_de_nova_auditoria(tmp_path, monkeypatch, referencia, axe_payload)
     avaliacoes = next(destino.glob("run_1_evaluations.csv"))
     linhas = list(csv.DictReader(avaliacoes.open(encoding="utf-8")))
     assert {row["status"] for row in linhas} == {"success", "timeout"}
+    assert len(linhas) == 3  # uma linha por municipio, repescagem incluida
 
     from a11y_piaui.db.base import session_scope
     from a11y_piaui.db.models import EvaluationRun, MunicipalitySite
