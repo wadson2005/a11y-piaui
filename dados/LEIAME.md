@@ -15,6 +15,9 @@ fornecedores encontrados nos créditos e os endereços IP dos servidores.
 
 Arquivos em UTF-8, separados por vírgula, com cabeçalho. Datas em UTC.
 
+**Licença:** CC BY 4.0 (ver [`LICENSE`](LICENSE)). Ao usar estes dados,
+cite o autor e o trabalho de origem.
+
 ## `municipios.csv` — 224 municípios
 
 | Coluna | Conteúdo |

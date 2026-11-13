@@ -1,8 +1,10 @@
-# Licença: situação e proposta de regularização
+# Licenças
 
-**Situação (10/11/2026): pendente.** O `pyproject.toml` declara `MIT`, mas o
-repositório não tem arquivo `LICENSE`. Nada foi decidido nem publicado; o
-repositório é privado.
+- **Código** (tudo, exceto `dados/` e `vendor/`): MIT, em [`LICENSE`](../LICENSE).
+- **Conjunto de dados** (`dados/`): CC BY 4.0, em [`dados/LICENSE`](../dados/LICENSE).
+- **axe-core** (`vendor/axe-core/`): MPL-2.0, da Deque Systems (ver abaixo).
+
+Decisão do autor registrada em 13/11/2026.
 
 ## Componentes de terceiros
 
@@ -29,48 +31,10 @@ abaixo permitem o uso e são compatíveis com a distribuição deste código sob
 
 Licenças conferidas nos metadados dos pacotes instalados em 10/11/2026.
 
-## Outros conteúdos a decidir
+## Observação sobre o mapa WCAG
 
-- **`dados/`**: o conjunto derivado é um dado de pesquisa, não código. Pode ficar
-  sob a mesma licença do código ou ter licença própria para dados (por exemplo,
-  CC BY 4.0). Decisão do autor.
-- **Mapa WCAG** (`src/a11y_piaui/data/wcag_2_1.csv`): traz números e títulos dos
-  critérios de sucesso do WCAG 2.1 (W3C). A data registrada (`2026-01-15`)
-  marca o início das atividades do TCC, não necessariamente o dia da consulta
-  ao W3C; ver `docs/DATA_MODEL.md`.
-
-## Para finalizar (somente após confirmação do autor)
-
-1. Criar `LICENSE` na raiz com o texto abaixo.
-2. Em `pyproject.toml`, trocar `license = { text = "MIT" }` por
-   `license = "MIT"` e `license-files = ["LICENSE"]` (se a versão do hatchling
-   aceitar), ou manter como está.
-3. Trocar a seção "Licença" do README por: "Código sob a licença MIT (ver
-   `LICENSE`). O axe-core em `vendor/` é da Deque Systems, sob a MPL-2.0."
-4. Decidir a licença de `dados/` e registrá-la em `dados/LEIAME.md`.
-
-### Texto proposto para `LICENSE`
-
-```
-MIT License
-
-Copyright (c) 2026 Wadson Tardelle Dias de Lima
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+`src/a11y_piaui/data/wcag_2_1.csv` traz números e títulos dos critérios de
+sucesso do WCAG 2.1 (W3C), usados apenas como referência para classificar as
+regras do axe-core. A data registrada (`2026-01-15`) marca o início das
+atividades do TCC, não necessariamente o dia da consulta ao W3C; ver
+`docs/DATA_MODEL.md`.

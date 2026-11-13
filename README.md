@@ -235,7 +235,10 @@ sem tentativa de contorno.
 
 ## Licença
 
-Pendente: o repositório ainda não tem arquivo de licença (o `pyproject.toml`
-declara MIT, sem decisão final). O axe-core em `vendor/` é da Deque Systems, sob
-a Mozilla Public License 2.0. Licenças das dependências e proposta de
-regularização em [`docs/LICENCA.md`](docs/LICENCA.md).
+- **Código:** licença MIT (ver [`LICENSE`](LICENSE)).
+- **Dados** (`dados/`): Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
+  (ver [`dados/LICENSE`](dados/LICENSE)).
+- **axe-core** (`vendor/axe-core/`): Deque Systems, sob a Mozilla Public License 2.0,
+  redistribuído sem alteração.
+
+Licenças das dependências em [`docs/LICENCA.md`](docs/LICENCA.md).
