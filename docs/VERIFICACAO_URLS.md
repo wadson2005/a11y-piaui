@@ -2,7 +2,7 @@
 
 **Data:** 26/10/2026. **Arquivo de dados:** `exports/verificacao_urls_2026-10-26.csv` (arquivo privado da pesquisa; 224 linhas, uma por município, separador `;`).
 
-Este documento registra a conferência, município a município, das 224 URLs do catálogo (`municipality_sites`), em substituição à confirmação em lote por `discovery_score` (204 URLs) descrita em [OBSERVACOES_TCC.md](OBSERVACOES_TCC.md) §3.7. **O banco não foi alterado.**
+Este documento registra a conferência, município a município, das 224 URLs do catálogo (`municipality_sites`), em substituição à confirmação em lote por `discovery_score` (204 URLs) descrita em [OBSERVACOES_TCC.md](historico/OBSERVACOES_TCC.md) §3.7. **O banco não foi alterado.**
 
 ## 1. Fontes usadas
 
@@ -77,7 +77,7 @@ Os três endereços pertencem aos respectivos municípios (CNPJ confere) e são 
 
 No HTML capturado, 40 páginas exibem crédito ou contato de desenvolvedor: Fornecedor A em 21; Fornecedor B em 8; Fornecedor C (identificado apenas por um endereço de e-mail pessoal) em 8; Fornecedor D em 2; Fornecedor E em 1. Os 8 portais do Fornecedor C têm **exatamente a mesma combinação de violações** (`button-name`, `color-contrast`, `link-name`).
 
-> **Nota (09/11/2026).** Os nomes das empresas e o e-mail foram substituídos por rótulos nesta versão; os rótulos seguem `analises/creditos.py` e o mapeamento fica apenas no arquivo local da pesquisa. A contagem acima (40) é a de 26/10/2026. A recontagem com script versionado (`analises/creditos.py`, critério “desenvolvido por” com falsos positivos removidos) encontra **42 páginas**: A = 21, B = 8, C = 8 e 5 de outros fornecedores; é esse o número usado no artigo. É evidência parcial a favor da hipótese de fornecedores comuns (OBSERVACOES_TCC.md §4.5): cobre 40 dos 219 portais e baseia-se apenas em elementos que o axe-core registrou.
+> **Nota (09/11/2026).** Os nomes das empresas e o e-mail foram substituídos por rótulos nesta versão; os rótulos seguem `analises/creditos.py` e o mapeamento fica apenas no arquivo local da pesquisa. A contagem acima (40) é a de 26/10/2026. A recontagem com script versionado (`analises/creditos.py`, critério “desenvolvido por” com falsos positivos removidos) encontra **42 páginas**: A = 21, B = 8, C = 8 e 5 de outros fornecedores; é esse o número usado no artigo. É evidência parcial a favor da hipótese de fornecedores comuns ([OBSERVACOES_TCC.md](historico/OBSERVACOES_TCC.md) §4.5): cobre 40 dos 219 portais e baseia-se apenas em elementos que o axe-core registrou.
 
 ## 5. Avaliação crítica do método (26/10/2026)
 

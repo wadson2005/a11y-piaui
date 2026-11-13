@@ -4,13 +4,13 @@
 > (agosto a outubro de 2026). Contém resultados intermediários (por exemplo,
 > 219 portais e 5 exclusões antes da ADR-024) e hipóteses que depois foram
 > revistas. Os números finais estão no artigo e são recalculados pelos scripts
-> de [`analises/`](../analises/); o procedimento está em
-> [REPRODUCAO.md](REPRODUCAO.md). O texto abaixo foi mantido como registro.
+> de [`analises/`](../../analises/); o procedimento está em
+> [REPRODUCAO.md](../REPRODUCAO.md). O texto abaixo foi mantido como registro.
 
 Registro de observações técnicas e metodológicas levantadas durante o
 desenvolvimento e a coleta, organizadas pela seção do artigo em que podem ser
-usadas. Complementa [DECISIONS.md](DECISIONS.md) (decisões de implementação) e
-[ARCHITECTURE.md](ARCHITECTURE.md).
+usadas. Complementa [DECISIONS.md](../DECISIONS.md) (decisões de implementação) e
+[ARCHITECTURE.md](../ARCHITECTURE.md).
 
 **Estado:** 2026-10-21. **Execução de referência:** #9
 (`oficial-wcag-aa-2026-10-19-espacado`), já com a correção de Campinas do Piauí,
@@ -34,7 +34,7 @@ exclusões manuais** (ADR-023, ver 3.9).
 > (65,3%), `image-alt` 115 (51,8%), `frame-title` 67 (30,2%), `list` 57
 > (25,7%). Os números das seções 3.9 e 4 abaixo são os anteriores (219
 > portais) e ficam como histórico. Verificação das URLs:
-> [VERIFICACAO_URLS.md](VERIFICACAO_URLS.md).
+> [VERIFICACAO_URLS.md](../VERIFICACAO_URLS.md).
 
 > **Execução 11 (2026-10-26, `completa-2026-10-26`) — teste de estabilidade.**
 > Mesma configuração da 9. 222 sucessos; falhas: Alto Longá (timeout ×3) e
@@ -309,7 +309,7 @@ Duas opções (decisão do autor/orientador):
 **Atualização (2026-10-26):** as 224 URLs foram verificadas individualmente
 (domínio `.pi.gov.br` com o nome do município, nome no conteúdo capturado e
 CNPJ do município no cadastro). Resultado e método em
-[VERIFICACAO_URLS.md](VERIFICACAO_URLS.md).
+[VERIFICACAO_URLS.md](../VERIFICACAO_URLS.md).
 
 ### 3.8 Classificação de presença digital
 
@@ -544,7 +544,7 @@ padrão do manual do IFPI.
   linhas; as decisões foram escritas na coluna `decisao`.
 - [x] **Verificação individual das 224 URLs** (2026-10-26): domínio,
   conteúdo capturado na coleta e CNPJ no cadastro. Nenhuma URL de outro
-  município; ver [VERIFICACAO_URLS.md](VERIFICACAO_URLS.md). Pendente: decidir
+  município; ver [VERIFICACAO_URLS.md](../VERIFICACAO_URLS.md). Pendente: decidir
   se Corrente e Curral Novo passam aos domínios institucionais (§3.2 de lá).
 - [x] Figuras e painel regenerados em 2026-10-21, após as exclusões
   (`export charts 9`, `export dashboard 9`).

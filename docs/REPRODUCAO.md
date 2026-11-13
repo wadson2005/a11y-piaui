@@ -99,7 +99,7 @@ README): cria um banco próprio em `auditorias/<nome>/`, carrega as URLs de
 
 ## Arquivos citados nas ADRs e nas observações
 
-`docs/DECISIONS.md`, `docs/OBSERVACOES_TCC.md` e `docs/VERIFICACAO_URLS.md`
+`docs/DECISIONS.md`, `docs/historico/OBSERVACOES_TCC.md` e `docs/VERIFICACAO_URLS.md`
 citam caminhos da época da coleta (`a11y_piaui.db`, `backups/`, `exports/`,
 `logs/`). Esses arquivos nunca foram versionados e, desde 09/11/2026, estão
 apenas no arquivo privado da pesquisa (`arquivo_pesquisa/`: `banco/`,
