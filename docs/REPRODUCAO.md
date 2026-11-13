@@ -89,12 +89,12 @@ nem o refuta.
 É um estudo novo: as URLs precisam ser conferidas outra vez (podem ter mudado),
 as decisões manuais (exclusões, reinclusões) precisam ser refeitas com os mesmos
 critérios e os números serão outros. Exige acesso à rede e aos portais, com a
-política de acesso descrita no README. Os resultados podem ser comparados com
+política de acesso descrita no [guia de uso](USO.md#7-política-de-acesso-aos-portais). Os resultados podem ser comparados com
 os de outubro de 2026 (por exemplo, com `a11y-piaui metrics compare`), mas não
 servem para reproduzir o artigo.
 
 O procedimento está pronto no comando `a11y-piaui auditoria` (seção 3 do
-README): cria um banco próprio em `auditorias/<nome>/`, carrega as URLs de
+[guia de uso](USO.md)): cria um banco próprio em `auditorias/<nome>/`, carrega as URLs de
 `dados/municipios.csv` e nunca escreve no banco da pesquisa.
 
 ## Arquivos citados nas ADRs e nas observações
