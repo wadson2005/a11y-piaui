@@ -146,7 +146,8 @@ a11y-piaui metrics summary <id> | rules <id> | wcag <id> | presenca <id> | compa
 a11y-piaui export run <id> --format csv | charts <id> | dashboard <id>
 ```
 
-`a11y-piaui <grupo> --help` lista as opções.
+`a11y-piaui <grupo> --help` lista as opções. O formato do CSV aceito por
+`discovery import-seed` está em [`exemplos/municipios_seed.csv`](exemplos/municipios_seed.csv).
 
 ## 4. Resultados da pesquisa
 
@@ -203,14 +204,16 @@ src/a11y_piaui/
   persistence/           repositórios, resultado bruto, exportação
   metrics/  reporting/   consultas, presença digital, figuras e painel
   cli/                   comandos (auditoria.py = nova auditoria)
-dados/                   conjunto derivado da pesquisa (versionado)
+dados/                   conjunto derivado da pesquisa (versionado, CC BY 4.0)
+exemplos/                exemplo de CSV para discovery import-seed
 analises/                cálculos do artigo e saídas de referência
 tests/                   pytest
 migrations/              Alembic
 vendor/axe-core/         axe-core 4.10.2 (MPL-2.0) e SHA-256
 scripts/fetch_axe_core.py
 docs/                    arquitetura, modelo de dados, decisões (ADRs),
-                         verificação de URLs, reprodução
+                         verificação de URLs, reprodução; historico/ guarda
+                         o caderno de observações da coleta
 requirements-coleta.txt  versões exatas do ambiente da coleta
 ```
 
