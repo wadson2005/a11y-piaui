@@ -1,4 +1,4 @@
-"""Creditos de desenvolvedor no HTML registrado pela ferramenta (secao 4.4 do artigo).
+"""Creditos de desenvolvedor no HTML registrado pela ferramenta (secao 5.4 do artigo).
 
 Procura, em cada elemento registrado pelo axe-core, o texto que segue
 "desenvolvido por". O HTML guardado cobre apenas os elementos avaliados, entao a

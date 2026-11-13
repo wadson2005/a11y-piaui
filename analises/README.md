@@ -40,14 +40,14 @@ da coleta não fazem parte do repositório (contêm dados de terceiros); ver
 
 | Seção | Afirmação | Script | Saída |
 |---|---|---|---|
-| 4.2–4.3 | 222 portais, 888 violações, 8.351 nós, 31 regras, regras mais recorrentes, critérios WCAG | `regressao.py` (lê `dados/`) | `saidas/regressao.txt` |
-| 4.4 | Médias por mesorregião; H = 18,95, 3 gl, p < 0,001; η²H ≈ 0,07; nós: H = 5,33, p = 0,15 | `mesorregioes.py` | `saidas/mesorregioes.txt` |
-| 4.4 | Sensibilidade: 92 perfis, H = 2,47, p = 0,48; sem os 37 portais dos três fornecedores, H = 20,26 | `mesorregioes.py` | `saidas/mesorregioes.txt` |
-| 4.4 | 58 combinações; a mais frequente em 46; 157 portais em combinações com 5 ou mais; título "Home" em 8, 7 idênticos | `regressao.py` | `saidas/regressao.txt` |
-| 4.4 | Ao menos 42 páginas com crédito; 21 de um fornecedor (11 combinações); 8 de outro; 8 com um mesmo e-mail (1 combinação) | `creditos.py` | `saidas/creditos.txt` |
-| 4.4 | 49 das 224 URLs no mesmo IP; oito IPs com 118 | `enderecos_ip.py` | `saidas/enderecos_ip.txt` |
-| 4.5 | 220 portais pareados; 215 com o mesmo conjunto; 883 violações e 8.277 nós na segunda coleta; percentuais da Tabela 4 | `regressao.py` | `saidas/regressao.txt` |
-| 4.2–4.5 | Tabelas 1 a 4 e Figura 2 | `tabelas.py` | `saidas/tabelas.md`, `saidas/figura2_criterios_wcag.png` |
+| 5.2–5.3 | 222 portais, 888 violações, 8.351 nós, 31 regras, regras mais recorrentes, critérios WCAG | `regressao.py` (lê `dados/`) | `saidas/regressao.txt` |
+| 5.4 | Médias por mesorregião; H = 18,95, 3 gl, p < 0,001; η²H ≈ 0,07; nós: H = 5,33, p = 0,15 | `mesorregioes.py` | `saidas/mesorregioes.txt` |
+| 5.4 | Sensibilidade: 92 perfis, H = 2,47, p = 0,48; sem os 37 portais dos três fornecedores, H = 20,26 | `mesorregioes.py` | `saidas/mesorregioes.txt` |
+| 5.4 | 58 combinações; a mais frequente em 46; 157 portais em combinações com 5 ou mais; título "Home" em 8, 7 idênticos | `regressao.py` | `saidas/regressao.txt` |
+| 5.4 | Ao menos 42 páginas com crédito; 21 de um fornecedor (11 combinações); 8 de outro; 8 com um mesmo e-mail (1 combinação) | `creditos.py` | `saidas/creditos.txt` |
+| 5.4 | IP mais frequente com 49 das 224 URLs; oito IPs com 118 | `enderecos_ip.py` | `saidas/enderecos_ip.txt` |
+| 5.5 | 220 portais pareados; 215 com o mesmo conjunto; 883 violações e 8.277 nós na segunda coleta; percentuais da Tabela 4 | `regressao.py` | `saidas/regressao.txt` |
+| 5.2–5.5 | Tabelas 1 a 4 e Figura 2 | `tabelas.py` | `saidas/tabelas.md`, `saidas/figura2_criterios_wcag.png` |
 | — | Bruto = normalizado = resumo em 446 avaliações (execuções 9, 10 e 11) | `integridade.py` | `saidas/integridade.txt` |
 
 `valores_artigo.json` guarda os valores esperados. `regressao.py` termina com

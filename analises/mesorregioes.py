@@ -1,6 +1,6 @@
 """Comparacao entre mesorregioes: Kruskal-Wallis, tamanho de efeito e sensibilidade.
 
-Corresponde a secao 4.4 do artigo. A variavel principal e o numero de regras
+Corresponde a secao 5.4 do artigo. A variavel principal e o numero de regras
 violadas por portal; o numero de nos afetados e testado da mesma forma.
 
 - ``scipy.stats.kruskal`` aplica a correcao para empates.

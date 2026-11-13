@@ -15,7 +15,7 @@ basta para todos os números, tabelas e figuras do artigo:
 pip install -e ".[analise]"
 python analises/regressao.py      # todos os números; termina com erro se algum divergir
 python analises/tabelas.py        # Tabelas 1 a 4 e Figura 2
-python analises/mesorregioes.py   # detalhes da seção 4.4
+python analises/mesorregioes.py   # detalhes da seção 5.4 do artigo
 ```
 
 `dados/ORIGEM.txt` registra os hashes do banco e do log de que `dados/` foi

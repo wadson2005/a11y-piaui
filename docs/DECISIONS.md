@@ -393,7 +393,7 @@ metodologia como decisão do autor, não como erro da ferramenta.
   mesorregiões, sensibilidade, créditos de desenvolvedor, contagem por IP,
   integridade) passaram para `analises/`, com a mesma seleção de avaliações
   da ferramenta. Os resultados conferem com os do artigo.
-- A estabilidade (seção 4.5 do artigo) compara os 220 portais avaliados nas
+- A estabilidade (seção 5.5 do artigo) compara os 220 portais avaliados nas
   duas coletas. O resumo da ferramenta para a execução 11 inclui Passagem
   Franca e Boqueirão, porque a exclusão manual só foi registrada na execução 9.
 - Os scripts que geraram a verificação das URLs de 26/10/2026 e a página de

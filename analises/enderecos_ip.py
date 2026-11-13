@@ -1,4 +1,4 @@
-"""URLs por endereco IP na coleta de referencia (secao 4.4 do artigo).
+"""URLs por endereco IP na coleta de referencia (secao 5.4 do artigo).
 
 A ferramenta agrupa as URLs pelo primeiro endereco IPv4 que ``getaddrinfo``
 devolve para o host (``crawler/host_throttle.py``) e serializa os acessos de

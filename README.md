@@ -161,7 +161,7 @@ Recalcular os números do artigo (não precisa do banco nem de rede):
 ```bash
 python analises/regressao.py      # confere todos os valores do artigo; erro se algum divergir
 python analises/tabelas.py        # Tabelas 1 a 4 e Figura 2 -> analises/saidas/
-python analises/mesorregioes.py   # Kruskal-Wallis e sensibilidade (seção 4.4)
+python analises/mesorregioes.py   # Kruskal-Wallis e sensibilidade (seção 5.4 do artigo)
 ```
 
 Saídas de referência em `analises/saidas/`; valores esperados em

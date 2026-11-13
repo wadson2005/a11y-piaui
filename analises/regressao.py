@@ -116,7 +116,7 @@ def calcular(base: Base) -> dict:
         "oito_maiores": sum(sorted(urls_ip, reverse=True)[:8]),
     }
 
-    # Estabilidade (secao 4.5): portais avaliados nas duas coletas. Passagem Franca
+    # Estabilidade (secao 5.5 do artigo): portais avaliados nas duas coletas. Passagem Franca
     # e Boqueirao entram na execucao 11 (exclusao manual so registrada na 9) e
     # ficam fora do par, como no artigo.
     est = base.analisadas(EXECUCAO_ESTABILIDADE)
