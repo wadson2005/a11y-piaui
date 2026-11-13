@@ -1,0 +1,24 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Instalar
+        run: pip install -e ".[dev,analise]"
+      - name: Lint
+        run: ruff check src tests analises
+      - name: Testes (sem navegador; o de integração é pulado)
+        run: pytest -q
+      - name: Conferir os números do artigo a partir de dados/
+        run: python analises/regressao.py
