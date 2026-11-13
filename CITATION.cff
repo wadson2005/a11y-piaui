@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Se usar este software ou os dados de dados/, cite-o com os metadados abaixo."
+type: software
+title: "a11y-piaui: ferramenta de auditoria automatizada de acessibilidade dos portais municipais do Piauí"
+abstract: >-
+  Ferramenta de linha de comando que avalia a página inicial dos portais das
+  prefeituras do Piauí com o axe-core 4.10.2 (critérios A e AA do WCAG 2.0 e
+  2.1), no Chromium via Playwright, e guarda os resultados em SQLite.
+  Desenvolvida para o TCC "Acessibilidade digital em portais municipais do
+  Piauí: um diagnóstico automatizado de conformidade com o WCAG 2.1"
+  (Análise e Desenvolvimento de Sistemas, IFPI, 2026).
+authors:
+  - family-names: "Lima"
+    given-names: "Wadson Tardelle Dias de"
+version: "0.1.0"
+date-released: "2026-11-13"
+license: MIT
+repository-code: "https://github.com/wadson2005/a11y-piaui"
+keywords:
+  - acessibilidade digital
+  - WCAG
+  - axe-core
+  - governo eletrônico
+  - Piauí

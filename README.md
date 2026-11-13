@@ -221,9 +221,13 @@ requirements-coleta.txt  versões exatas do ambiente da coleta
 
 Só páginas públicas e só a página inicial; *User-Agent* identificado
 (`a11y-piaui-tcc/0.1; +pesquisa academica de acessibilidade WCAG`); uma URL por
-vez em cada IP, com 180 s de intervalo; nenhum formulário preenchido. O
-`robots.txt` não é consultado. Telas anti-robô são registradas como bloqueio,
-sem tentativa de contorno.
+vez em cada IP, com 180 s de intervalo; nenhum formulário preenchido. Telas
+anti-robô são registradas como bloqueio, sem tentativa de contorno.
+
+O `robots.txt` não é consultado. A ferramenta não rastreia o site: acessa uma
+única página pública por município (a página inicial do portal oficial, que a
+Lei Brasileira de Inclusão obriga a ser acessível), em baixa frequência e com
+identificação de pesquisa no *User-Agent*, o mesmo acesso de um visitante comum.
 
 ## 8. Limitações
 
@@ -235,6 +239,15 @@ sem tentativa de contorno.
 - Os portais mudam: uma nova coleta não reproduz os resultados de outubro de
   2026. Os scripts da verificação manual das URLs (26 e 28/10/2026) não foram
   preservados ([`docs/VERIFICACAO_URLS.md`](docs/VERIFICACAO_URLS.md)).
+
+## Como citar
+
+Use os metadados de [`CITATION.cff`](CITATION.cff) (no GitHub, botão *Cite this
+repository*). Em ABNT:
+
+> LIMA, Wadson Tardelle Dias de. **a11y-piaui**: ferramenta de auditoria
+> automatizada de acessibilidade dos portais municipais do Piauí. Versão 0.1.0.
+> Teresina, 2026. Disponível em: https://github.com/wadson2005/a11y-piaui.
 
 ## Licença
 
