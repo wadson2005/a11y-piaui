@@ -240,6 +240,14 @@ identificação de pesquisa no *User-Agent*, o mesmo acesso de um visitante comu
   2026. Os scripts da verificação manual das URLs (26 e 28/10/2026) não foram
   preservados ([`docs/VERIFICACAO_URLS.md`](docs/VERIFICACAO_URLS.md)).
 
+## Uso de inteligência artificial
+
+O desenvolvimento contou com o apoio do Claude Code (Anthropic), sob supervisão
+do autor, na escrita e revisão do código, na geração dos testes automatizados e
+dos scripts de `analises/` e na documentação, como registrado na Declaração de
+uso de inteligência artificial do TCC. Os dados vêm da execução da ferramenta
+sobre os portais, e as decisões de método e de tratamento dos dados são do autor.
+
 ## Como citar
 
 Use os metadados de [`CITATION.cff`](CITATION.cff) (no GitHub, botão *Cite this
