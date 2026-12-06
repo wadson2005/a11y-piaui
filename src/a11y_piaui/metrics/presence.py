@@ -10,7 +10,7 @@ Criterios (metodologia do TCC):
     timeout, certificado, HTTP 404/5xx...) em pelo menos DUAS tentativas feitas
     em DIAS distintos (execucao original + ``evaluate retry-failed``); ou a
     pagina carregou, mas o pesquisador constatou manualmente que ela nao e o
-    portal (erro, migracao, servico indisponivel) e a excluiu (ADR-023,
+    portal (erro, migracao, servico indisponivel) e a excluiu (
     ``evaluate exclude``).
 (d) ``bloqueio_acesso_automatizado``: o servidor recusou o acesso automatizado
     (bloqueio, HTTP 401/403/429). Deve ser conferido em navegador comum; e

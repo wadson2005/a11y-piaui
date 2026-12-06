@@ -221,7 +221,7 @@ class EvaluationRepository:
         self, run_id: int, slug: str, reason: str | None
     ) -> SiteEvaluation:
         """Exclui (ou, com ``reason=None``, reinclui) a avaliacao final de um
-        municipio na execucao ``run_id`` + repescagens (ADR-023).
+        municipio na execucao ``run_id`` + repescagens.
 
         So vale para avaliacoes com sucesso: as demais ja nao entram nas
         metricas. O resultado bruto e normalizado nao e alterado.

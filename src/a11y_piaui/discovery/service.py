@@ -489,7 +489,7 @@ def confirm_auto_selected(
 
     Decisao do TCC: a verificacao manual individual e reservada aos "casos
     duvidosos" (ver metodologia); candidatas com score alto (nome do municipio
-    no dominio + ``.pi.gov.br`` + validacao HTTP, sem penalidades do ADR-015)
+    no dominio + ``.pi.gov.br`` + validacao HTTP, sem penalidades)
     usam a propria pontuacao, auditavel, como evidencia suficiente.
 
     Retorna os slugs confirmados.

@@ -4,7 +4,7 @@ As analises leem o banco em modo imutavel (``immutable=1``): nenhuma consulta
 grava no arquivo, nem os arquivos auxiliares do modo WAL. A selecao das
 avaliacoes e a mesma da ferramenta: a avaliacao final de cada municipio na
 execucao e em suas repescagens (``final_evaluation_ids``), descartadas as
-falhas e as exclusoes manuais (ADR-023).
+falhas e as exclusoes manuais.
 """
 
 from __future__ import annotations

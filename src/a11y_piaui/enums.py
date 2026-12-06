@@ -118,7 +118,7 @@ class PresenceCategory(str, Enum):
 
     AVALIADO = "avaliado"                          # (a) portal avaliado pelo axe-core
     SEM_SITE = "sem_site_identificado"             # (b) nenhuma URL oficial encontrada
-    INDISPONIVEL = "indisponivel"                  # (c) 2 falhas em dias distintos ou ADR-023
+    INDISPONIVEL = "indisponivel"                  # (c) 2 falhas em dias distintos ou excluido
     BLOQUEIO = "bloqueio_acesso_automatizado"      # (d) recusa o robo (verificar manualmente)
     # Situacoes que devem ser resolvidas ANTES da analise final:
     AGUARDA_2A_TENTATIVA = "indisponivel_aguarda_2a_tentativa"

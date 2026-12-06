@@ -50,13 +50,13 @@ src/a11y_piaui/
 │   ├── search.py        Provedores de busca (DuckDuckGo / Google CSE / nenhum) + blocklist.
 │   ├── validator.py     Validação HTTP (DNS/SSL/timeout/redirect) + <title>.
 │   ├── scoring.py       discovery_score de 0 a 1 (função pura).
-│   ├── url_audit.py     Triagem das URLs por risco para conferência humana (ADR-021).
+│   ├── url_audit.py     Triagem das URLs por risco para conferência humana.
 │   ├── referencia.py    Carga de municípios e URLs confirmadas de dados/municipios.csv.
 │   └── service.py       Sincronização com o IBGE; descoberta; confirmação; revisão.
 ├── crawler/
 │   ├── browser.py       Ciclo de vida do Playwright; 1 contexto isolado por município.
 │   ├── page_loader.py   Carregamento da página inicial (timeout, retry, espera, tela anti-robô).
-│   ├── host_throttle.py Um acesso por vez a cada IP, com intervalo mínimo (ADR-019).
+│   ├── host_throttle.py Um acesso por vez a cada IP, com intervalo mínimo.
 │   └── errors.py        Classificação das falhas (classify_exception).
 ├── accessibility/
 │   ├── axe_runner.py    Confere versão e SHA-256 de vendor/axe-core, injeta e executa axe.run()
@@ -66,15 +66,15 @@ src/a11y_piaui/
 │   ├── site_evaluator.py  Avalia um município (Protocol + implementação Playwright).
 │   └── service.py         Execução: concorrência, espaçamento por IP, resume, retry-failed.
 ├── persistence/
-│   ├── repositories.py  Escrita e leitura; exclusão manual (ADR-023).
+│   ├── repositories.py  Escrita e leitura; exclusão manual.
 │   ├── raw_store.py     Resultado bruto compactado (no banco ou em arquivo).
 │   └── export.py        Exportação CSV/JSON de uma execução.
 ├── metrics/
 │   ├── queries.py       Resumo, regras, impacto, critérios WCAG, comparação de execuções.
-│   └── presence.py      Classificação de presença digital em quatro categorias (ADR-017).
+│   └── presence.py      Classificação de presença digital em quatro categorias.
 ├── reporting/
 │   ├── charts.py        Figuras PNG.
-│   ├── dashboard.py     Painel HTML acessível (ADR-018) + dashboard_assets/.
+│   ├── dashboard.py     Painel HTML acessível + dashboard_assets/.
 │   └── formatting.py    Formatação de números em pt-BR.
 └── cli/
     ├── main.py          App Typer (db / discovery / evaluate / status / metrics / export /
@@ -114,7 +114,7 @@ do artigo a partir de `dados/` ou do banco congelado; não fazem parte da ferram
 - Navegador reiniciado a cada `BROWSER_RESTART_EVERY` avaliações (contém memória).
 - Concorrência padrão 4 (limitada a 1–16 pela validação de config) — suficiente
   para ~224 sites sem gerar carga anormal nos servidores públicos.
-- Um acesso por vez a cada IP, com 180 s de intervalo (ADR-019): vários portais
+- Um acesso por vez a cada IP, com 180 s de intervalo: vários portais
   compartilham o mesmo IP, e acessos seguidos provocavam bloqueio temporário.
 - `USER_AGENT` identifica a pesquisa; o `robots.txt` não é consultado.
 

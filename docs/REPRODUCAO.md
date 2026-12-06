@@ -57,10 +57,8 @@ original. A tabela "afirmação → script → saída" está em
 de CNPJ, e `exports/verificar_portais.html`, usado na inspeção manual de
 28/10/2026) foram produzidos por scripts que **não foram preservados**. Os
 arquivos resultantes estão guardados no arquivo local da pesquisa e o método
-está descrito em [`VERIFICACAO_URLS.md`](VERIFICACAO_URLS.md), mas não há o
-código original para executá-lo de novo. Uma eventual reconstrução seria um
-script novo, não o usado na pesquisa. A consulta de CNPJ dependeu de um
-serviço externo em 26/10/2026 e não deve ser refeita sem decisão do autor.
+está descrito no artigo. A consulta de CNPJ dependeu de um serviço externo em
+26/10/2026.
 
 ## 2. Executar a ferramenta de novo em condições equivalentes
 
@@ -97,24 +95,16 @@ O procedimento está pronto no comando `a11y-piaui auditoria` (seção 3 do
 [guia de uso](USO.md)): cria um banco próprio em `auditorias/<nome>/`, carrega as URLs de
 `dados/municipios.csv` e nunca escreve no banco da pesquisa.
 
-## Arquivos citados nas ADRs e nas observações
-
-`docs/DECISIONS.md`, `docs/historico/OBSERVACOES_TCC.md` e `docs/VERIFICACAO_URLS.md`
-citam caminhos da época da coleta (`a11y_piaui.db`, `backups/`, `exports/`,
-`logs/`). Esses arquivos nunca foram versionados e, desde 09/11/2026, estão
-apenas no arquivo privado da pesquisa (`arquivo_pesquisa/`: `banco/`,
-`banco/backups/`, `exports/`, `logs/`), com manifesto SHA-256.
-
 ## Intervenções manuais na base da pesquisa
 
-Estão registradas nas ADRs e em `evaluation_runs.notes` do banco:
+Estão registradas em `evaluation_runs.notes` do banco:
 
 - 19/10/2026: a avaliação de Campinas do Piauí feita com a URL de São José do
   Peixe (avaliação 578) foi apagada, a URL corrigida e o município reavaliado
   na execução 9. A avaliação apagada está preservada no backup
   `a11y_piaui_2026-10-19_antes-correcao-campinas.db`.
-- 21/10/2026 (ADR-023): exclusão manual de 5 avaliações da execução 9.
-- 26/10/2026 (ADR-024): três dessas exclusões desfeitas diretamente no SQLite.
+- 21/10/2026: exclusão manual de 5 avaliações da execução 9 (páginas que não
+  eram o portal).
+- 26/10/2026: três dessas exclusões desfeitas diretamente no SQLite.
 - 28/10/2026: Buriti dos Montes mantido como portal oficial após a inspeção
-  manual ([`VERIFICACAO_URLS.md`](VERIFICACAO_URLS.md), seção 7); o banco não
-  foi alterado.
+  manual; o banco não foi alterado.

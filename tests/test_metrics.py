@@ -195,7 +195,7 @@ def test_avaliacao_final_e_a_mais_recente(session, make_municipality, outcome_fa
     assert run_summary(session, retry).total_evaluations == 1
 
 
-# --- exclusao manual (ADR-023) -----------------------------------------------
+# --- exclusao manual ---------------------------------------------------------
 def test_exclusao_manual_sai_das_metricas_e_vira_indisponivel(
     session, make_municipality, outcome_factory, axe_payload
 ):

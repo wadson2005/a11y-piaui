@@ -2,7 +2,7 @@
 
 Varios portais municipais compartilham o mesmo servidor (mesmo IP). A homepage
 aberta no Chromium dispara dezenas de requisicoes; acessos seguidos a portais
-do mesmo servidor acionaram bloqueio temporario do IP de origem (ver ADR-019).
+do mesmo servidor acionaram bloqueio temporario do IP de origem.
 
 ``HostThrottle`` agrupa os alvos pelo IP resolvido e garante que, para cada
 grupo, apenas uma avaliacao ocorre por vez e que entre o fim de uma e o inicio

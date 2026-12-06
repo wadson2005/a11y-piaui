@@ -1,4 +1,4 @@
-"""Triagem das URLs do catalogo para conferencia humana (ADR-021).
+"""Triagem das URLs do catalogo para conferencia humana.
 
 Nao confirma nem rejeita nada: acessa cada URL (requisicao HTTP simples),
 levanta indicios de que ela pode nao ser o portal institucional do municipio

@@ -201,9 +201,7 @@ tests/                   pytest
 migrations/              Alembic
 vendor/axe-core/         axe-core 4.10.2 (MPL-2.0) e SHA-256
 scripts/fetch_axe_core.py
-docs/                    guia de uso, arquitetura, modelo de dados, decisões (ADRs),
-                         verificação de URLs, reprodução; historico/ guarda
-                         o caderno de observações da coleta
+docs/                    guia de uso, arquitetura, modelo de dados, reprodução
 requirements-coleta.txt  versões exatas do ambiente da coleta
 ```
 
@@ -228,4 +226,4 @@ identificação de pesquisa no *User-Agent*, o mesmo acesso de um visitante comu
 - Só a página inicial, versão para computador, no Chromium.
 - Os portais mudam: uma nova coleta não reproduz os resultados de outubro de
   2026. Os scripts da verificação manual das URLs (26 e 28/10/2026) não foram
-  preservados ([`docs/VERIFICACAO_URLS.md`](VERIFICACAO_URLS.md)).
+  preservados (ver [`REPRODUCAO.md`](REPRODUCAO.md)).

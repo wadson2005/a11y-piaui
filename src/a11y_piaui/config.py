@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     headless: bool = True
     crawler_concurrency: int = 4
     # Intervalo minimo (s) entre o fim de um acesso e o inicio do proximo a portais
-    # hospedados no mesmo servidor (mesmo IP). 0 desliga. Ver ADR-019.
+    # hospedados no mesmo servidor (mesmo IP). 0 desliga.
     host_min_interval_s: float = 180.0
     page_load_timeout_ms: int = 30_000
     # Espera adicional pelo evento 'load' apos 'domcontentloaded' (nao falha se estourar).

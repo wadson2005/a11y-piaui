@@ -62,8 +62,7 @@ Para rodar os testes: `pytest` (o teste de integração exige o Chromium instala
 
 - [Guia de uso](docs/USO.md): instalação, configuração, comandos, testes e política de acesso
 - [Reprodução](docs/REPRODUCAO.md) e [análises do artigo](analises/README.md)
-- [Arquitetura](docs/ARCHITECTURE.md), [modelo de dados](docs/DATA_MODEL.md) e [decisões](docs/DECISIONS.md)
-- [Verificação das URLs](docs/VERIFICACAO_URLS.md)
+- [Arquitetura](docs/ARCHITECTURE.md) e [modelo de dados](docs/DATA_MODEL.md)
 
 ## Uso de inteligência artificial
 

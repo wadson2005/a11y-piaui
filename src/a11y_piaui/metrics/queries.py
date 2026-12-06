@@ -32,7 +32,7 @@ class RunSummary:
     run_id: int
     total_evaluations: int
     successful: int  # sucesso do axe-core, sem as exclusoes manuais
-    manually_excluded: int  # ADR-023: axe-core rodou, mas a pagina nao e o portal
+    manually_excluded: int  # exclusao manual: axe-core rodou, mas a pagina nao e o portal
     failed: int
     skipped_no_url: int
     no_digital_presence: int
@@ -50,7 +50,7 @@ class RunSummary:
 
 
 def _success_filter():
-    """Avaliacoes que entram nas metricas: sucesso e sem exclusao manual (ADR-023)."""
+    """Avaliacoes que entram nas metricas: sucesso e sem exclusao manual."""
     return and_(
         SiteEvaluation.status == SiteEvaluationStatus.SUCCESS,
         SiteEvaluation.manual_exclusion_reason.is_(None),

@@ -1,4 +1,4 @@
-"""Espacamento entre acessos ao mesmo servidor (ADR-019). Sem rede."""
+"""Espacamento entre acessos ao mesmo servidor. Sem rede."""
 
 from __future__ import annotations
 

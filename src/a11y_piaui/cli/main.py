@@ -334,7 +334,7 @@ def evaluate_exclude(
     ),
     desfazer: bool = typer.Option(False, "--desfazer", help="Remove a exclusao."),
 ) -> None:
-    """Exclui das metricas uma pagina que nao e o portal (verificacao manual, ADR-023)."""
+    """Exclui das metricas uma pagina que nao e o portal (verificacao manual)."""
     from a11y_piaui.persistence.repositories import EvaluationRepository
 
     if not desfazer and not (motivo and motivo.strip()):

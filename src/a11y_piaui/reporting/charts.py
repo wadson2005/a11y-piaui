@@ -135,7 +135,7 @@ def plot_wcag_breakdown(session: Session, run_id: int, out_path: Path, *, limit:
     """Nos de violations agrupados por criterio de sucesso do WCAG 2.1.
 
     Suporta o objetivo "c" (classificar por criterio do WCAG). Camada de
-    interpretacao curada (ver ADR-009 em docs/DECISIONS.md).
+    interpretacao curada (data/wcag_2_1.csv).
     """
     rows = wcag_breakdown(session, run_id)[:limit]
     rows = list(reversed(rows))

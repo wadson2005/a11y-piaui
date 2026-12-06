@@ -49,7 +49,7 @@ coleta), `versoes` (JSON: Python, Playwright, Chromium, axe-core) e `notas`
 | `inicio_utc`, `fim_utc`, `duracao_ms`, `tentativas` | Tempo |
 | `versao_axe`, `janela`, `certificado_invalido`, `confirmacao_url` | Condições da avaliação |
 | `regras_violadas`, `nos_violacao`, `incomplete`, `aprovadas`, `nao_aplicaveis` | Contagens do axe-core |
-| `exclusao_manual`, `exclusao_manual_em` | Motivo e data da exclusão manual (ADR-023) |
+| `exclusao_manual`, `exclusao_manual_em` | Motivo e data da exclusão manual |
 | `nas_metricas_da_execucao` | Número da execução principal em cujas métricas a avaliação entra (avaliação final do município na execução e nas repescagens, sem falhas nem exclusões); vazio se não entra |
 
 Para a coleta de referência, filtre `nas_metricas_da_execucao = 9` (222

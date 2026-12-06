@@ -87,7 +87,7 @@ impedir novo registro em execução futura.
 - `page_title`, `axe_version`, `user_agent`, `viewport`
 - `ssl_invalid` — página avaliada ignorando certificado inválido.
 - `manual_exclusion_reason`, `manual_exclusion_at` — decisão do pesquisador
-  de que a página avaliada não é o portal (ADR-023). A avaliação sai das
+  de que a página avaliada não é o portal. A avaliação sai das
   métricas, mas o bruto é preservado.
 
 A ferramenta não altera uma avaliação depois de gravada, exceto pelos dois
@@ -95,7 +95,7 @@ campos de exclusão manual. O banco da pesquisa teve, porém, duas intervençõe
 manuais diretas, registradas em `evaluation_runs.notes` da execução 9: a
 remoção da avaliação 578 (Campinas do Piauí avaliada com a URL de São José do
 Peixe, 19/10/2026; o registro original está no backup do banco daquele dia) e
-a reversão de três exclusões manuais diretamente no SQLite (ADR-024,
+a reversão de três exclusões manuais diretamente no SQLite (
 26/10/2026).
 - Contagens agregadas (**recalculáveis**, materializadas só para consulta rápida):
   `violations_count`, `incomplete_count`, `passes_count`, `inapplicable_count`,
@@ -136,15 +136,9 @@ Mapa `axe_tag → critério WCAG`, curado da especificação do W3C.
 `axe_tag` (único), `wcag_version`, `success_criterion`, `level` (A/AA/AAA),
 `title`, `source` (= "W3C WCAG 2.1 - W3C Recommendation"), `source_url`
 (`https://www.w3.org/TR/WCAG21/`), `retrieved_at` (data de referência).
-O valor gravado, `2026-01-15`, vem da constante `WCAG_RETRIEVED_AT` de
-`db/seed.py`, presente desde o primeiro commit (31/08/2026). Conforme
-esclarecimento do autor (09/11/2026), a data é verdadeira e representa o início
-das atividades de pesquisa, planejamento e desenvolvimento do TCC: estudos
-sobre acessibilidade digital, pesquisa de ferramentas de avaliação e escolha das
-tecnologias do software. Não é, necessariamente, o dia exato em que a
-especificação do WCAG foi consultada; essa data exata não foi registrada. O
-nome do campo e o valor foram mantidos para não alterar o esquema nem os dados
-da pesquisa.
+O valor gravado, `2026-01-15` (constante `WCAG_RETRIEVED_AT` de `db/seed.py`),
+marca o início das atividades de pesquisa do TCC, não necessariamente o dia
+exato da consulta à especificação.
 Usado por `metrics.wcag_breakdown` via *join* com `rule_results.tags`. As tags
 originais permanecem intactas em `rule_results`.
 

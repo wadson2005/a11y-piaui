@@ -4,8 +4,6 @@
 - **Conjunto de dados** (`dados/`): CC BY 4.0, em [`dados/LICENSE`](../dados/LICENSE).
 - **axe-core** (`vendor/axe-core/`): MPL-2.0, da Deque Systems (ver abaixo).
 
-Decisão do autor registrada em 13/11/2026.
-
 ## Componentes de terceiros
 
 Só o axe-core é **redistribuído** neste repositório. As demais dependências são

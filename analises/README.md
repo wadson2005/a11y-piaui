@@ -92,11 +92,3 @@ As saídas versionadas não trazem nomes de fornecedores, e-mails nem endereços
 
 O mapeamento rótulo → nome/endereço é gravado em `saidas/privado/`, ignorada
 pelo Git, e fica apenas no arquivo local da pesquisa.
-
-## Origem dos scripts
-
-Estes scripts substituem os usados na revisão do artigo em 06/11/2026
-(`stats_meso.py`, `stats_extra.py`, `creditos.py`, `integridade.py` e um
-comando avulso para os IPs), preservados no arquivo local da pesquisa. Os
-resultados são os mesmos. A seleção das avaliações passou a usar a função da
-ferramenta, e a busca de créditos passou a ser feita por elemento.

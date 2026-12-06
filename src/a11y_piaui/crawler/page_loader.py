@@ -74,7 +74,7 @@ async def load_homepage(page, url: str, settings: Settings | None = None) -> Nav
                 title = None
 
             if is_bot_challenge(title):
-                # O axe avaliaria a tela de verificacao, nao o portal (ADR-020).
+                # O axe avaliaria a tela de verificacao, nao o portal.
                 raise CrawlError(
                     SiteEvaluationStatus.BLOCKED,
                     f"pagina de verificacao anti-bot em {final_url}: titulo {title!r}",
