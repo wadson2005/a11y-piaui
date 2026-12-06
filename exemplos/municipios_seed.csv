@@ -1,6 +1,0 @@
-slug,url,source
-# Overrides manuais de URL oficial. Preencha apos revisao (discovery review).
-# Colunas: slug (ou ibge_code), url, source (livre: "portal gov.br", "diario oficial", etc.)
-# Linhas iniciadas por # sao ignoradas. Importar com:
-#   a11y-piaui discovery import-seed exemplos/municipios_seed.csv
-teresina,https://pmt.pi.gov.br,conferido manualmente

@@ -1,6 +1,6 @@
-"""Coluna site_evaluations.ssl_invalid (certificado SSL invalido).
+"""Coluna site_evaluations.ssl_invalid (certificado SSL inválido).
 
-Idempotente: bancos criados do zero ja recebem a coluna via 0001 (create_all a
+Idempotente: bancos criados do zero já recebem a coluna via 0001 (create_all a
 partir dos modelos); bancos existentes recebem a coluna aqui.
 
 Revision ID: 0002

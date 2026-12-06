@@ -1,8 +1,8 @@
-"""Geracao de URLs candidatas por heuristica de dominio.
+"""Geração de URLs candidatas por heurística de domínio.
 
-Padroes comuns de portais municipais no Brasil (UF PI). Nenhuma URL e
-"inventada" como oficial: sao apenas hipoteses a serem validadas (validator.py)
-e pontuadas (service.py). Sem validacao positiva, nada e promovido ao catalogo.
+Padrões comuns de portais municipais no Brasil (UF PI). Nenhuma URL e
+"inventada" como oficial: são apenas hipoteses a serem validadas (validator.py)
+e pontuadas (service.py). Sem validação positiva, nada e promovido ao catalogo.
 """
 
 from __future__ import annotations
@@ -11,26 +11,26 @@ import unicodedata
 
 
 def ascii_fold(name: str) -> str:
-    """Remove acentuacao e normaliza para minusculas ASCII.
+    """Remove acentuação e normaliza para minusculas ASCII.
 
     Base comum a domain_token/short_token aqui e a slugify em discovery/ibge.py
-    (extraido para nao duplicar a mesma normalizacao NFKD em tres lugares).
+    (extraido para não duplicar a mesma normalização NFKD em tres lugares).
     """
     normalized = unicodedata.normalize("NFKD", name)
     return normalized.encode("ascii", "ignore").decode("ascii").lower()
 
 
 def domain_token(name: str) -> str:
-    """'Olho D'Agua do Piaui' -> 'olhodaguadopiaui' (sem acento, so alfanumerico)."""
+    """'Olho D'Agua do Piaui' -> 'olhodaguadopiaui' (sem acento, só alfanumérico)."""
     return "".join(ch for ch in ascii_fold(name) if ch.isalnum())
 
 
 def short_token(name: str) -> str:
-    """Remove conectivos ('sao joao do piaui' -> 'saojoao')."""
+    """Remove conectivos ('sao joão do piaui' -> 'saojoao')."""
     ascii_name = ascii_fold(name)
     stop = {"de", "do", "da", "dos", "das", "e"}
     words = [w for w in ascii_name.replace("'", " ").split() if w and w not in stop]
-    # remove sufixo geografico redundante ('piaui') quando ha mais de uma palavra
+    # remove sufixo geográfico redundante ('piaui') quando há mais de uma palavra
     if len(words) > 1 and words[-1] == "piaui":
         words = words[:-1]
     return "".join(words)
@@ -51,8 +51,8 @@ def heuristic_candidates(name: str) -> list[str]:
             continue
         add(f"{token}.pi.gov.br")
         add(f"www.{token}.pi.gov.br")
-        # Padrao de dominio com sufixo UF redundante (ex.: teresinapi.pi.gov.br).
-        # So faz sentido quando o token NAO ja termina em "piaui" (domain_token
+        # Padrão de domínio com sufixo UF redundante (ex.: teresinapi.pi.gov.br).
+        # Só faz sentido quando o token NÃO já termina em "piaui" (domain_token
         # mantem esse sufixo): aplicar aqui geraria "...piauipi.pi.gov.br".
         if not token.endswith("piaui"):
             add(f"{token}pi.pi.gov.br")

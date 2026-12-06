@@ -1,4 +1,4 @@
-"""Versoes de ferramentas registradas em cada execucao (rastreabilidade)."""
+"""Versoes de ferramentas registradas em cada execução (rastreabilidade)."""
 
 from __future__ import annotations
 

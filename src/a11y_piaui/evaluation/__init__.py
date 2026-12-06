@@ -1,1 +1,1 @@
-"""Orquestracao da avaliacao: execucao (run), avaliacao por municipio e persistencia."""
+"""Orquestracao da avaliação: execução (run), avaliação por município e persistência."""

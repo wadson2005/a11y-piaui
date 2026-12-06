@@ -1,7 +1,7 @@
-"""Validacao HTTP de uma URL candidata (sem navegador).
+"""Validação HTTP de uma URL candidata (sem navegador).
 
-Trata dominio indisponivel, timeout, erro DNS, certificado SSL invalido,
-redirecionamentos e HTTP -> HTTPS. Extrai o <title> para heuristica de
+Trata domínio indisponível, timeout, erro DNS, certificado SSL inválido,
+redirecionamentos e HTTP -> HTTPS. Extrai o <title> para heurística de
 "parece portal de prefeitura".
 """
 
@@ -40,7 +40,7 @@ class UrlValidation:
     is_camara: bool = False
     error: str | None = None
     notes: list[str] = field(default_factory=list)
-    # HTML da resposta (usado na auditoria das URLs: nome do municipio, CNPJ).
+    # HTML da resposta (usado na auditoria das URLs: nome do município, CNPJ).
     html: str | None = field(default=None, repr=False)
 
 

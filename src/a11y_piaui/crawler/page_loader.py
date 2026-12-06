@@ -1,6 +1,6 @@
-"""Navegacao ate a homepage do portal, com timeout, retry e classificacao.
+"""Navegação até a homepage do portal, com timeout, retry e classificação.
 
-Escopo do TCC: apenas a homepage de cada portal. Nao ha seguimento de links.
+Escopo do TCC: apenas a homepage de cada portal. Não há seguimento de links.
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from a11y_piaui.logging_conf import get_logger
 logger = get_logger(__name__)
 
 
-# Titulos de telas de verificacao anti-bot (ex.: Cloudflare em pt-BR/en). Na
-# execucao 6, 46 portais devolveram "Um momento, por favor..." e foram
+# Títulos de telas de verificação anti-bot (ex.: Cloudflare em pt-BR/en). Na
+# execução 6, 46 portais devolveram "Um momento, por favor..." e foram
 # avaliados como se fossem a homepage.
 _BOT_CHALLENGE_TITLE = re.compile(
     r"^\s*(um momento|just a moment|attention required|checking your browser|"
@@ -40,9 +40,9 @@ class NavResult:
 
 
 async def load_homepage(page, url: str, settings: Settings | None = None) -> NavResult:  # noqa: ANN001
-    """Carrega ``url`` e retorna o estado da pagina.
+    """Carrega ``url`` e retorna o estado da página.
 
-    Faz ``nav_retries`` tentativas com backoff. A ultima excecao e convertida
+    Faz ``nav_retries`` tentativas com backoff. A última exceção e convertida
     em ``CrawlError`` tipado e propagada.
     """
     settings = settings or get_settings()
@@ -58,7 +58,7 @@ async def load_homepage(page, url: str, settings: Settings | None = None) -> Nav
                 timeout=settings.page_load_timeout_ms,
             )
             # Espera 'load' e um breve "settle" para sites dependentes de JS,
-            # sem falhar se nao ocorrer dentro do prazo.
+            # sem falhar se não ocorrer dentro do prazo.
             try:
                 await page.wait_for_load_state("load", timeout=settings.load_state_timeout_ms)
             except Exception:  # noqa: BLE001
@@ -74,7 +74,7 @@ async def load_homepage(page, url: str, settings: Settings | None = None) -> Nav
                 title = None
 
             if is_bot_challenge(title):
-                # O axe avaliaria a tela de verificacao, nao o portal.
+                # O axe avaliaria a tela de verificação, não o portal.
                 raise CrawlError(
                     SiteEvaluationStatus.BLOCKED,
                     f"pagina de verificacao anti-bot em {final_url}: titulo {title!r}",

@@ -1,7 +1,7 @@
-"""Configuracao de logging do pipeline.
+"""Configuração de logging do pipeline.
 
-Console legivel (Rich) + arquivo rotativo em ``LOG_DIR``. Opcionalmente JSON
-lines para ingestao posterior.
+Console legível (Rich) + arquivo rotativo em ``LOG_DIR``. Opcionalmente JSON
+lines para ingestão posterior.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ class _JsonFormatter(logging.Formatter):
 
 
 def configure_logging(settings: Settings | None = None, *, force: bool = False) -> None:
-    """Configura o root logger uma unica vez por processo."""
+    """Configura o root logger uma única vez por processo."""
     global _CONFIGURED
     if _CONFIGURED and not force:
         return

@@ -1,4 +1,4 @@
-"""Persistencia: idempotencia, historico e integridade."""
+"""Persistencia: idempotência, histórico e integridade."""
 
 from __future__ import annotations
 
@@ -22,11 +22,11 @@ def test_upsert_ibge_idempotente(session):
 
 
 def test_raw_result_store_sanitiza_objeto_nao_serializavel():
-    """Reproduz o payload que o axe-core gera quando uma regra lanca erro
+    """Reproduz o payload que o axe-core gera quando uma regra lança erro
     interno: um no de 'incomplete' com um objeto Error embutido, que o
-    Playwright repassa como objeto Python nao serializavel via json.dumps.
-    Antes da correcao, isso derrubava a persistencia inteira (sem registrar
-    nem sucesso nem falha para o municipio)."""
+    Playwright repassa como objeto Python não serializável via json.dumps.
+    Antes da correção, isso derrubava a persistência inteira (sem registrar
+    nem sucesso nem falha para o município)."""
 
     class FakeJsError:
         def __repr__(self) -> str:

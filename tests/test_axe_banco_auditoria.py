@@ -167,7 +167,7 @@ def test_fluxo_de_nova_auditoria(tmp_path, monkeypatch, referencia, axe_payload)
     assert banco.is_file()
 
     r = runner.invoke(app, ["auditoria", "iniciar", "teste", "--referencia", str(referencia)])
-    assert r.exit_code == 1  # nao sobrescreve
+    assert r.exit_code == 1  # não sobrescreve
 
     r = runner.invoke(app, ["auditoria", "executar", "teste"])
     assert r.exit_code == 0, r.output
@@ -182,13 +182,13 @@ def test_fluxo_de_nova_auditoria(tmp_path, monkeypatch, referencia, axe_payload)
     avaliacoes = next(destino.glob("run_1_evaluations.csv"))
     linhas = list(csv.DictReader(avaliacoes.open(encoding="utf-8")))
     assert {row["status"] for row in linhas} == {"success", "timeout"}
-    assert len(linhas) == 3  # uma linha por municipio, repescagem incluida
+    assert len(linhas) == 3  # uma linha por município, repescagem incluida
 
     from a11y_piaui.db.base import session_scope
     from a11y_piaui.db.models import EvaluationRun, MunicipalitySite
 
     with session_scope() as session:
-        assert session.scalar(select(func.count(EvaluationRun.id))) == 2  # execucao + repescagem
+        assert session.scalar(select(func.count(EvaluationRun.id))) == 2  # execução + repescagem
         fontes = set(session.scalars(select(MunicipalitySite.confirmation_source)))
     assert fontes == {"lista de referencia (referencia.csv)"}
 

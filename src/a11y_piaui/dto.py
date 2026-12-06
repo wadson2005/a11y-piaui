@@ -1,7 +1,7 @@
-"""Objetos de transferencia (DTOs) entre as camadas do pipeline.
+"""Objetos de transferência (DTOs) entre as camadas do pipeline.
 
-Mantem crawler / normalizacao / persistencia desacoplados: o crawler produz um
-``EvaluationOutcome`` puro (sem ORM), a persistencia mapeia para o banco.
+Mantem crawler / normalização / persistência desacoplados: o crawler produz um
+``EvaluationOutcome`` puro (sem ORM), a persistência mapeia para o banco.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from a11y_piaui.enums import ResultGroup, SiteEvaluationStatus
 
 @dataclass(slots=True)
 class EvaluationTarget:
-    """Alvo de avaliacao (um municipio + a URL a acessar)."""
+    """Alvo de avaliação (um município + a URL a acessar)."""
 
     municipality_id: int
     ibge_code: int
@@ -58,7 +58,7 @@ class NormalizedAxeResult:
 
 @dataclass(slots=True)
 class EvaluationOutcome:
-    """Resultado completo da avaliacao de um alvo, pronto para persistir."""
+    """Resultado completo da avaliação de um alvo, pronto para persistir."""
 
     target: EvaluationTarget
     status: SiteEvaluationStatus
@@ -83,6 +83,6 @@ class EvaluationOutcome:
     raw_payload: dict | None = None
     normalized: NormalizedAxeResult | None = None
 
-    # Certificado SSL invalido detectado na 1a tentativa; a avaliacao foi refeita
+    # Certificado SSL inválido detectado na 1a tentativa; a avaliação foi refeita
     # ignorando o erro de certificado (ver config.ssl_fallback).
     ssl_invalid: bool = False

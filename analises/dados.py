@@ -1,9 +1,9 @@
 """Leitura do conjunto de dados derivado (``dados/*.csv``).
 
-Nao depende do banco nem da ferramenta: so da biblioteca padrao. As avaliacoes
-que entram nas metricas de uma execucao estao marcadas na coluna
-``nas_metricas_da_execucao`` (mesma selecao da ferramenta: avaliacao final de
-cada municipio na execucao e nas repescagens, sem falhas nem exclusoes manuais).
+Não depende do banco nem da ferramenta: só da biblioteca padrão. As avaliações
+que entram nas métricas de uma execução estão marcadas na coluna
+``nas_metricas_da_execucao`` (mesma seleção da ferramenta: avaliação final de
+cada município na execução e nas repescagens, sem falhas nem exclusões manuais).
 """
 
 from __future__ import annotations
@@ -26,14 +26,14 @@ def ler(nome: str, pasta: Path = DADOS) -> list[dict[str, str]]:
 
 @dataclass
 class Base:
-    """Tabelas do conjunto derivado, com indices usados pelas analises."""
+    """Tabelas do conjunto derivado, com índices usados pelas análises."""
 
     municipios: dict[str, dict] = field(default_factory=dict)  # por ibge_code
-    avaliacoes: dict[str, dict] = field(default_factory=dict)  # por id da avaliacao
+    avaliacoes: dict[str, dict] = field(default_factory=dict)  # por id da avaliação
     violacoes: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
     incomplete: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))
     criterios: dict[str, dict] = field(default_factory=dict)  # por tag do axe
-    creditos: dict[str, dict] = field(default_factory=dict)  # por id da avaliacao
+    creditos: dict[str, dict] = field(default_factory=dict)  # por id da avaliação
     enderecos_ip: list[dict] = field(default_factory=list)
 
     @classmethod
@@ -52,7 +52,7 @@ class Base:
         return b
 
     def analisadas(self, execucao: int) -> list[str]:
-        """Ids das avaliacoes que entram nas metricas da execucao, em ordem."""
+        """Ids das avaliações que entram nas métricas da execução, em ordem."""
         alvo = str(execucao)
         return sorted(
             (a for a, v in self.avaliacoes.items() if v["nas_metricas_da_execucao"] == alvo),

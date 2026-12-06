@@ -1,13 +1,13 @@
-"""Normalizacao do payload do axe-core em estruturas consultaveis.
+"""Normalização do payload do axe-core em estruturas consultáveis.
 
 Regras (alinhadas a metodologia do TCC):
 
-* As tags do axe-core sao preservadas VERBATIM (nenhuma classificacao inventada).
-* ``incomplete`` e normalizado em grupo proprio; JAMAIS somado a ``violations``.
-* O HTML de cada no e truncado para as tabelas normalizadas; o conteudo
+* As tags do axe-core são preservadas VERBATIM (nenhuma classificação inventada).
+* ``incomplete`` e normalizado em grupo próprio; JAMAIS somado a ``violations``.
+* O HTML de cada no e truncado para as tabelas normalizadas; o conteúdo
   integral permanece no payload bruto.
 * ``passes``/``inapplicable`` tem seus nós normalizados apenas se
-  ``normalize_pass_nodes=True``; caso contrario ficam so no bruto.
+  ``normalize_pass_nodes=True``; caso contrário ficam só no bruto.
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ def normalize_axe_payload(
 ) -> NormalizedAxeResult:
     """Converte o payload de ``axe.run()`` em ``NormalizedAxeResult``.
 
-    Nao lanca excecao para payload parcial: grupos ausentes viram lista vazia.
+    Não lança exceção para payload parcial: grupos ausentes viram lista vazia.
     """
     if not isinstance(payload, dict):
         raise TypeError("payload do axe-core deve ser um dict")

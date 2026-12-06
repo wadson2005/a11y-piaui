@@ -5,7 +5,7 @@ Dois modos (config ``raw_storage``):
 * ``db``   -> JSON gzip gravado em ``raw_axe_results.payload_gzip``
 * ``file`` -> JSON gzip em ``RAW_DIR/run_<id>/<ibge>.json.gz`` (ponteiro no banco)
 
-Em ambos os casos o conteudo e integral e a analise pode ser reconstruida.
+Em ambos os casos o conteúdo e integral e a análise pode ser reconstruida.
 """
 
 from __future__ import annotations
@@ -28,12 +28,12 @@ class StoredRaw:
 
 
 def _json_default(obj: object) -> str:
-    """Sanitiza valores nao serializaveis no payload bruto do axe-core.
+    """Sanitiza valores não serializáveis no payload bruto do axe-core.
 
     Algumas regras do axe-core anexam um objeto ``Error`` do JavaScript a nos
-    de resultados 'incomplete' quando a checagem lanca uma excecao interna. O
-    Playwright repassa esse objeto como um valor Python que ``json.dumps`` nao
-    sabe serializar. Converte para string em vez de perder a avaliacao inteira.
+    de resultados 'incomplete' quando a checagem lança uma exceção interna. O
+    Playwright repassa esse objeto como um valor Python que ``json.dumps`` não
+    sabe serializar. Converte para string em vez de perder a avaliação inteira.
     """
     return repr(obj)
 

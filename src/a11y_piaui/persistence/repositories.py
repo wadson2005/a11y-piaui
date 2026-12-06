@@ -1,10 +1,10 @@
-"""Repositorios: unico ponto de acesso de escrita/leitura ao banco.
+"""Repositórios: único ponto de acesso de escrita/leitura ao banco.
 
-Isola o restante do codigo do ORM e concentra as regras de idempotencia:
+Isola o restante do código do ORM e concentra as regras de idempotência:
 
-* ``MunicipalityRepository.upsert_from_ibge`` -> re-rodar a descoberta nao duplica.
-* ``EvaluationRepository.persist_outcome``   -> uma nova execucao gera novo
-  ``SiteEvaluation``; dentro da MESMA execucao, o par (run, municipio) e unico
+* ``MunicipalityRepository.upsert_from_ibge`` -> re-rodar a descoberta não duplica.
+* ``EvaluationRepository.persist_outcome``   -> uma nova execução gera novo
+  ``SiteEvaluation``; dentro da MESMA execução, o par (run, município) e único
   (permite retomar sem duplicar).
 """
 
@@ -60,7 +60,7 @@ class MunicipalityRepository:
     def upsert_from_ibge(self, *, ibge_code: int, name: str, slug: str,
                          microregion: str | None = None,
                          mesoregion: str | None = None) -> tuple[Municipality, bool]:
-        """Insere ou atualiza um municipio pela chave natural (ibge_code)."""
+        """Insere ou atualiza um município pela chave natural (ibge_code)."""
         municipality = self.session.scalar(
             select(Municipality).where(Municipality.ibge_code == ibge_code)
         )
@@ -91,13 +91,13 @@ class MunicipalityRepository:
     def targets_for_evaluation(
         self, *, only_slugs: list[str] | None = None, only_confirmed: bool = False
     ) -> list[EvaluationTarget]:
-        """Alvos de uma execucao.
+        """Alvos de uma execução.
 
-        Por padrao inclui todos os municipios: os com URL (confirmada
-        manualmente OU auto-selecionada) e tambem os sem URL (registrados como
-        SKIPPED_NO_URL), pois o diagnostico de "presenca digital" faz parte do
-        resultado do TCC. O grau de confirmacao e gravado em cada avaliacao
-        (``site_confirmation_status``), permitindo filtrar na analise.
+        Por padrão inclui todos os municípios: os com URL (confirmada
+        manualmente OU auto-selecionada) e também os sem URL (registrados como
+        SKIPPED_NO_URL), pois o diagnóstico de "presenca digital" faz parte do
+        resultado do TCC. O grau de confirmação e gravado em cada avaliação
+        (``site_confirmation_status``), permitindo filtrar na análise.
 
         ``only_confirmed=True`` restringe a URLs ``MANUALLY_CONFIRMED`` (passada
         oficial estrita).
@@ -134,7 +134,7 @@ class EvaluationRepository:
         self._settings = settings or get_settings()
         self._raw_store = RawResultStore(self._settings)
 
-    # --- Execucao (run) --------------------------------------------------
+    # --- Execução (run) --------------------------------------------------
     def create_run(
         self, *, trigger: RunTrigger, total_targets: int, label: str | None = None,
         parent_run_id: int | None = None, tool_versions: dict | None = None,
@@ -220,11 +220,11 @@ class EvaluationRepository:
     def set_manual_exclusion(
         self, run_id: int, slug: str, reason: str | None
     ) -> SiteEvaluation:
-        """Exclui (ou, com ``reason=None``, reinclui) a avaliacao final de um
-        municipio na execucao ``run_id`` + repescagens.
+        """Exclui (ou, com ``reason=None``, reinclui) a avaliação final de um
+        município na execução ``run_id`` + repescagens.
 
-        So vale para avaliacoes com sucesso: as demais ja nao entram nas
-        metricas. O resultado bruto e normalizado nao e alterado.
+        Só vale para avaliações com sucesso: as demais já não entram nas
+        métricas. O resultado bruto e normalizado não é alterado.
         """
         from a11y_piaui.metrics.queries import final_evaluation_ids
 
@@ -253,12 +253,12 @@ class EvaluationRepository:
         )
         return evaluation
 
-    # --- Resultado por municipio --------------------------------------
+    # --- Resultado por município --------------------------------------
     def persist_outcome(self, run_id: int, outcome: EvaluationOutcome) -> SiteEvaluation:
-        """Grava o resultado de um municipio dentro de uma execucao.
+        """Grava o resultado de um município dentro de uma execução.
 
-        Idempotente por (run_id, municipio): se ja existir, substitui o registro
-        DAQUELA execucao (util ao retomar), preservando execucoes anteriores.
+        Idempotente por (run_id, município): se já existir, substitui o registro
+        DAQUELA execução (útil ao retomar), preservando execuções anteriores.
         """
         existing = self.session.scalar(
             select(SiteEvaluation).where(
@@ -367,13 +367,13 @@ class EvaluationRepository:
         if outcome.status == SiteEvaluationStatus.SUCCESS:
             site.collection_status = CollectionStatus.EVALUATED
         elif outcome.status == SiteEvaluationStatus.SKIPPED_NO_URL:
-            # ainda nao ha URL descoberta; segue pendente de descoberta/revisao
+            # ainda não há URL descoberta; segue pendente de descoberta/revisao
             site.collection_status = CollectionStatus.PENDING
         elif outcome.status in (
             SiteEvaluationStatus.NO_DIGITAL_PRESENCE,
             SiteEvaluationStatus.DNS_ERROR,
         ):
-            # tinha URL candidata mas o dominio nao resolve / portal inexistente
+            # tinha URL candidata mas o domínio não resolve / portal inexistente
             site.collection_status = CollectionStatus.NO_DIGITAL_PRESENCE
         else:
             site.collection_status = CollectionStatus.FAILED

@@ -21,13 +21,13 @@ htmlcov/
 venv/
 env/
 
-# --- Configuracao sensivel (NUNCA versionar) --------------------------
-# .env pode conter GOOGLE_CSE_KEY, DATABASE_URL de producao, etc.
+# --- Configuração sensível (NUNCA versionar) --------------------------
+# .env pode conter GOOGLE_CSE_KEY, DATABASE_URL de produção, etc.
 .env
 .env.*
 !.env.example
 
-# --- Artefatos de execucao (dados de desenvolvimento, nao do dataset) --
+# --- Artefatos de execução (dados de desenvolvimento, não do dataset) --
 *.db
 *.sqlite3
 *.sqlite3-journal
@@ -41,7 +41,7 @@ exports/
 playwright-report/
 .playwright/
 
-# --- IDE / SO -------------------------------------------------------
+# --- IDE / SÓ -------------------------------------------------------
 .vscode/
 .idea/
 *.swp
@@ -51,14 +51,17 @@ Thumbs.db
 *.db-wal
 
 # --- Dados da pesquisa e arquivos privados (nunca versionar) -------------
-# Backups do banco, CSVs de decisao e qualquer copia do arquivo da pesquisa.
+# Backups do banco, CSVs de conferência e qualquer copia do arquivo da pesquisa.
 backups/
 arquivo_pesquisa/
 *.sqlite
 *.db-journal
 *.bundle
-# Saidas de analise com identificacao de terceiros (mapeamento privado).
+# Saídas de análise com identificação de terceiros (mapeamento privado).
 analises/saidas/privado/
+# Saídas que dependem do banco privado (geradas localmente).
+analises/saidas/integridade.txt
+analises/saidas/enderecos_ip.txt
 # Logs rotacionados
 *.log.*
 

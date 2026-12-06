@@ -42,7 +42,7 @@ src/a11y_piaui/
 ├── data/wcag_2_1.csv    Mapa tag axe-core → critério WCAG (curadoria do projeto).
 ├── db/
 │   ├── base.py          Engine, sessão, session_scope, TypeDecorator EnumStr.
-│   ├── models.py        Modelos ORM (ver DATA_MODEL.md).
+│   ├── models.py        Modelos ORM (ver MODELO_DE_DADOS.md).
 │   └── seed.py          Carga de wcag_criteria.
 ├── discovery/
 │   ├── ibge.py          Municípios do Piauí (API do IBGE, UF 22) + slugify.
@@ -50,7 +50,7 @@ src/a11y_piaui/
 │   ├── search.py        Provedores de busca (DuckDuckGo / Google CSE / nenhum) + blocklist.
 │   ├── validator.py     Validação HTTP (DNS/SSL/timeout/redirect) + <title>.
 │   ├── scoring.py       discovery_score de 0 a 1 (função pura).
-│   ├── url_audit.py     Triagem das URLs por risco para conferência humana.
+│   ├── url_audit.py     Triagem das URLs por risco para conferência manual.
 │   ├── referencia.py    Carga de municípios e URLs confirmadas de dados/municipios.csv.
 │   └── service.py       Sincronização com o IBGE; descoberta; confirmação; revisão.
 ├── crawler/

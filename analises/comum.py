@@ -1,10 +1,10 @@
-"""Funcoes compartilhadas pelas analises do artigo.
+"""Funções compartilhadas pelas análises do artigo.
 
-As analises leem o banco em modo imutavel (``immutable=1``): nenhuma consulta
-grava no arquivo, nem os arquivos auxiliares do modo WAL. A selecao das
-avaliacoes e a mesma da ferramenta: a avaliacao final de cada municipio na
-execucao e em suas repescagens (``final_evaluation_ids``), descartadas as
-falhas e as exclusoes manuais.
+As análises leem o banco em modo imutável (``immutable=1``): nenhuma consulta
+grava no arquivo, nem os arquivos auxiliares do modo WAL. A seleção das
+avaliações e a mesma da ferramenta: a avaliação final de cada município na
+execução e em suas repescagens (``final_evaluation_ids``), descartadas as
+falhas e as exclusões manuais.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
-# A ferramenta configura o log ao importar seus modulos. Sem isto, rodar uma
-# analise acrescentaria linhas a logs/a11y_piaui.log, que e evidencia da coleta.
+# A ferramenta configura o log ao importar seus módulos. Sem isto, rodar uma
+# análise acrescentaria linhas a logs/a11y_piaui.log, que e evidência da coleta.
 os.environ.setdefault("LOG_DIR", str(Path(tempfile.gettempdir()) / "a11y_piaui_analises"))
 
 from sqlalchemy import create_engine, select  # noqa: E402
@@ -35,7 +35,7 @@ from a11y_piaui.db.models import (  # noqa: E402
 from a11y_piaui.enums import ResultGroup  # noqa: E402
 from a11y_piaui.metrics.queries import _success_filter, final_evaluation_ids  # noqa: E402
 
-EXECUCAO_REFERENCIA = 9  # 19/10/2026; a repescagem 10 entra pela cadeia de execucoes
+EXECUCAO_REFERENCIA = 9  # 19/10/2026; a repescagem 10 entra pela cadeia de execuções
 EXECUCAO_ESTABILIDADE = 11  # 26/10/2026
 SAIDAS = Path(__file__).resolve().parent / "saidas"
 SAIDAS_PRIVADAS = SAIDAS / "privado"  # ignorada pelo Git
@@ -61,7 +61,7 @@ def abrir_banco(caminho: str | Path) -> Session:
 
 
 def avaliacoes_analisadas(session: Session, run_id: int) -> list[int]:
-    """Ids das avaliacoes que entram nas metricas da execucao ``run_id``."""
+    """Ids das avaliações que entram nas métricas da execução ``run_id``."""
     finais = final_evaluation_ids(session, run_id)
     return sorted(
         session.scalars(
@@ -91,7 +91,7 @@ def violacoes(session: Session, ids: list[int]) -> list[RuleResult]:
 
 
 def payloads(session: Session, ids: list[int]) -> Iterator[tuple[int, dict]]:
-    """Resultado bruto do axe-core de cada avaliacao (armazenado no banco)."""
+    """Resultado bruto do axe-core de cada avaliação (armazenado no banco)."""
     rows = session.execute(
         select(RawAxeResult.site_evaluation_id, RawAxeResult.payload_gzip).where(
             RawAxeResult.site_evaluation_id.in_(ids)
@@ -110,7 +110,7 @@ def html_dos_nos(payload: dict) -> Iterator[str]:
 
 
 class Saida:
-    """Grava as linhas num arquivo de saida e, se ``eco``, tambem no terminal."""
+    """Grava as linhas num arquivo de saída e, se ``eco``, também no terminal."""
 
     def __init__(self, caminho: Path, *, eco: bool = True) -> None:
         caminho.parent.mkdir(parents=True, exist_ok=True)

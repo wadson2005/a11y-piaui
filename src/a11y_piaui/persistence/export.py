@@ -1,4 +1,4 @@
-"""Exportacao de resultados de uma execucao para CSV/JSON (analises externas)."""
+"""Exportacao de resultados de uma execução para CSV/JSON (análises externas)."""
 
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ _RULE_COLUMNS = [
 
 
 def _filtro(session: Session, run_id: int, consolidado: bool):
-    """Avaliacoes da execucao; com ``consolidado``, a final de cada municipio
-    incluindo as repescagens (mesma selecao de ``metrics.queries``)."""
+    """Avaliacoes da execução; com ``consolidado``, a final de cada município
+    incluindo as repescagens (mesma seleção de ``metrics.queries``)."""
     if not consolidado:
         return SiteEvaluation.run_id == run_id
     from a11y_piaui.metrics.queries import final_evaluation_ids
@@ -113,11 +113,11 @@ def _write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
 def export_run_results(
     session: Session, run_id: int, *, out_dir: Path, fmt: str = "csv", consolidado: bool = False
 ) -> list[Path]:
-    """Exporta avaliacoes, regras e presenca digital da execucao ``run_id``.
+    """Exporta avaliações, regras e presença digital da execução ``run_id``.
 
-    Por padrao (``export run``) saem so as avaliacoes da propria execucao. Com
-    ``consolidado=True`` (``auditoria relatorio``) sai a avaliacao final de cada
-    municipio, com as repescagens, como nas metricas, figuras e painel.
+    Por padrão (``export run``) saem só as avaliações da própria execução. Com
+    ``consolidado=True`` (``auditoria relatorio``) sai a avaliação final de cada
+    município, com as repescagens, como nas métricas, figuras e painel.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

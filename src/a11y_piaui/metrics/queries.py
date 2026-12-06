@@ -1,7 +1,7 @@
-"""Consultas analiticas sobre uma ou mais execucoes.
+"""Consultas analíticas sobre uma ou mais execuções.
 
-Nota metodologica: estas funcoes reportam RESULTADOS DE AVALIACAO AUTOMATIZADA.
-Nao expressam "conformidade formal" nem "percentual de acessibilidade" de um
+Nota metodológica: estas funções reportam RESULTADOS DE AVALIAÇÃO AUTOMATIZADA.
+Não expressam "conformidade formal" nem "percentual de acessibilidade" de um
 site. ``incomplete`` e reportado a parte, como indicador de risco.
 """
 
@@ -31,8 +31,8 @@ from a11y_piaui.metrics.presence import run_chain
 class RunSummary:
     run_id: int
     total_evaluations: int
-    successful: int  # sucesso do axe-core, sem as exclusoes manuais
-    manually_excluded: int  # exclusao manual: axe-core rodou, mas a pagina nao e o portal
+    successful: int  # sucesso do axe-core, sem as exclusões manuais
+    manually_excluded: int  # exclusão manual: axe-core rodou, mas a página não é o portal
     failed: int
     skipped_no_url: int
     no_digital_presence: int
@@ -44,13 +44,13 @@ class RunSummary:
     total_inapplicable: int
     distinct_rules_violated: int
     avg_duration_ms: float | None
-    # avaliacoes com sucesso segundo o grau de confirmacao da URL (snapshot)
+    # avaliações com sucesso segundo o grau de confirmação da URL (snapshot)
     success_on_confirmed_url: int
     success_on_auto_selected_url: int
 
 
 def _success_filter():
-    """Avaliacoes que entram nas metricas: sucesso e sem exclusao manual."""
+    """Avaliacoes que entram nas métricas: sucesso e sem exclusão manual."""
     return and_(
         SiteEvaluation.status == SiteEvaluationStatus.SUCCESS,
         SiteEvaluation.manual_exclusion_reason.is_(None),
@@ -58,11 +58,11 @@ def _success_filter():
 
 
 def final_evaluation_ids(session: Session, run_id: int) -> list[int]:
-    """Avaliacao final de cada municipio na execucao ``run_id`` + repescagens.
+    """Avaliação final de cada município na execução ``run_id`` + repescagens.
 
-    Mesmo criterio de ``presence_report``: vale a avaliacao mais recente
-    (``started_at``/``created_at``, desempate por id). Assim um municipio que
-    falhou na execucao principal e teve sucesso na repescagem conta uma vez,
+    Mesmo critério de ``presence_report``: vale a avaliação mais recente
+    (``started_at``/``created_at``, desempate por id). Assim um município que
+    falhou na execução principal e teve sucesso na repescagem conta uma vez,
     com o resultado da repescagem.
     """
     rows = session.execute(
@@ -82,7 +82,7 @@ def final_evaluation_ids(session: Session, run_id: int) -> list[int]:
 
 
 def _in_run(session: Session, run_id: int):
-    """Filtro: avaliacoes finais da execucao, repescagens incluidas."""
+    """Filtro: avaliações finais da execução, repescagens incluidas."""
     return SiteEvaluation.id.in_(final_evaluation_ids(session, run_id))
 
 
@@ -181,7 +181,7 @@ def run_summary(session: Session, run_id: int) -> RunSummary:
 
 
 def violations_by_impact(session: Session, run_id: int) -> dict[str, int]:
-    """Nós afetados por nivel de severidade (violations)."""
+    """Nós afetados por nível de severidade (violations)."""
     rows = session.execute(
         select(RuleResult.impact, func.coalesce(func.sum(RuleResult.nodes_count), 0))
         .join(SiteEvaluation, SiteEvaluation.id == RuleResult.site_evaluation_id)
@@ -254,7 +254,7 @@ def top_rules(
 
 
 def municipality_history(session: Session, slug: str) -> list[dict]:
-    """Evolucao das contagens de um municipio ao longo das execucoes."""
+    """Evolucao das contagens de um município ao longo das execuções."""
     rows = session.execute(
         select(
             SiteEvaluation.run_id,
@@ -284,7 +284,7 @@ def municipality_history(session: Session, slug: str) -> list[dict]:
 
 
 def compare_runs(session: Session, base_run_id: int, target_run_id: int) -> dict:
-    """Diferenca por municipio (violations) entre duas execucoes."""
+    """Diferenca por município (violations) entre duas execuções."""
 
     def by_municipality(run_id: int) -> dict[int, int]:
         rows = session.execute(
@@ -323,7 +323,7 @@ def compare_runs(session: Session, base_run_id: int, target_run_id: int) -> dict
 
 
 def wcag_breakdown(session: Session, run_id: int) -> list[dict]:
-    """Nós de ``violations`` agrupados por criterio WCAG (camada de interpretacao).
+    """Nós de ``violations`` agrupados por critério WCAG (camada de interpretação).
 
     Junta ``RuleResult.tags`` com a tabela ``wcag_criteria`` (curadoria do
     sistema). As tags originais do axe-core permanecem intactas em RuleResult.
@@ -371,7 +371,7 @@ def wcag_breakdown(session: Session, run_id: int) -> list[dict]:
 
 
 def violations_per_site(session: Session, run_id: int) -> list[int]:
-    """Numero de violations de cada avaliacao com sucesso (para analise de dispersao)."""
+    """Numero de violations de cada avaliação com sucesso (para análise de dispersão)."""
     rows = session.execute(
         select(SiteEvaluation.violations_count).where(
             _in_run(session, run_id), _success_filter()
@@ -381,7 +381,7 @@ def violations_per_site(session: Session, run_id: int) -> list[int]:
 
 
 def site_results(session: Session, run_id: int) -> dict[str, dict[str, int]]:
-    """Contagens de cada avaliacao com sucesso, indexadas pelo slug do municipio."""
+    """Contagens de cada avaliação com sucesso, indexadas pelo slug do município."""
     rows = session.execute(
         select(
             Municipality.slug,
@@ -407,7 +407,7 @@ def site_results(session: Session, run_id: int) -> dict[str, dict[str, int]]:
 def recompute_counts_from_raw(payload: dict) -> dict[str, int]:
     """Recalcula as contagens agregadas a partir do payload bruto do axe-core.
 
-    Usado em teste de consistencia: garante que as metricas materializadas em
+    Usado em teste de consistência: garante que as métricas materializadas em
     SiteEvaluation podem ser reproduzidas a partir dos dados originais.
     """
     return {

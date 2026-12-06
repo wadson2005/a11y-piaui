@@ -1,14 +1,14 @@
-"""Provedores de busca para descoberta de URLs (fallback da heuristica).
+"""Provedores de busca para descoberta de URLs (fallback da heurística).
 
-Interface ``SearchProvider`` + implementacoes:
+Interface ``SearchProvider`` + implementações:
 
-* ``DuckDuckGoProvider`` - HTML endpoint publico, sem chave. Best-effort:
+* ``DuckDuckGoProvider`` - HTML endpoint público, sem chave. Best-effort:
   pode ser limitado/bloqueado; nesse caso retorna lista vazia e a descoberta
-  segue apenas com a heuristica + fila de revisao manual.
+  segue apenas com a heurística + fila de revisão manual.
 * ``GoogleCseProvider`` - Custom Search JSON API (requer GOOGLE_CSE_KEY/CX).
 * ``NullProvider``       - desliga a busca.
 
-Blocklist de dominios nao-oficiais aplicada aqui e reforcada na pontuacao.
+Blocklist de domínios nao-oficiais aplicada aqui e reforcada na pontuação.
 """
 
 from __future__ import annotations
@@ -27,16 +27,15 @@ from a11y_piaui.logging_conf import get_logger
 logger = get_logger(__name__)
 
 BLOCKLIST_DOMAINS: frozenset[str] = frozenset({
-    # redes sociais / enciclopedia / diretorios juridicos
+    # redes sociais / enciclopedia / diretórios jurídicos
     "facebook.com", "m.facebook.com", "instagram.com", "twitter.com", "x.com",
     "youtube.com", "youtu.be", "linkedin.com", "wikipedia.org", "wikiwand.com",
     "jusbrasil.com.br", "escavador.com", "cnm.org.br", "ibge.gov.br",
     "leismunicipais.com.br", "diariomunicipal.com.br", "diariooficial.com.br",
     "google.com", "bing.com", "duckduckgo.com",
-    # agregadores / construtores de site de terceiros (decision.md secao 6:
-    # "diretorios; agregadores; sites de terceiros"). Nao sao dominio
-    # governamental; se forem o portal real do municipio, exigem confirmacao
-    # humana explicita, nao selecao automatica.
+    # agregadores / construtores de site de terceiros. Não são domínio
+    # governamental; se forem o portal real do município, exigem confirmação
+    # manual, não seleção automática.
     "sitesmunicipais.com.br", "cr2site.com",
 })
 
@@ -57,9 +56,9 @@ def is_blocked(url: str) -> bool:
 
 
 def to_homepage(url: str) -> str:
-    """Reduz uma URL de resultado de busca a raiz do dominio (esquema + host).
+    """Reduz uma URL de resultado de busca a raiz do domínio (esquema + host).
 
-    O escopo do TCC e a homepage; buscadores frequentemente retornam paginas
+    O escopo do TCC e a homepage; buscadores frequentemente retornam páginas
     internas (``/transparencia``, ``/portalnoticias``...). Preserva o host
     (inclusive subdominio) e descarta path/query/fragment.
     """

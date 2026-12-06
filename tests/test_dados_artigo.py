@@ -1,4 +1,4 @@
-"""Os numeros do artigo saem do conjunto de dados versionado em dados/."""
+"""Os números do artigo saem do conjunto de dados versionado em dados/."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def test_dados_versionados_sem_dados_pessoais_nem_html():
     padrao = re.compile(
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"  # e-mail
         r"|\(\d{2}\)\s?\d{4,5}-?\d{4}"  # telefone
-        r"|(?<![\w.-])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])"  # endereco IP
+        r"|(?<![\w.-])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])"  # endereço IP
         r"|<[a-z]+[\s>]"  # HTML
     )
     for caminho in (RAIZ / "dados").glob("*.csv"):

@@ -1,1 +1,1 @@
-"""Automacao de navegador (Playwright) e classificacao de falhas de acesso."""
+"""Automacao de navegador (Playwright) e classificação de falhas de acesso."""

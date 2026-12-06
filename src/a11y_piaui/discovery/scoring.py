@@ -1,6 +1,6 @@
-"""Pontuacao de confianca de uma URL candidata (0.0 - 1.0).
+"""Pontuação de confiança de uma URL candidata (0.0 - 1.0).
 
-Pura e deterministica: recebe a validacao HTTP + contexto e devolve score +
+Pura e determinística: recebe a validação HTTP + contexto e devolve score +
 detalhamento. O limiar de aceite vem de ``discovery_confidence_threshold``.
 """
 
@@ -21,10 +21,10 @@ _WEIGHTS = {
     "other_gov_br": 0.10,
     "looks_like_prefeitura": 0.15,
     "name_in_host": 0.10,
-    # Sem o nome do municipio no dominio, a URL pode ser de outro municipio ou de
-    # um agregador: fica abaixo do limiar e vai para revisao manual.
+    # Sem o nome do município no domínio, a URL pode ser de outro município ou de
+    # um agregador: fica abaixo do limiar e vai para revisão manual.
     "name_not_in_host": -0.30,
-    # Dominio .gov.br de OUTRA UF (ex.: cristalandia.to.gov.br) nunca e do Piaui.
+    # Domínio .gov.br de OUTRA UF (ex.: cristalandia.to.gov.br) nunca é do Piauí.
     "other_uf_gov_br": -0.50,
     "ssl_valid": 0.10,
     "dns_ok_unreachable": -0.15,
@@ -34,7 +34,7 @@ _WEIGHTS = {
 }
 
 
-# siglas das UFs exceto PI, para detectar dominios de prefeituras de outros estados
+# siglas das UFs exceto PI, para detectar domínios de prefeituras de outros estados
 _OTHER_UFS = (
     "ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|rj|rn|rs|ro|rr|sc|sp|se|to"
 )

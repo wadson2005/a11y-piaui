@@ -1,20 +1,20 @@
-"""URLs por endereco IP na coleta de referencia (secao 5.4 do artigo).
+"""URLs por endereço IP na coleta de referência (seção 5.4 do artigo).
 
-A ferramenta agrupa as URLs pelo primeiro endereco IPv4 que ``getaddrinfo``
+A ferramenta agrupa as URLs pelo primeiro endereço IPv4 que ``getaddrinfo``
 devolve para o host (``crawler/host_throttle.py``) e serializa os acessos de
-cada grupo. Todas as tarefas entram na fila no inicio da execucao, entao cada
+cada grupo. Todas as tarefas entram na fila no início da execução, então cada
 URL do grupo, exceto a primeira, registra no log uma espera
-("aguardando ... antes do proximo acesso a <IP>"). Logo, URLs por IP = esperas + 1,
-para os IPs com duas ou mais URLs. As novas tentativas de navegacao acontecem
-dentro da mesma vaga e nao geram espera extra.
+("aguardando ... antes do próximo acesso a <IP>"). Logo, URLs por IP = esperas + 1,
+para os IPs com duas ou mais URLs. As novas tentativas de navegação acontecem
+dentro da mesma vaga e não geram espera extra.
 
-O que a contagem mostra: quantas das 224 URLs acessadas na execucao 9
-resolviam para o mesmo IP. Nao identifica servidor fisico, provedor nem
+O que a contagem mostra: quantas das 224 URLs acessadas na execução 9
+resolviam para o mesmo IP. Não identifica servidor físico, provedor nem
 fornecedor (um IP pode ser hospedagem compartilhada, proxy reverso ou CDN), e
-cobre as 224 URLs da execucao, nao apenas os 222 portais analisados.
+cobre as 224 URLs da execução, não apenas os 222 portais analisados.
 
 O log usa a hora local de Teresina (UTC-3); a janela vem de ``evaluation_runs``
-e o script confere o deslocamento pela linha de encerramento da execucao.
+e o script confere o deslocamento pela linha de encerramento da execução.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def ler_log(caminho: Path):
 
 
 def contar_por_ip(session, log: Path) -> tuple[EvaluationRun, list[tuple[int, str]]]:
-    """(execucao, [(URLs, IP), ...]) para os IPs com duas ou mais URLs, do maior para o menor."""
+    """(execução, [(URLs, IP), ...]) para os IPs com duas ou mais URLs, do maior para o menor."""
     run = session.scalars(
         select(EvaluationRun).where(EvaluationRun.id == EXECUCAO_REFERENCIA)
     ).one()

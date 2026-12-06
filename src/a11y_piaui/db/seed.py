@@ -1,4 +1,4 @@
-"""Carga de dados de referencia (camada de interpretacao, nao do axe-core)."""
+"""Carga de dados de referência (camada de interpretação, não do axe-core)."""
 
 from __future__ import annotations
 
@@ -15,12 +15,12 @@ logger = get_logger(__name__)
 
 _WCAG_CSV = files("a11y_piaui.data").joinpath("wcag_2_1.csv")
 
-# Procedencia do mapeamento axe_tag -> criterio WCAG (camada de interpretacao).
+# Procedência do mapeamento axe_tag -> critério WCAG (camada de interpretação).
 WCAG_SOURCE = "W3C Web Content Accessibility Guidelines (WCAG) 2.1 - W3C Recommendation"
 WCAG_SOURCE_URL = "https://www.w3.org/TR/WCAG21/"
-# Inicio das atividades do TCC (estudos, pesquisa de ferramentas, escolha das tecnologias);
-# nao necessariamente o dia exato da consulta ao WCAG, que nao foi registrado.
-# Ver docs/DATA_MODEL.md, secao 6.
+# Início das atividades do TCC (estudos, pesquisa de ferramentas, escolha das tecnologias);
+# não necessariamente o dia exato da consulta ao WCAG, que não foi registrado.
+# Ver docs/MODELO_DE_DADOS.md, seção 6.
 WCAG_RETRIEVED_AT = "2026-01-15"
 
 

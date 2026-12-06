@@ -1,9 +1,9 @@
-"""Engine, session factory e helpers de transacao.
+"""Engine, session factory e helpers de transação.
 
-Uso sincrono do SQLAlchemy 2.0: o gargalo de concorrencia do pipeline esta no
-navegador (I/O de rede), nao no banco. As escritas sao curtas e feitas de forma
-incremental (uma transacao por municipio avaliado), o que da persistencia
-incremental e permite retomar execucoes interrompidas.
+Uso sincrono do SQLAlchemy 2.0: o gargalo de concorrência do pipeline esta no
+navegador (I/O de rede), não no banco. As escritas são curtas e feitas de forma
+incremental (uma transação por município avaliado), o que da persistência
+incremental e permite retomar execuções interrompidas.
 """
 
 from __future__ import annotations
@@ -28,8 +28,8 @@ class Base(DeclarativeBase):
 class EnumStr(TypeDecorator):
     """Armazena um Enum como VARCHAR(value) e o reidrata como o membro do Enum.
 
-    Evita depender do comportamento de coercao implicito e mantem o schema
-    portavel (sem tipos ENUM nativos do banco).
+    Evita depender do comportamento de coerção implicito e mantem o schema
+    portável (sem tipos ENUM nativos do banco).
     """
 
     impl = String
@@ -97,10 +97,10 @@ def new_session(database_url: str | None = None) -> Session:
 
 @contextmanager
 def session_scope(database_url: str | None = None) -> Iterator[Session]:
-    """Transacao com commit/rollback automatico.
+    """Transação com commit/rollback automático.
 
-    Uma falha ao persistir um municipio nao deve corromper o banco: o rollback
-    isola a transacao daquele municipio, e o proximo segue em transacao nova.
+    Uma falha ao persistir um município não deve corromper o banco: o rollback
+    isola a transação daquele município, e o próximo segue em transação nova.
     """
     session = new_session(database_url)
     try:

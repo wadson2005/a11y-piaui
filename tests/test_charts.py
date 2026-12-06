@@ -1,7 +1,7 @@
-"""Geracao das figuras do artigo (reporting/charts.py).
+"""Geração das figuras do artigo (reporting/charts.py).
 
-Nao compara pixels -- confirma que cada funcao roda sobre dados reais do
-banco (sem rede/navegador) e produz um PNG valido e nao vazio.
+Não compara pixels -- confirma que cada função roda sobre dados reais do
+banco (sem rede/navegador) e produz um PNG válido e não vazio.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def test_plot_violations_histogram(session, make_municipality, outcome_factory, 
 def test_plot_violations_histogram_sem_sucessos_nao_quebra(
     session, make_municipality, outcome_factory, tmp_path
 ):
-    """Nenhuma avaliacao com sucesso ainda (dataset incompleto) -- nao pode estourar."""
+    """Nenhuma avaliação com sucesso ainda (dataset incompleto) -- não pode estourar."""
     a = make_municipality("Teresina")
     run_id = _run_with(
         session,

@@ -1,4 +1,4 @@
-"""Orquestracao da execucao: isolamento de falhas, persistencia incremental, resume."""
+"""Orquestracao da execução: isolamento de falhas, persistência incremental, resume."""
 
 from __future__ import annotations
 
@@ -95,10 +95,10 @@ async def test_persistencia_falha_grava_fallback_em_vez_de_desaparecer(
     session, make_municipality, axe_payload, monkeypatch
 ):
     """Regressao: antes, uma falha ao persistir um resultado (qualquer
-    motivo -- caso real: payload bruto do axe-core com objeto nao
-    serializavel) fazia o municipio sumir do relatorio da execucao: nem
-    sucesso, nem falha, invisivel para 'retry-failed'. Agora um registro
-    minimo de erro e gravado, para o municipio continuar retentavel."""
+    motivo -- caso real: payload bruto do axe-core com objeto não
+    serializável) fazia o município sumir do relatório da execução: nem
+    sucesso, nem falha, invisível para 'retry-failed'. Agora um registro
+    mínimo de erro e gravado, para o município continuar retentável."""
     make_municipality("Teresina", url="https://teresina.pi.gov.br")
     bocaina = make_municipality("Bocaina", url="https://bocaina.pi.gov.br")
 
@@ -121,7 +121,7 @@ async def test_persistencia_falha_grava_fallback_em_vez_de_desaparecer(
     assert report.total == 2
     with session_scope() as s:
         rows = s.query(SiteEvaluation).filter_by(run_id=report.run_id).all()
-        assert len(rows) == 2  # nenhum municipio sumiu
+        assert len(rows) == 2  # nenhum município sumiu
         bocaina_row = next(r for r in rows if r.municipality_id == bocaina.id)
         assert bocaina_row.status == SiteEvaluationStatus.UNKNOWN_ERROR
         assert bocaina_row.error_type == "persist_failed"

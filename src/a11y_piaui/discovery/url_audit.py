@@ -1,12 +1,9 @@
-"""Triagem das URLs do catalogo para conferencia humana.
+"""Triagem das URLs do catalogo para conferência manual.
 
-Nao confirma nem rejeita nada: acessa cada URL (requisicao HTTP simples),
-levanta indicios de que ela pode nao ser o portal institucional do municipio
-e ordena os municipios por risco. A decisao final continua humana
+Não confirma nem rejeita nada: acessa cada URL (requisição HTTP simples),
+levanta indícios de que ela pode não ser o portal institucional do município
+e ordena os municípios por risco. A decisão final e manual
 (``discovery set-url`` / ``discovery reject-url``).
-
-Motivou-se pelo caso de Campinas do Piaui, cuja URL confirmada em lote era o
-portal de Sao Jose do Peixe.
 """
 
 from __future__ import annotations
@@ -40,7 +37,7 @@ class Risk(IntEnum):
     ALTO = 2
 
 
-# motivo -> nivel de risco
+# motivo -> nível de risco
 REASONS: dict[str, Risk] = {
     "inacessivel": Risk.ALTO,
     "http_erro": Risk.ALTO,
@@ -81,7 +78,7 @@ def cnpj_is_valid(cnpj: str) -> bool:
 
 
 def extract_cnpjs(html: str) -> list[str]:
-    """CNPJs validos na pagina, em ordem de aparicao, sem repeticao."""
+    """CNPJs validos na página, em ordem de aparição, sem repetição."""
     seen: dict[str, None] = {}
     for match in _CNPJ_RE.findall(html or ""):
         if cnpj_is_valid(match):
@@ -90,7 +87,7 @@ def extract_cnpjs(html: str) -> list[str]:
 
 
 def _norm(text: str) -> str:
-    """Texto comparavel: entidades HTML decodificadas, sem acento, so [a-z0-9] e espacos.
+    """Texto comparável: entidades HTML decodificadas, sem acento, só [a-z0-9] e espacos.
 
     'S&Atilde;O PEDRO' -> 'sao pedro'; "Olho D' Agua" e "Olho D'Agua" -> 'olho d agua'.
     """
@@ -109,13 +106,13 @@ def _name_variants(name: str) -> list[str]:
 
 
 def _mentions(text_norm: str, name: str) -> bool:
-    """``text_norm`` ja passado por ``_norm``; busca o nome como palavras inteiras."""
+    """``text_norm`` já passado por ``_norm``; busca o nome como palavras inteiras."""
     padded = f" {text_norm} "
     return any(f" {v} " in padded for v in _name_variants(name))
 
 
 def _name_in_host(name: str, host: str) -> bool:
-    """Nome no dominio: completo, sem 'do Piaui' ou sem conectivos.
+    """Nome no domínio: completo, sem 'do Piaui' ou sem conectivos.
 
     'Lagoa do Barro do Piaui' aceita 'lagoadobarrodopiaui', 'lagoadobarro' e 'lagoabarro'.
     """
@@ -128,11 +125,11 @@ def _name_in_host(name: str, host: str) -> bool:
 def _other_municipality_in(
     title_norm: str, name: str, other_names: list[str], *, own_in_title: bool
 ) -> str | None:
-    """Outro municipio citado no titulo, se houver.
+    """Outro município citado no título, se houver.
 
-    Se o proprio nome aparece no titulo, so conta um nome mais longo que o
-    contenha (ex.: 'Cocal dos Alves' no portal de 'Cocal'). Se nao aparece,
-    ignora nomes contidos no proprio nome (ex.: 'Cocal' no de 'Cocal de Telha').
+    Se o próprio nome aparece no título, só conta um nome mais longo que o
+    contenha (ex.: 'Cocal dos Alves' no portal de 'Cocal'). Se não aparece,
+    ignora nomes contidos no próprio nome (ex.: 'Cocal' no de 'Cocal de Telha').
     """
     own_norm = _norm(name)
     for other in sorted(other_names, key=len, reverse=True):
@@ -175,7 +172,7 @@ def assess(
     validation: UrlValidation | None,
     other_names: list[str],
 ) -> UrlAuditRow:
-    """Indicios sobre UMA url, sem considerar os demais municipios."""
+    """Indicios sobre UMA url, sem considerar os demais municípios."""
     row = UrlAuditRow(slug=slug, name=name, url=url, confirmation_source=confirmation_source)
     if validation is None or not validation.reachable or validation.html is None:
         row.reasons.append("inacessivel")
@@ -219,10 +216,10 @@ def assess(
 
 
 def flag_duplicates(rows: list[UrlAuditRow]) -> None:
-    """Marca titulos e CNPJs que aparecem em paginas de mais de um municipio.
+    """Marca títulos e CNPJs que aparecem em páginas de mais de um município.
 
     CNPJ repetido tem risco baixo: costuma ser o da empresa que desenvolve os
-    portais. Titulo repetido so e marcado se nao contiver o nome do municipio.
+    portais. Título repetido só é marcado se não contiver o nome do município.
     """
     by_title: dict[str, list[UrlAuditRow]] = defaultdict(list)
     by_cnpj: dict[str, list[UrlAuditRow]] = defaultdict(list)
@@ -270,7 +267,7 @@ def audit_catalog(
     concurrency: int = 4,
     settings: Settings | None = None,
 ) -> list[UrlAuditRow]:
-    """Audita a URL atual de cada municipio. Retorna as linhas ordenadas por risco."""
+    """Audita a URL atual de cada município. Retorna as linhas ordenadas por risco."""
     settings = settings or get_settings()
     rows_db = session.execute(
         select(Municipality.slug, Municipality.name, MunicipalitySite.url,
@@ -299,7 +296,7 @@ CSV_COLUMNS = [
 
 
 def write_csv(rows: list[UrlAuditRow], out_path: Path) -> Path:
-    """CSV para conferencia humana; as 3 ultimas colunas ficam em branco."""
+    """CSV para conferência manual; as 3 últimas colunas ficam em branco."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", newline="", encoding="utf-8-sig") as fh:

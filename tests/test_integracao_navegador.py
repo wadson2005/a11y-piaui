@@ -1,7 +1,7 @@
-"""Integracao real: Playwright + Chromium + axe-core + banco + relatorio.
+"""Integração real: Playwright + Chromium + axe-core + banco + relatório.
 
-Avalia uma pagina HTML local (``tests/fixtures/auditoria_local``) servida em
-127.0.0.1; nenhum portal e acessado. E pulado se o Chromium do Playwright nao
+Avalia uma página HTML local (``tests/fixtures/auditoria_local``) servida em
+127.0.0.1; nenhum portal e acessado. E pulado se o Chromium do Playwright não
 estiver instalado (``python -m playwright install chromium``).
 """
 
@@ -61,7 +61,7 @@ def test_auditoria_real_de_pagina_local(tmp_path, monkeypatch):
     monkeypatch.setenv("A11Y_AUDITORIAS", str(tmp_path / "auditorias"))
     monkeypatch.setenv("NAV_RETRIES", "0")
     um = _servidor()
-    porta_dois = _porta_livre()  # sem servidor na 1a execucao: falha e vai para a repescagem
+    porta_dois = _porta_livre()  # sem servidor na 1a execução: falha e vai para a repescagem
     referencia = tmp_path / "referencia.csv"
     referencia.write_text(
         "ibge_code,municipio,slug,microrregiao,mesorregiao,url_referencia\n"

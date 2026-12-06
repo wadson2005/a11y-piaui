@@ -56,6 +56,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
-# UP042: (str, Enum) e intencional (portavel, usado pelo TypeDecorator EnumStr).
-# B008: chamada de typer.Option/Argument no default e o padrao idiomatico do Typer.
+# UP042: (str, Enum) e intencional (portável, usado pelo TypeDecorator EnumStr).
+# B008: chamada de typer.Option/Argument no default e o padrão idiomático do Typer.
 ignore = ["UP042", "B008"]

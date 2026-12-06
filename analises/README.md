@@ -45,10 +45,10 @@ da coleta não fazem parte do repositório (contêm dados de terceiros); ver
 | 5.4 | Sensibilidade: 92 perfis, H = 2,47, p = 0,48; sem os 37 portais dos três fornecedores, H = 20,26 | `mesorregioes.py` | `saidas/mesorregioes.txt` |
 | 5.4 | 58 combinações; a mais frequente em 46; 157 portais em combinações com 5 ou mais; título "Home" em 8, 7 idênticos | `regressao.py` | `saidas/regressao.txt` |
 | 5.4 | Ao menos 42 páginas com crédito; 21 de um fornecedor (11 combinações); 8 de outro; 8 com um mesmo e-mail (1 combinação) | `creditos.py` | `saidas/creditos.txt` |
-| 5.4 | IP mais frequente com 49 das 224 URLs; oito IPs com 118 | `enderecos_ip.py` | `saidas/enderecos_ip.txt` |
+| 5.4 | IP mais frequente com 49 das 224 URLs; oito IPs com 118 | `enderecos_ip.py` | `saidas/enderecos_ip.txt` (local; requer o banco) |
 | 5.5 | 220 portais pareados; 215 com o mesmo conjunto; 883 violações e 8.277 nós na segunda coleta; percentuais da Tabela 4 | `regressao.py` | `saidas/regressao.txt` |
 | 5.2–5.5 | Tabelas 1 a 4 e Figura 2 | `tabelas.py` | `saidas/tabelas.md`, `saidas/figura2_criterios_wcag.png` |
-| — | Bruto = normalizado = resumo em 446 avaliações (execuções 9, 10 e 11) | `integridade.py` | `saidas/integridade.txt` |
+| — | Bruto = normalizado = resumo em 446 avaliações (execuções 9, 10 e 11) | `integridade.py` | `saidas/integridade.txt` (local; requer o banco) |
 
 `valores_artigo.json` guarda os valores esperados. `regressao.py` termina com
 erro se algum divergir.
@@ -65,11 +65,7 @@ erro se algum divergir.
   portais) e não substitui o teste original.
 - **Créditos.** A busca por "desenvolvido por" é feita em cada elemento
   registrado pelo axe-core; o HTML guardado não é a página inteira, então o
-  número é um limite inferior. A contagem de 26/10/2026 (script não
-  preservado) chegou a 40 páginas: os mesmos fornecedores A a E, sem F e G, que
-  têm uma página cada. Uma verificação de 06/11/2026 que juntava o HTML de
-  vários elementos chegava a 44, com falsos positivos (texto de notícia e
-  "powered by" sem nome).
+  número é um limite inferior.
 - **Endereços IP.** A contagem vem das esperas registradas no log pelo
   espaçamento por servidor (`crawler/host_throttle.py`): URLs por IP = esperas + 1.
   Usa o primeiro endereço IPv4 de cada host na execução 9 e cobre as 224 URLs

@@ -1,1 +1,1 @@
-"""Figuras estaticas (PNG) para o artigo do TCC, geradas a partir das metricas."""
+"""Figuras estáticas (PNG) para o artigo do TCC, geradas a partir das métricas."""

@@ -1,7 +1,7 @@
-"""Carga da lista de referencia de municipios e URLs (``dados/municipios.csv``).
+"""Carga da lista de referência de municípios e URLs (``dados/municipios.csv``).
 
 Permite montar o catalogo de um banco novo sem acessar o IBGE nem refazer a
-descoberta: os municipios e as URLs vem da pesquisa de outubro de 2026. Cada
+descoberta: os municípios e as URLs vem da pesquisa de outubro de 2026. Cada
 URL entra como confirmada manualmente, com a fonte registrada.
 """
 
@@ -19,7 +19,7 @@ COLUNAS = ("ibge_code", "municipio", "slug", "microrregiao", "mesorregiao", "url
 
 
 def importar_referencia(session: Session, caminho: str | Path) -> tuple[int, int]:
-    """Cria ou atualiza os municipios e confirma as URLs. Retorna (municipios, urls)."""
+    """Cria ou atualiza os municípios e confirma as URLs. Retorna (municípios, urls)."""
     caminho = Path(caminho)
     repo = MunicipalityRepository(session)
     municipios = urls = 0

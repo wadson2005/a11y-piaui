@@ -1,6 +1,6 @@
-"""Fonte oficial de municipios: API de localidades do IBGE (UF 22 = Piaui).
+"""Fonte oficial de municípios: API de localidades do IBGE (UF 22 = Piauí).
 
-Documentacao: https://servicodados.ibge.gov.br/api/docs/localidades
+Documentação: https://servicodados.ibge.gov.br/api/docs/localidades
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ class IbgeMunicipality:
 
 
 def slugify(name: str) -> str:
-    """'Sao Joao do Piaui' -> 'sao-joao-do-piaui' (ASCII, minusculo, hifens)."""
+    """'Sao João do Piaui' -> 'sao-joao-do-piaui' (ASCII, minusculo, hifens)."""
     ascii_name = ascii_fold(name)
     out = []
     for ch in ascii_name:

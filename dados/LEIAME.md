@@ -74,7 +74,7 @@ planejamento e desenvolvimento do TCC (estudos sobre acessibilidade digital,
 pesquisa de ferramentas e escolha das tecnologias), e não necessariamente o dia
 exato em que a especificação do WCAG foi consultada, que não foi registrado. O
 nome da coluna foi mantido para não alterar o conjunto de dados; ver
-`docs/DATA_MODEL.md`.
+`docs/MODELO_DE_DADOS.md`.
 
 ## `creditos_desenvolvedor.csv` — 42 páginas
 

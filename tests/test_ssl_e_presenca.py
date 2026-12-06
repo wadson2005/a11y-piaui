@@ -1,4 +1,4 @@
-"""Certificado SSL invalido (reavaliacao) e classificacao de presenca digital."""
+"""Certificado SSL inválido (reavaliação) e classificação de presença digital."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ async def test_ssl_fallback_desligado_mantem_erro(monkeypatch, fake_nav):
     assert out.ssl_invalid is False
 
 
-# --- presenca digital -----------------------------------------------------
+# --- presença digital -----------------------------------------------------
 def _run(session, parent=None):
     run = EvaluationRun(
         trigger=RunTrigger.RETRY_FAILED if parent else RunTrigger.FULL,

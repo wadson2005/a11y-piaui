@@ -1,4 +1,4 @@
-"""Camada de banco de dados: engine, sessao e modelos ORM."""
+"""Camada de banco de dados: engine, sessão e modelos ORM."""
 
 from a11y_piaui.db.base import Base, get_engine, session_scope
 from a11y_piaui.db.models import (

@@ -1,11 +1,11 @@
-"""Baixa e fixa (vendoriza) uma versao especifica do axe-core.
+"""Baixa e fixa (vendoriza) uma versão específica do axe-core.
 
 Uso:
     python scripts/fetch_axe_core.py 4.10.2
 
 Grava ``vendor/axe-core/axe.min.js``, ``VERSION`` e ``SHA256``. Depois ajuste
-``AXE_CORE_VERSION`` no ``.env``: a ferramenta recusa um arquivo cuja versao ou
-SHA-256 nao confira. Trocar a versao muda as regras e, portanto, os resultados.
+``AXE_CORE_VERSION`` no ``.env``: a ferramenta recusa um arquivo cuja versão ou
+SHA-256 não confira. Trocar a versão muda as regras e, portanto, os resultados.
 """
 
 from __future__ import annotations

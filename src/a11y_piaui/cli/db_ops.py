@@ -1,4 +1,4 @@
-"""Operacoes de banco expostas pela CLI (migracoes / bootstrap)."""
+"""Operacoes de banco expostas pela CLI (migrações / bootstrap)."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _alembic_config() -> Config:
 
 
 def usar_banco(caminho: Path) -> None:
-    """Aponta a configuracao e as conexoes deste processo para outro arquivo SQLite."""
+    """Aponta a configuração e as conexões deste processo para outro arquivo SQLite."""
     from a11y_piaui import config
     from a11y_piaui.db import base
 
@@ -47,7 +47,7 @@ def current() -> None:
 
 
 def create_all_dev() -> None:
-    """Bootstrap rapido para desenvolvimento (sem Alembic). Cria e marca head."""
+    """Bootstrap rápido para desenvolvimento (sem Alembic). Cria e marca head."""
     Base.metadata.create_all(bind=get_engine())
     command.stamp(_alembic_config(), "head")
     logger.info("schema criado via create_all e marcado como head")

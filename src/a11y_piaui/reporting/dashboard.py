@@ -1,18 +1,18 @@
-"""Painel HTML acessivel com os resultados de uma execucao.
+"""Painel HTML acessível com os resultados de uma execução.
 
-Gera um unico arquivo HTML autocontido (CSS e JS embutidos) a partir das
+Gera um único arquivo HTML autocontido (CSS e JS embutidos) a partir das
 mesmas consultas usadas pela CLI e pelas figuras (``metrics.queries`` /
-``metrics.presence``); nenhuma agregacao e duplicada aqui.
+``metrics.presence``); nenhuma agregação e duplicada aqui.
 
-Decisoes de acessibilidade:
+Decisões de acessibilidade:
 
-* todo o conteudo e HTML estatico: tabelas e textos funcionam sem JavaScript;
-  o JS so acrescenta ordenacao e filtro (melhoria progressiva);
-* cada grafico e um ``role="img"`` com resumo curto em ``aria-label``, uma
-  descricao textual visivel (gerada a partir dos dados) e a tabela completa
-  logo abaixo -- o grafico nunca e a unica fonte da informacao;
+* todo o conteúdo e HTML estático: tabelas e textos funcionam sem JavaScript;
+  o JS só acrescenta ordenação e filtro (melhoria progressiva);
+* cada gráfico e um ``role="img"`` com resumo curto em ``aria-label``, uma
+  descrição textual visível (gerada a partir dos dados) e a tabela completa
+  logo abaixo -- o gráfico nunca é a única fonte da informação;
 * tabelas com ``<caption>``, ``<th scope>`` e ``aria-sort`` quando ordenadas;
-* severidade comunicada por texto, nunca so por cor.
+* severidade comunicada por texto, nunca só por cor.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ class DashboardData:
 
 
 def collect(session: Session, run_id: int) -> DashboardData:
-    """Reune os dados do painel. Falha cedo se a execucao nao existir."""
+    """Reune os dados do painel. Falha cedo se a execução não existir."""
     run = session.get(EvaluationRun, run_id)
     if run is None:
         raise ValueError(f"execucao {run_id} nao encontrada")
@@ -99,7 +99,7 @@ def collect(session: Session, run_id: int) -> DashboardData:
 
 
 # ---------------------------------------------------------------------------
-# Formatacao (pt-BR)
+# Formatação (pt-BR)
 # ---------------------------------------------------------------------------
 def fmt_pct(part: float, total: float) -> str:
     return f"{fmt_dec(100 * part / total)}%" if total else "0,0%"
@@ -132,7 +132,7 @@ def nice_axis(max_value: float, ticks: int = 4) -> tuple[float, float]:
 
 
 # ---------------------------------------------------------------------------
-# Descricoes textuais dos graficos (geradas a partir dos dados)
+# Descrições textuais dos gráficos (geradas a partir dos dados)
 # ---------------------------------------------------------------------------
 def describe_presence(counts: dict[str, int]) -> str:
     total = sum(counts.values())
@@ -216,7 +216,7 @@ def table(
     table_id: str, caption: str, cols: Sequence[Col], rows: Sequence[Sequence[str]],
     *, sortable: bool = False, sort_values: Sequence[Sequence[str]] | None = None,
 ) -> str:
-    """Tabela de dados. ``rows`` ja vem em HTML seguro; a 1a coluna e cabecalho da linha."""
+    """Tabela de dados. ``rows`` já vem em HTML seguro; a 1a coluna e cabeçalho da linha."""
     head = "".join(
         f'<th scope="col"{" class=\"num\"" if c.numeric else ""}>{escape(c.label)}</th>'
         for c in cols
@@ -250,7 +250,7 @@ class Bar:
 
 def bar_chart(title: str, summary: str, description: str, bars: Sequence[Bar],
               *, axis_label: str) -> str:
-    """Barras horizontais em escala, com eixo e descricao textual visivel."""
+    """Barras horizontais em escala, com eixo e descrição textual visível."""
     top, step = nice_axis(max((b.value for b in bars), default=0))
     ticks = [step * i for i in range(int(round(top / step)) + 1)]
     tick_html = "".join(
@@ -308,7 +308,7 @@ def section(section_id: str, title: str, *content: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Secoes
+# Seções
 # ---------------------------------------------------------------------------
 def _kpis(d: DashboardData) -> str:
     s = d.summary

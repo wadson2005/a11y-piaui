@@ -1,4 +1,4 @@
-"""CLI do pipeline: descoberta, avaliacao, status, metricas e exportacao.
+"""CLI do pipeline: descoberta, avaliação, status, métricas e exportação.
 
 Exemplos:
     a11y-piaui db upgrade
@@ -71,7 +71,7 @@ def _bootstrap(
 # ---------------------------------------------------------------------------
 @db_app.command("upgrade")
 def db_upgrade(revision: str = typer.Argument("head")) -> None:
-    """Aplica as migracoes ate a revisao indicada (default: head)."""
+    """Aplica as migrações até a revisão indicada (default: head)."""
     db_ops.upgrade(revision)
     db_ops.seed_reference_data()
     console.print("[green]banco atualizado e dados de referencia carregados.[/green]")
@@ -95,7 +95,7 @@ def db_current() -> None:
 # ---------------------------------------------------------------------------
 @discovery_app.command("ibge")
 def discovery_ibge() -> None:
-    """Carrega/atualiza os municipios do Piaui a partir da API do IBGE."""
+    """Carrega/atualiza os municípios do Piauí a partir da API do IBGE."""
     from a11y_piaui.discovery.service import sync_ibge
 
     with session_scope() as session:
@@ -116,11 +116,11 @@ def discovery_urls(
     all_: bool = typer.Option(False, "--all", help="Reprocessa tambem os ja auto-selecionados."),
     no_search: bool = typer.Option(False, "--no-search", help="Desliga a busca (so heuristica)."),
 ) -> None:
-    """Descobre e valida URLs oficiais (heuristica + busca + validacao + score)."""
+    """Descobre e valida URLs oficiais (heurística + busca + validação + score)."""
     from a11y_piaui.discovery.service import discover_urls
 
     slugs = list(municipio) if municipio else None
-    # slugs explicitos => sempre reprocessa (senao 'only_missing' os pularia)
+    # slugs explicitos => sempre reprocessa (senão 'only_missing' os pularia)
     force_reprocess = all_ or bool(slugs)
     with session_scope() as session:
         if limit and not slugs:
@@ -138,7 +138,7 @@ def discovery_urls(
             only_slugs=slugs,
             only_missing=not force_reprocess,
             use_search=not no_search,
-            commit_each=True,  # persistencia incremental -> retomavel
+            commit_each=True,  # persistência incremental -> retomável
         )
     console.print(
         f"[green]descoberta:[/green] {result.processed} processados | "
@@ -159,7 +159,7 @@ def discovery_review(
         help="Inclui tambem os auto-selecionados (pendentes de confirmacao).",
     ),
 ) -> None:
-    """Lista municipios cuja URL ainda nao foi confirmada por uma pessoa."""
+    """Lista municípios cuja URL ainda não foi confirmada por uma pessoa."""
     from a11y_piaui.discovery.service import list_for_review
 
     with session_scope() as session:
@@ -187,7 +187,7 @@ def discovery_set_url(
         None, help="Fonte da confirmacao (ex.: 'portal gov.br', 'contato prefeitura')."
     ),
 ) -> None:
-    """Confirma manualmente a URL oficial de um municipio (registra fonte e data)."""
+    """Confirma manualmente a URL oficial de um município (registra fonte e data)."""
     from a11y_piaui.discovery.service import set_manual_url
 
     with session_scope() as session:
@@ -219,11 +219,11 @@ def discovery_confirm_auto(
         help="Registrado em confirmation_source para auditabilidade.",
     ),
 ) -> None:
-    """Confirma em lote URLs auto-selecionadas de alto score (sem revisao individual).
+    """Confirma em lote URLs auto-selecionadas de alto score (sem revisão individual).
 
-    Reservado aos casos de alta confianca (nome do municipio no dominio +
-    .pi.gov.br + validacao HTTP). Casos duvidosos continuam exigindo
-    'discovery set-url' apos conferencia manual (ver 'discovery review').
+    Reservado aos casos de alta confiança (nome do município no domínio +
+    .pi.gov.br + validação HTTP). Casos duvidosos continuam exigindo
+    'discovery set-url' após conferência manual (ver 'discovery review').
     """
     from a11y_piaui.discovery.service import confirm_auto_selected
 
@@ -246,7 +246,7 @@ def discovery_import_seed(csv_path: Path = typer.Argument(..., exists=True)) -> 
 def discovery_export_catalog(
     out: Path = typer.Option(Path("exports/catalogo_municipios.csv")),
 ) -> None:
-    """Exporta o catalogo atual (municipio, URL, status) para CSV."""
+    """Exporta o catalogo atual (município, URL, status) para CSV."""
     from a11y_piaui.discovery.service import export_catalog
 
     with session_scope() as session:
@@ -261,7 +261,7 @@ def discovery_audit_urls(
         10.0, help="Segundos entre requisicoes ao mesmo servidor (IP)."
     ),
 ) -> None:
-    """Triagem das URLs do catalogo por risco, para conferencia humana (nao altera nada)."""
+    """Triagem das URLs do catalogo por risco, para conferência manual (não altera nada)."""
     from a11y_piaui.discovery.url_audit import Risk, audit_catalog, write_csv
 
     with session_scope() as session:
@@ -290,7 +290,7 @@ def evaluate_run(
         help="Restringe a URLs confirmadas manualmente (passada oficial estrita).",
     ),
 ) -> None:
-    """Executa uma nova avaliacao (cria uma EvaluationRun; nao sobrescreve historico)."""
+    """Executa uma nova avaliação (cria uma EvaluationRun; não sobrescreve histórico)."""
     _maybe_override_concurrency(concurrency)
     from a11y_piaui.evaluation.service import EvaluationService
 
@@ -306,7 +306,7 @@ def evaluate_run(
 
 @evaluate_app.command("resume")
 def evaluate_resume(run_id: int = typer.Argument(...)) -> None:
-    """Retoma uma execucao interrompida (avalia apenas os municipios pendentes)."""
+    """Retoma uma execução interrompida (avalia apenas os municípios pendentes)."""
     from a11y_piaui.evaluation.service import EvaluationService
 
     report = asyncio.run(EvaluationService().resume(run_id))
@@ -318,7 +318,7 @@ def evaluate_retry_failed(
     run_id: int = typer.Argument(...),
     label: str | None = typer.Option(None),
 ) -> None:
-    """Cria nova execucao reavaliando apenas os municipios que falharam na indicada."""
+    """Cria nova execução reavaliando apenas os municípios que falharam na indicada."""
     from a11y_piaui.evaluation.service import EvaluationService
 
     report = asyncio.run(EvaluationService().retry_failed(run_id, label=label))
@@ -334,7 +334,7 @@ def evaluate_exclude(
     ),
     desfazer: bool = typer.Option(False, "--desfazer", help="Remove a exclusao."),
 ) -> None:
-    """Exclui das metricas uma pagina que nao e o portal (verificacao manual)."""
+    """Exclui das métricas uma página que não é o portal (verificação manual)."""
     from a11y_piaui.persistence.repositories import EvaluationRepository
 
     if not desfazer and not (motivo and motivo.strip()):
@@ -357,7 +357,7 @@ def evaluate_exclude(
 # ---------------------------------------------------------------------------
 @app.command("status")
 def status(run_id: int | None = typer.Option(None, help="Execucao especifica.")) -> None:
-    """Resumo do catalogo e da ultima execucao (ou da indicada)."""
+    """Resumo do catalogo e da última execução (ou da indicada)."""
     from sqlalchemy import func, select
 
     from a11y_piaui.db.models import EvaluationRun, Municipality, MunicipalitySite, SiteEvaluation
@@ -434,7 +434,7 @@ def _resolve_run_id(session, run_id: int | None) -> int:  # noqa: ANN001
 
     if run_id is not None:
         return run_id
-    # repescagens entram na execucao principal (metrics.queries._in_run)
+    # repescagens entram na execução principal (metrics.queries._in_run)
     latest = session.scalars(
         select(EvaluationRun)
         .where(EvaluationRun.parent_run_id.is_(None))
@@ -448,7 +448,7 @@ def _resolve_run_id(session, run_id: int | None) -> int:  # noqa: ANN001
 
 @metrics_app.command("summary")
 def metrics_summary(run_id: int | None = typer.Argument(None)) -> None:
-    """Resumo agregado de uma execucao."""
+    """Resumo agregado de uma execução."""
     from a11y_piaui.metrics import run_summary, violations_by_impact
 
     with session_scope() as session:
@@ -495,7 +495,7 @@ def metrics_presenca(
     run_id: int | None = typer.Argument(None, help="Execucao principal (repescagens incluidas)."),
     detalhes: bool = typer.Option(False, "--detalhes", help="Lista municipio a municipio."),
 ) -> None:
-    """Classifica os municipios em: avaliado / sem site / indisponivel / bloqueio."""
+    """Classifica os municípios em: avaliado / sem site / indisponível / bloqueio."""
     from a11y_piaui.metrics import presence_report
 
     with session_scope() as session:
@@ -575,7 +575,7 @@ def metrics_rules(
 
 @metrics_app.command("municipio")
 def metrics_municipio(slug: str = typer.Argument(...)) -> None:
-    """Historico das contagens de um municipio ao longo das execucoes."""
+    """Historico das contagens de um município ao longo das execuções."""
     from a11y_piaui.metrics import municipality_history
 
     with session_scope() as session:
@@ -598,7 +598,7 @@ def metrics_municipio(slug: str = typer.Argument(...)) -> None:
 def metrics_compare(
     base_run: int = typer.Argument(...), target_run: int = typer.Argument(...)
 ) -> None:
-    """Compara duas execucoes (delta de violations por municipio)."""
+    """Compara duas execuções (delta de violations por município)."""
     from a11y_piaui.metrics import compare_runs
 
     with session_scope() as session:
@@ -621,7 +621,7 @@ def metrics_compare(
 
 @metrics_app.command("wcag")
 def metrics_wcag(run_id: int | None = typer.Argument(None)) -> None:
-    """Violations agrupadas por criterio WCAG (camada de interpretacao do sistema)."""
+    """Violations agrupadas por critério WCAG (camada de interpretação do sistema)."""
     from a11y_piaui.metrics import wcag_breakdown
 
     with session_scope() as session:
@@ -656,7 +656,7 @@ def export_run(
     fmt: str = typer.Option("csv", "--format", help="csv|json"),
     out_dir: Path = typer.Option(Path("exports")),
 ) -> None:
-    """Exporta os resultados de uma execucao (nivel avaliacao e nivel regra)."""
+    """Exporta os resultados de uma execução (nível avaliação e nível regra)."""
     from a11y_piaui.persistence.export import export_run_results
 
     with session_scope() as session:
@@ -671,7 +671,7 @@ def export_charts(
     out_dir: Path = typer.Option(Path("exports/figures")),
 ) -> None:
     """Gera as figuras (PNG, 300 DPI) do artigo: severidade, top regras,
-    WCAG, presenca digital e dispersao entre municipios."""
+    WCAG, presença digital e dispersão entre municípios."""
     from a11y_piaui.reporting.charts import generate_all
 
     with session_scope() as session:
@@ -685,7 +685,7 @@ def export_dashboard_cmd(
     run_id: int = typer.Argument(...),
     out: Path | None = typer.Option(None, help="Padrao: exports/dashboard/run_<id>.html"),
 ) -> None:
-    """Gera o painel HTML acessivel (tabelas, graficos descritos) de uma execucao."""
+    """Gera o painel HTML acessível (tabelas, gráficos descritos) de uma execução."""
     from a11y_piaui.reporting.dashboard import export_dashboard
 
     out = out or Path("exports/dashboard") / f"run_{run_id}.html"

@@ -55,7 +55,7 @@ def test_portal_correto_tem_risco_baixo():
 
 
 def test_portal_do_vizinho_e_risco_alto():
-    """Caso real: URL de Campinas do Piaui apontava para Sao Jose do Peixe."""
+    """Caso real: URL de Campinas do Piauí apontava para São José do Peixe."""
     v = _page("Prefeitura Municipal de São José do Peixe", "Prefeitura de São José do Peixe",
               url="http://saojosedopeixe.pi.gov.br/")
     row = _assess("Campinas do Piauí", v)

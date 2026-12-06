@@ -1,8 +1,8 @@
-"""Injecao e execucao do axe-core no contexto do navegador.
+"""Injeção e execução do axe-core no contexto do navegador.
 
-Usa o arquivo vendorizado em ``vendor/axe-core/``. A versao e o SHA-256 do
-arquivo sao conferidos antes do uso: uma versao diferente mudaria o conjunto de
-regras e, portanto, os resultados. Para trocar de versao, use
+Usa o arquivo vendorizado em ``vendor/axe-core/``. A versão e o SHA-256 do
+arquivo são conferidos antes do uso: uma versão diferente mudaria o conjunto de
+regras e, portanto, os resultados. Para trocar de versão, use
 ``scripts/fetch_axe_core.py``.
 """
 
@@ -24,7 +24,7 @@ async ([context, options]) => {
 
 
 class AxeSourceError(RuntimeError):
-    """O arquivo do axe-core falta, e de outra versao ou foi alterado."""
+    """O arquivo do axe-core falta, e de outra versão ou foi alterado."""
 
 
 def _expected_sha256(path: Path) -> str | None:
@@ -76,7 +76,7 @@ class AxeSource:
 
 
 class AxeRunner:
-    """Executa o axe-core em uma pagina Playwright ja carregada."""
+    """Executa o axe-core em uma página Playwright já carregada."""
 
     def __init__(self, source: AxeSource | None = None, settings: Settings | None = None) -> None:
         self._settings = settings or get_settings()
@@ -84,14 +84,14 @@ class AxeRunner:
 
     def _run_options(self) -> dict:
         # resultTypes: 'violations' e 'incomplete' sempre trazem todos os nos;
-        # 'passes'/'inapplicable' so quando store_passes=True (payload menor).
+        # 'passes'/'inapplicable' só quando store_passes=True (payload menor).
         result_types = ["violations", "incomplete"]
         if self._settings.store_passes:
             result_types += ["passes", "inapplicable"]
         return {
-            # Escopo metodologico: apenas regras com as tags WCAG configuradas
-            # (padrao: A/AA do WCAG 2.0 e 2.1). Sem isso o axe executa tambem
-            # regras "best-practice", que nao correspondem a criterios WCAG.
+            # Escopo metodológico: apenas regras com as tags WCAG configuradas
+            # (padrão: A/AA do WCAG 2.0 e 2.1). Sem isso o axe executa também
+            # regras "best-practice", que não correspondem a critérios WCAG.
             "runOnly": {"type": "tag", "values": list(self._settings.axe_run_tags)},
             "resultTypes": result_types,
             "reporter": "v2",
@@ -100,7 +100,7 @@ class AxeRunner:
     async def run(self, page) -> dict:  # noqa: ANN001 - Playwright Page
         """Injeta o axe-core e retorna o payload integral de ``axe.run()``.
 
-        Levanta ``RuntimeError`` se o axe nao puder ser injetado/executado.
+        Levanta ``RuntimeError`` se o axe não puder ser injetado/executado.
         """
         try:
             await page.add_script_tag(content=self._source.load())
@@ -111,7 +111,7 @@ class AxeRunner:
         if not version:
             raise RuntimeError("axe-core nao ficou disponivel na pagina apos injecao")
         if version != self._settings.axe_core_version:
-            # A pagina pode ter um axe proprio carregado antes do nosso.
+            # A página pode ter um axe próprio carregado antes do nosso.
             raise RuntimeError(
                 f"axe-core {version} ativo na pagina; esperado {self._settings.axe_core_version}"
             )

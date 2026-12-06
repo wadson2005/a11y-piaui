@@ -1,6 +1,6 @@
 """Colunas site_evaluations.manual_exclusion_reason / manual_exclusion_at.
 
-Idempotente, como a 0002: bancos criados do zero ja recebem as colunas via 0001
+Idempotente, como a 0002: bancos criados do zero já recebem as colunas via 0001
 (create_all a partir dos modelos); bancos existentes recebem aqui.
 
 Revision ID: 0003

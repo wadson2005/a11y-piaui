@@ -1,8 +1,8 @@
-"""Configuracao centralizada do pipeline.
+"""Configuração centralizada do pipeline.
 
-Todos os parametros operacionais vivem aqui e sao carregados de variaveis de
+Todos os parametros operacionais vivem aqui e são carregados de variáveis de
 ambiente / arquivo ``.env`` (ver ``.env.example``). Nenhum parametro deve ser
-hardcoded no restante do codigo.
+hardcoded no restante do código.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ class RawStorage(str, Enum):
 
 
 class Settings(BaseSettings):
-    """Configuracao imutavel derivada do ambiente."""
+    """Configuracao imutável derivada do ambiente."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -39,8 +39,8 @@ class Settings(BaseSettings):
     )
 
     # --- Banco ------------------------------------------------------------
-    # Caminho relativo de SQLite e resolvido a partir da raiz do projeto, nao do
-    # diretorio atual (ver _anchor_sqlite_path).
+    # Caminho relativo de SQLite e resolvido a partir da raiz do projeto, não do
+    # diretório atual (ver _anchor_sqlite_path).
     database_url: str = "sqlite:///a11y_piaui.db"
     db_echo: bool = False
 
@@ -66,14 +66,14 @@ class Settings(BaseSettings):
     browser: str = "chromium"
     headless: bool = True
     crawler_concurrency: int = 4
-    # Intervalo minimo (s) entre o fim de um acesso e o inicio do proximo a portais
+    # Intervalo mínimo (s) entre o fim de um acesso e o início do próximo a portais
     # hospedados no mesmo servidor (mesmo IP). 0 desliga.
     host_min_interval_s: float = 180.0
     page_load_timeout_ms: int = 30_000
-    # Espera adicional pelo evento 'load' apos 'domcontentloaded' (nao falha se estourar).
+    # Espera adicional pelo evento 'load' após 'domcontentloaded' (não falha se estourar).
     load_state_timeout_ms: int = 10_000
     # Deve cobrir todas as tentativas: (nav_retries+1) * (page_load + load_state + settle)
-    # + backoff + execucao do axe. Validado em _check_timeout_budget.
+    # + backoff + execução do axe. Validado em _check_timeout_budget.
     evaluation_timeout_ms: int = 180_000
     settle_ms: int = 1_500
     nav_retries: int = 2
@@ -84,18 +84,18 @@ class Settings(BaseSettings):
         "Mozilla/5.0 (compatible; a11y-piaui-tcc/0.1; "
         "+pesquisa academica de acessibilidade WCAG)"
     )
-    # 0 = nunca reinicia. O reinicio espera as paginas abertas terminarem (ver browser.py).
+    # 0 = nunca reinicia. O reinício espera as páginas abertas terminarem (ver browser.py).
     browser_restart_every: int = 50
-    # Certificado SSL invalido: registra o problema (ssl_invalid=True) e reavalia a
-    # pagina ignorando o erro de certificado, para nao perder os dados de acessibilidade.
+    # Certificado SSL inválido: registra o problema (ssl_invalid=True) e reavalia a
+    # página ignorando o erro de certificado, para não perder os dados de acessibilidade.
     ssl_fallback: bool = True
 
     # --- axe-core -----------------------------------------------------
     axe_core_version: str = "4.10.2"
     axe_js_path: Path = PROJECT_ROOT / "vendor" / "axe-core" / "axe.min.js"
-    # Escopo das regras executadas (axe.run -> runOnly por tag). Restringe a avaliacao
-    # aos criterios de niveis A e AA do WCAG 2.0/2.1, excluindo regras "best-practice"
-    # (que nao sao criterios WCAG) e regras exclusivas do WCAG 2.2.
+    # Escopo das regras executadas (axe.run -> runOnly por tag). Restringe a avaliação
+    # aos critérios de níveis A e AA do WCAG 2.0/2.1, excluindo regras "best-practice"
+    # (que não são critérios WCAG) e regras exclusivas do WCAG 2.2.
     # No .env, informe como JSON: AXE_RUN_TAGS=["wcag2a","wcag2aa","wcag21a","wcag21aa"]
     axe_run_tags: tuple[str, ...] = ("wcag2a", "wcag2aa", "wcag21a", "wcag21aa")
 
@@ -157,7 +157,7 @@ class Settings(BaseSettings):
         backoff = sum(self.retry_backoff_ms * i for i in range(1, attempts))
         needed = attempts * per_attempt + backoff
         if self.ssl_fallback:
-            # 1a tentativa falha rapido no handshake; reserva uma navegacao extra
+            # 1a tentativa falha rápido no handshake; reserva uma navegação extra
             needed += per_attempt
         if self.evaluation_timeout_ms < needed:
             raise ValueError(
@@ -177,5 +177,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Retorna a configuracao (cacheada) do processo atual."""
+    """Retorna a configuração (cacheada) do processo atual."""
     return Settings()

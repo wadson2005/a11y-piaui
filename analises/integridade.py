@@ -1,12 +1,12 @@
 """Integridade dos dados: resultado bruto x normalizado x resumo.
 
-Para cada avaliacao bem-sucedida das execucoes 9, 10 e 11, confere se:
+Para cada avaliação bem-sucedida das execuções 9, 10 e 11, confere se:
 - as contagens das tabelas normalizadas (regras violadas, nos afetados,
-  itens incomplete) sao iguais as do resultado bruto do axe-core;
-- os campos de resumo de ``site_evaluations`` sao iguais as tabelas normalizadas;
-- a versao do axe-core registrada no resultado e 4.10.2;
+  itens incomplete) são iguais as do resultado bruto do axe-core;
+- os campos de resumo de ``site_evaluations`` são iguais as tabelas normalizadas;
+- a versão do axe-core registrada no resultado e 4.10.2;
 - as tags executadas foram wcag2a, wcag2aa, wcag21a e wcag21aa.
-Nao e um numero do artigo; e uma verificacao de consistencia do banco.
+Não é um número do artigo; e uma verificação de consistência do banco.
 """
 
 from __future__ import annotations

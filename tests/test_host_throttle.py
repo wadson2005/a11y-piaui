@@ -1,4 +1,4 @@
-"""Espacamento entre acessos ao mesmo servidor. Sem rede."""
+"""Espaçamento entre acessos ao mesmo servidor. Sem rede."""
 
 from __future__ import annotations
 

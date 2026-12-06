@@ -1,5 +1,5 @@
 """Painel HTML (reporting/dashboard.py): dados reais do banco de teste,
-estrutura acessivel e descricoes textuais coerentes com os numeros."""
+estrutura acessível e descrições textuais coerentes com os números."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _seed(session, make_municipality, outcome_factory, axe_payload) -> int:
 
 
 class _Audit(HTMLParser):
-    """Coleta o necessario para checar a estrutura acessivel."""
+    """Coleta o necessário para checar a estrutura acessível."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -73,7 +73,7 @@ def test_structure_is_accessible(html):
     assert audit.html_lang == "pt-BR"
     assert audit.tables >= 5 and audit.captions == audit.tables
     assert audit.col_headers > 0 and audit.row_headers > 0
-    # todo grafico tem rotulo textual nao vazio
+    # todo gráfico tem rótulo textual não vazio
     assert audit.img_labels and all(len(label) > 20 for label in audit.img_labels)
     assert len(audit.ids) == len(set(audit.ids)), "ids duplicados quebram aria-labelledby"
     assert html.count("<h1") == 1
@@ -87,7 +87,7 @@ def test_municipality_names_are_escaped(html):
 def test_every_municipality_listed_including_failures(html):
     assert "Todos os municípios (3)" in html
     assert "Pendente: aguarda 2ª tentativa" in html
-    assert "Resultados preliminares" in html  # ha municipio pendente
+    assert "Resultados preliminares" in html  # há município pendente
 
 
 def test_dashboard_without_pending_has_no_notice(session, make_municipality, outcome_factory,

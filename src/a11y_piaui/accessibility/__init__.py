@@ -1,1 +1,1 @@
-"""Execucao do axe-core e normalizacao do resultado bruto."""
+"""Execucao do axe-core e normalização do resultado bruto."""

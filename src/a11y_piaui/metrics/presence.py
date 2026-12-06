@@ -1,26 +1,26 @@
-"""Classificacao de presenca digital dos municipios (camada de interpretacao).
+"""Classificação de presença digital dos municípios (camada de interpretação).
 
-Criterios (metodologia do TCC):
+Critérios (metodologia do TCC):
 
 (a) ``avaliado``: a homepage foi carregada e o axe-core executou. Portais com
-    certificado SSL invalido entram aqui, marcados com ``ssl_invalid``.
+    certificado SSL inválido entram aqui, marcados com ``ssl_invalid``.
 (b) ``sem_site_identificado``: nenhuma URL oficial encontrada (descoberta
-    automatica + revisao manual), ou URL rejeitada na revisao.
-(c) ``indisponivel``: URL identificada, mas o acesso falhou (DNS, conexao,
+    automática + revisão manual), ou URL rejeitada na revisão.
+(c) ``indisponivel``: URL identificada, mas o acesso falhou (DNS, conexão,
     timeout, certificado, HTTP 404/5xx...) em pelo menos DUAS tentativas feitas
-    em DIAS distintos (execucao original + ``evaluate retry-failed``); ou a
-    pagina carregou, mas o pesquisador constatou manualmente que ela nao e o
-    portal (erro, migracao, servico indisponivel) e a excluiu (
+    em DIAS distintos (execução original + ``evaluate retry-failed``); ou a
+    página carregou, mas a verificação manual mostrou que ela não é o
+    portal (erro, migração, serviço indisponível) e a excluiu (
     ``evaluate exclude``).
 (d) ``bloqueio_acesso_automatizado``: o servidor recusou o acesso automatizado
     (bloqueio, HTTP 401/403/429). Deve ser conferido em navegador comum; e
-    limitacao do metodo, nao ausencia de portal.
+    limitação do método, não ausência de portal.
 
-Situacoes transitorias, que devem ser zeradas antes da analise final:
+Situações transitorias, que devem ser zeradas antes da análise final:
 ``indisponivel_aguarda_2a_tentativa``, ``url_pendente_de_revisao``,
 ``erro_da_ferramenta`` e ``nao_avaliado_na_execucao``.
 
-As datas sao comparadas em UTC.
+As datas são comparadas em UTC.
 """
 
 from __future__ import annotations
@@ -37,12 +37,12 @@ from a11y_piaui.enums import ConfirmationStatus, PresenceCategory, SiteEvaluatio
 
 S = SiteEvaluationStatus
 
-# Falhas atribuiveis ao SITE (indisponibilidade)
+# Falhas atribuíveis ao SITE (indisponibilidade)
 _SITE_FAILURES = {
     S.DNS_ERROR, S.CONNECTION_ERROR, S.TIMEOUT, S.SSL_ERROR, S.HTTP_ERROR,
     S.LOAD_FAILED, S.NO_DIGITAL_PRESENCE,
 }
-# Falhas atribuiveis a FERRAMENTA (reexecutar)
+# Falhas atribuíveis a FERRAMENTA (reexecutar)
 _TOOL_FAILURES = {S.AXE_FAILED, S.BROWSER_ERROR, S.UNKNOWN_ERROR}
 _BLOCK_HTTP = {401, 403, 429}
 _NO_URL_CONFIRMATION = {ConfirmationStatus.NO_URL, ConfirmationStatus.REJECTED}
@@ -64,7 +64,7 @@ class PresenceReport:
 
     @property
     def pending(self) -> int:
-        """Municipios em situacao transitoria (resolver antes da analise final)."""
+        """Municipios em situação transitória (resolver antes da análise final)."""
         transient = {
             PresenceCategory.AGUARDA_2A_TENTATIVA.value,
             PresenceCategory.URL_PENDENTE_REVISAO.value,
@@ -75,7 +75,7 @@ class PresenceReport:
 
 
 def run_chain(session: Session, run_id: int) -> list[int]:
-    """A execucao e todas as suas repescagens (``parent_run_id``), em ordem."""
+    """A execução e todas as suas repescagens (``parent_run_id``), em ordem."""
     chain = [run_id]
     frontier = [run_id]
     while frontier:
@@ -88,7 +88,7 @@ def run_chain(session: Session, run_id: int) -> list[int]:
 
 
 def _when(ev: SiteEvaluation) -> datetime:
-    # SQLite devolve datas sem fuso; objetos ainda na sessao as tem com fuso (UTC)
+    # SQLite devolve datas sem fuso; objetos ainda na sessão as tem com fuso (UTC)
     when = ev.started_at or ev.created_at
     return when.replace(tzinfo=UTC) if when.tzinfo is None else when
 
@@ -96,7 +96,7 @@ def _when(ev: SiteEvaluation) -> datetime:
 def _classify(
     site: MunicipalitySite | None, evals: list[SiteEvaluation]
 ) -> tuple[PresenceCategory, SiteEvaluation | None, int, int]:
-    """Retorna (categoria, avaliacao final, n de falhas do site, dias distintos)."""
+    """Retorna (categoria, avaliação final, n de falhas do site, dias distintos)."""
     if not evals:
         if site is None or site.url is None or site.confirmation_status in _NO_URL_CONFIRMATION:
             return PresenceCategory.SEM_SITE, None, 0, 0
@@ -112,7 +112,7 @@ def _classify(
     if final.status is S.SKIPPED_NO_URL:
         return PresenceCategory.SEM_SITE, final, 0, 0
     if unconfirmed:
-        # URL de baixa confianca: nem o sucesso nem a falha sao evidencia valida
+        # URL de baixa confiança: nem o sucesso nem a falha são evidência válida
         return PresenceCategory.URL_PENDENTE_REVISAO, final, len(site_failures), days
     if final.status is S.SUCCESS and final.manual_exclusion_reason:
         return PresenceCategory.INDISPONIVEL, final, len(site_failures), days
@@ -132,7 +132,7 @@ def _classify(
 
 
 def presence_report(session: Session, run_id: int) -> PresenceReport:
-    """Classifica TODOS os municipios do catalogo a partir da execucao ``run_id``
+    """Classifica TODOS os municípios do catalogo a partir da execução ``run_id``
     e de suas repescagens."""
     chain = run_chain(session, run_id)
     evals_by_mun: dict[int, list[SiteEvaluation]] = {}

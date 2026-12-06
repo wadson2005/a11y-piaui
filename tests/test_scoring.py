@@ -1,4 +1,4 @@
-"""Pontuacao de confianca das URLs candidatas."""
+"""Pontuação de confiança das URLs candidatas."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def test_confianca_limitada_a_intervalo():
 
 
 def test_sem_nome_do_municipio_no_dominio_fica_abaixo_do_limiar():
-    # ex.: Campinas do Piaui apontando para o portal de Sao Jose do Peixe
+    # ex.: Campinas do Piauí apontando para o portal de São José do Peixe
     scored = score_candidate(
         _validation(url="https://saojosedopeixe.pi.gov.br",
                     final_url="https://saojosedopeixe.pi.gov.br/"),

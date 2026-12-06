@@ -1,12 +1,12 @@
-"""Espacamento minimo entre acessos ao mesmo servidor (carga responsavel).
+"""Espaçamento mínimo entre acessos ao mesmo servidor (carga responsável).
 
-Varios portais municipais compartilham o mesmo servidor (mesmo IP). A homepage
-aberta no Chromium dispara dezenas de requisicoes; acessos seguidos a portais
-do mesmo servidor acionaram bloqueio temporario do IP de origem.
+Vários portais municipais compartilham o mesmo servidor (mesmo IP). A homepage
+aberta no Chromium dispara dezenas de requisições; acessos seguidos a portais
+do mesmo servidor acionaram bloqueio temporário do IP de origem.
 
 ``HostThrottle`` agrupa os alvos pelo IP resolvido e garante que, para cada
-grupo, apenas uma avaliacao ocorre por vez e que entre o fim de uma e o inicio
-da proxima passam ao menos ``min_interval_s`` segundos.
+grupo, apenas uma avaliação ocorre por vez e que entre o fim de uma e o início
+da próxima passam ao menos ``min_interval_s`` segundos.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ logger = get_logger(__name__)
 
 
 class HostThrottle:
-    """Serializa e espaca avaliacoes que compartilham o mesmo servidor."""
+    """Serializa e espaca avaliações que compartilham o mesmo servidor."""
 
     def __init__(self, min_interval_s: float) -> None:
         self._min_interval_s = max(0.0, min_interval_s)
@@ -36,7 +36,7 @@ class HostThrottle:
         return self._min_interval_s > 0
 
     async def server_key(self, url: str) -> str:
-        """IP do servidor da URL; o hostname quando a resolucao falha."""
+        """IP do servidor da URL; o hostname quando a resolução falha."""
         host = urlparse(url).hostname or url
         try:
             infos = await asyncio.get_running_loop().getaddrinfo(

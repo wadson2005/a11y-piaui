@@ -1,7 +1,7 @@
-"""Taxonomia de falhas de acesso e classificacao a partir de excecoes.
+"""Taxonomia de falhas de acesso e classificação a partir de exceções.
 
-O crawler nunca deixa uma excecao crua escapar: toda falha vira um
-``CrawlError`` tipado, que a persistencia grava como ``SiteEvaluationStatus``.
+O crawler nunca deixa uma exceção crua escapar: toda falha vira um
+``CrawlError`` tipado, que a persistência grava como ``SiteEvaluationStatus``.
 """
 
 from __future__ import annotations
@@ -29,11 +29,11 @@ class CrawlError(Exception):
         self.message = message
 
 
-# padrao de mensagem do Chromium/Playwright -> status
+# padrão de mensagem do Chromium/Playwright -> status
 _NET_PATTERNS: list[tuple[re.Pattern[str], SiteEvaluationStatus]] = [
     (re.compile(r"ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION_FAILED|getaddrinfo", re.I),
      SiteEvaluationStatus.DNS_ERROR),
-    # Somente codigos de erro (case-sensitive): um padrao generico como "SSL" casava
+    # Somente códigos de erro (case-sensitive): um padrão genérico como "SSL" casava
     # com a URL da mensagem (ex.: "...badssl.com") e classificava errado.
     (re.compile(r"net::ERR_CERT_\w+|net::ERR_SSL_\w+|net::ERR_BAD_SSL_\w+|"
                 r"CERTIFICATE_VERIFY_FAILED|SSLError"),
@@ -55,7 +55,7 @@ _NET_PATTERNS: list[tuple[re.Pattern[str], SiteEvaluationStatus]] = [
 
 
 def classify_exception(exc: BaseException) -> CrawlError:
-    """Converte uma excecao arbitraria do Playwright/rede em CrawlError."""
+    """Converte uma exceção arbitrária do Playwright/rede em CrawlError."""
     if isinstance(exc, CrawlError):
         return exc
 
@@ -64,7 +64,7 @@ def classify_exception(exc: BaseException) -> CrawlError:
         if pattern.search(text):
             return CrawlError(status, text, error_type=status.value)
 
-    # TimeoutError do asyncio / Playwright sem mensagem casavel
+    # TimeoutError do asyncio / Playwright sem mensagem casável
     if isinstance(exc, TimeoutError) or exc.__class__.__name__ == "TimeoutError":
         return CrawlError(SiteEvaluationStatus.TIMEOUT, text, error_type="timeout")
 

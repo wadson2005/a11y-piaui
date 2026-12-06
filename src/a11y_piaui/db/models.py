@@ -1,15 +1,15 @@
 """Modelo de dados do pipeline.
 
-Camadas (mantidas separadas de proposito, ver docs/DATA_MODEL.md):
+Camadas (mantidas separadas de proposito, ver docs/MODELO_DE_DADOS.md):
 
 1. Entidades permanentes    -> Municipality, MunicipalitySite, UrlCandidate
-2. Execucao                 -> EvaluationRun
-3. Resultado da execucao    -> SiteEvaluation (nunca sobrescreve; historico)
+2. Execução                 -> EvaluationRun
+3. Resultado da execução    -> SiteEvaluation (nunca sobrescreve; histórico)
 4. Dados brutos do axe-core -> RawAxeResult (payload integral, gzip)
 5. Dados normalizados       -> RuleResult, RuleResultNode
-6. Interpretacao academica  -> WcagCriterion (dado do sistema, NAO do axe-core)
+6. Interpretação acadêmica  -> WcagCriterion (dado do sistema, NÃO do axe-core)
 
-Metricas derivadas NAO sao materializadas: sao sempre recalculaveis a partir
+Métricas derivadas NÃO são materializadas: são sempre recalculáveis a partir
 das camadas 3-5 (ver a11y_piaui.metrics).
 """
 
@@ -63,7 +63,7 @@ class TimestampMixin:
 # 1. Entidades permanentes
 # ---------------------------------------------------------------------------
 class Municipality(TimestampMixin, Base):
-    """Municipio do Piaui. Fonte: API de localidades do IBGE (UF 22)."""
+    """Municipio do Piauí. Fonte: API de localidades do IBGE (UF 22)."""
 
     __tablename__ = "municipalities"
 
@@ -87,10 +87,10 @@ class Municipality(TimestampMixin, Base):
 
 
 class MunicipalitySite(TimestampMixin, Base):
-    """Catalogo: URL oficial corrente do portal do municipio e seu estado.
+    """Catalogo: URL oficial corrente do portal do município e seu estado.
 
-    Uma linha por municipio. O historico de candidatas fica em UrlCandidate;
-    o historico de avaliacoes fica em SiteEvaluation.
+    Uma linha por município. O histórico de candidatas fica em UrlCandidate;
+    o histórico de avaliações fica em SiteEvaluation.
     """
 
     __tablename__ = "municipality_sites"
@@ -105,10 +105,10 @@ class MunicipalitySite(TimestampMixin, Base):
         EnumStr(UrlSource), default=UrlSource.UNKNOWN, nullable=False
     )
 
-    # --- Eixo 1: discovery_score (pontuacao da evidencia, 0-1) --------------
+    # --- Eixo 1: discovery_score (pontuação da evidência, 0-1) --------------
     url_confidence: Mapped[float | None] = mapped_column(Float)
 
-    # --- Eixo 2: validation_status (verificacao HTTP, sem navegador) --------
+    # --- Eixo 2: validation_status (verificação HTTP, sem navegador) --------
     last_check_status: Mapped[CheckStatus] = mapped_column(
         EnumStr(CheckStatus), default=CheckStatus.NEVER_CHECKED, nullable=False
     )
@@ -117,14 +117,14 @@ class MunicipalitySite(TimestampMixin, Base):
     final_url: Mapped[str | None] = mapped_column(String(500))
 
     # --- Eixo 3: confirmation_status (a URL e OFICIAL da prefeitura?) -------
-    # INDEPENDENTE do score. Score >= limiar => no maximo AUTO_SELECTED.
+    # INDEPENDENTE do score. Score >= limiar => no máximo AUTO_SELECTED.
     confirmation_status: Mapped[ConfirmationStatus] = mapped_column(
         EnumStr(ConfirmationStatus), default=ConfirmationStatus.NO_URL, nullable=False, index=True
     )
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     confirmation_source: Mapped[str | None] = mapped_column(String(300))
 
-    # Conveniencia derivada de confirmation_status (facilita filtros/CLI).
+    # Conveniência derivada de confirmation_status (facilita filtros/CLI).
     needs_manual_review: Mapped[bool] = mapped_column(default=False, nullable=False)
     collection_status: Mapped[CollectionStatus] = mapped_column(
         EnumStr(CollectionStatus), default=CollectionStatus.PENDING, nullable=False, index=True
@@ -136,11 +136,11 @@ class MunicipalitySite(TimestampMixin, Base):
 
 
 class UrlCandidate(TimestampMixin, Base):
-    """Rastro de auditoria da descoberta de URLs (procedencia).
+    """Rastro de auditoria da descoberta de URLs (procedência).
 
-    Guarda toda URL candidata encontrada para o municipio, com fonte, consulta,
-    resultado da validacao e pontuacao de confianca. Nao inventa URLs: registra
-    o que foi tentado e por que foi (ou nao) promovida ao catalogo.
+    Guarda toda URL candidata encontrada para o município, com fonte, consulta,
+    resultado da validação e pontuação de confiança. Não inventa URLs: registra
+    o que foi tentado e por que foi (ou não) promovida ao catalogo.
     """
 
     __tablename__ = "url_candidates"
@@ -163,7 +163,7 @@ class UrlCandidate(TimestampMixin, Base):
         DateTime(timezone=True), default=_utcnow, nullable=False
     )
 
-    # Eixo 2: validacao HTTP
+    # Eixo 2: validação HTTP
     validated: Mapped[bool] = mapped_column(default=False, nullable=False)
     validation_status: Mapped[CheckStatus] = mapped_column(
         EnumStr(CheckStatus), default=CheckStatus.NEVER_CHECKED, nullable=False
@@ -172,11 +172,11 @@ class UrlCandidate(TimestampMixin, Base):
     final_url: Mapped[str | None] = mapped_column(String(500))
     page_title: Mapped[str | None] = mapped_column(String(500))
 
-    # Eixo 1: pontuacao da evidencia
+    # Eixo 1: pontuação da evidência
     confidence: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     score_breakdown: Mapped[dict | None] = mapped_column(JSON)
 
-    # Ciclo de vida da candidata (eixo separado do score e da validacao)
+    # Ciclo de vida da candidata (eixo separado do score e da validação)
     status: Mapped[CandidateStatus] = mapped_column(
         EnumStr(CandidateStatus), default=CandidateStatus.CANDIDATE, nullable=False
     )
@@ -188,14 +188,14 @@ class UrlCandidate(TimestampMixin, Base):
 
 
 # ---------------------------------------------------------------------------
-# 6. Camada de interpretacao academica (dado do sistema, nao do axe-core)
+# 6. Camada de interpretação acadêmica (dado do sistema, não do axe-core)
 # ---------------------------------------------------------------------------
 class WcagCriterion(TimestampMixin, Base):
-    """Mapeamento tag do axe-core -> criterio de sucesso WCAG.
+    """Mapeamento tag do axe-core -> critério de sucesso WCAG.
 
-    Curado pelo sistema a partir da especificacao do W3C. Mantido SEPARADO do
+    Curado pelo sistema a partir da especificação do W3C. Mantido SEPARADO do
     resultado do axe-core: as tags originais permanecem em RuleResult.tags e
-    esta tabela e apenas uma camada de leitura para analises por criterio/nivel.
+    esta tabela e apenas uma camada de leitura para análises por criterio/nivel.
     """
 
     __tablename__ = "wcag_criteria"
@@ -212,13 +212,13 @@ class WcagCriterion(TimestampMixin, Base):
 
 
 # ---------------------------------------------------------------------------
-# 2. Execucao da avaliacao
+# 2. Execução da avaliação
 # ---------------------------------------------------------------------------
 class EvaluationRun(TimestampMixin, Base):
-    """Uma execucao (batch) do pipeline de avaliacao, com identidade propria.
+    """Uma execução (batch) do pipeline de avaliação, com identidade própria.
 
     Reexecutar o pipeline cria um novo EvaluationRun; nunca sobrescreve o
-    anterior. Guarda snapshot de configuracao e versoes das ferramentas para
+    anterior. Guarda snapshot de configuração e versões das ferramentas para
     reprodutibilidade.
     """
 
@@ -255,13 +255,13 @@ class EvaluationRun(TimestampMixin, Base):
 
 
 # ---------------------------------------------------------------------------
-# 3. Resultado de um municipio dentro de uma execucao (historico)
+# 3. Resultado de um município dentro de uma execução (histórico)
 # ---------------------------------------------------------------------------
 class SiteEvaluation(TimestampMixin, Base):
-    """Avaliacao de um municipio em uma execucao. Registro historico imutavel.
+    """Avaliação de um município em uma execução. Registro histórico imutável.
 
-    ``UniqueConstraint(run_id, municipality_id)`` garante idempotencia dentro
-    de uma execucao (permite retomar) sem impedir novo registro em execucao
+    ``UniqueConstraint(run_id, municipality_id)`` garante idempotência dentro
+    de uma execução (permite retomar) sem impedir novo registro em execução
     futura.
     """
 
@@ -287,8 +287,8 @@ class SiteEvaluation(TimestampMixin, Base):
     )
     http_status: Mapped[int | None] = mapped_column(Integer)
 
-    # Snapshot do grau de confirmacao da URL NO MOMENTO da avaliacao
-    # (reprodutibilidade: a analise sabe se a URL era confirmada ou auto-selecionada).
+    # Snapshot do grau de confirmação da URL NO MOMENTO da avaliação
+    # (reprodutibilidade: a análise sabe se a URL era confirmada ou auto-selecionada).
     site_confirmation_status: Mapped[ConfirmationStatus | None] = mapped_column(
         EnumStr(ConfirmationStatus)
     )
@@ -305,19 +305,19 @@ class SiteEvaluation(TimestampMixin, Base):
     axe_version: Mapped[str | None] = mapped_column(String(20))
     user_agent: Mapped[str | None] = mapped_column(String(400))
     viewport: Mapped[str | None] = mapped_column(String(20))
-    # Certificado SSL invalido (pagina avaliada ignorando o erro de certificado)
+    # Certificado SSL inválido (página avaliada ignorando o erro de certificado)
     ssl_invalid: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default="0", nullable=False
     )
-    # Exclusao manual: o axe-core rodou, mas o pesquisador constatou que
-    # a pagina nao e o portal (erro, migracao, indisponibilidade). O resultado
-    # bruto fica preservado; as metricas ignoram a avaliacao e a presenca digital
-    # a classifica como (c) indisponivel.
+    # Exclusão manual: o axe-core rodou, mas a verificação manual
+    # mostrou que a página não é o portal (erro, migração, indisponibilidade). O resultado
+    # bruto fica preservado; as métricas ignoram a avaliação e a presença digital
+    # a classifica como (c) indisponível.
     manual_exclusion_reason: Mapped[str | None] = mapped_column(Text)
     manual_exclusion_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    # Contagens agregadas (recalculaveis a partir dos dados brutos/normalizados;
-    # materializadas aqui apenas para consulta rapida).
+    # Contagens agregadas (recalculáveis a partir dos dados brutos/normalizados;
+    # materializadas aqui apenas para consulta rápida).
     violations_count: Mapped[int | None] = mapped_column(Integer)
     incomplete_count: Mapped[int | None] = mapped_column(Integer)
     passes_count: Mapped[int | None] = mapped_column(Integer)
@@ -338,10 +338,10 @@ class SiteEvaluation(TimestampMixin, Base):
 # 4. Dados brutos do axe-core
 # ---------------------------------------------------------------------------
 class RawAxeResult(TimestampMixin, Base):
-    """Payload integral retornado por ``axe.run()``, preservado sem reducao.
+    """Payload integral retornado por ``axe.run()``, preservado sem redução.
 
     ``payload_gzip`` quando RAW_STORAGE=db; ``file_path`` quando RAW_STORAGE=file.
-    Sempre e possivel reconstruir qualquer analise a partir daqui.
+    Sempre e possível reconstruir qualquer análise a partir daqui.
     """
 
     __tablename__ = "raw_axe_results"
@@ -364,10 +364,10 @@ class RawAxeResult(TimestampMixin, Base):
 
 
 # ---------------------------------------------------------------------------
-# 5. Dados normalizados (consultaveis)
+# 5. Dados normalizados (consultáveis)
 # ---------------------------------------------------------------------------
 class RuleResult(TimestampMixin, Base):
-    """Uma regra do axe-core dentro de um grupo de resultado de uma avaliacao."""
+    """Uma regra do axe-core dentro de um grupo de resultado de uma avaliação."""
 
     __tablename__ = "rule_results"
     __table_args__ = (
@@ -399,7 +399,7 @@ class RuleResult(TimestampMixin, Base):
 class RuleResultNode(TimestampMixin, Base):
     """Um no do DOM afetado por uma regra.
 
-    Por padrao normalizamos apenas nós de ``violations`` e ``incomplete``
+    Por padrão normalizamos apenas nós de ``violations`` e ``incomplete``
     (NORMALIZE_PASS_NODES controla o resto). Os demais permanecem no bruto.
     """
 

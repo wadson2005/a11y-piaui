@@ -60,7 +60,7 @@ Toda URL candidata encontrada, com procedência e resultado da validação.
 (discovery_score), `score_breakdown` (JSON), `reason`.
 - `status` (ciclo de vida, eixo separado do score/validação):
   `candidate → discovered → validated → selected` (auto) ou
-  `manually_confirmed` / `rejected` (humano). Uma decisão humana **não** é
+  `manually_confirmed` / `rejected` (manual). Uma confirmação manual não é
   reaberta pela descoberta automática.
 - `selected` (bool), `confirmed_at`.
 Único por `(municipality_id, url)` → re-rodar a descoberta **atualiza**, não duplica.
@@ -86,8 +86,8 @@ impedir novo registro em execução futura.
 - `error_type`, `error_message`
 - `page_title`, `axe_version`, `user_agent`, `viewport`
 - `ssl_invalid` — página avaliada ignorando certificado inválido.
-- `manual_exclusion_reason`, `manual_exclusion_at` — decisão do pesquisador
-  de que a página avaliada não é o portal. A avaliação sai das
+- `manual_exclusion_reason`, `manual_exclusion_at` — indicam que a página
+  avaliada não é o portal. A avaliação sai das
   métricas, mas o bruto é preservado.
 
 A ferramenta não altera uma avaliação depois de gravada, exceto pelos dois

@@ -1,3 +1,0 @@
-SHA-256 do banco: 7b85f3e61cb9250e3e1530bf029ce604653946354c487819406f58840c8b7567
-Avaliacoes bem-sucedidas nas execucoes (9, 10, 11): 446; com resultado bruto conferido: 446
-Divergencias: nenhuma

@@ -1,5 +1,5 @@
-"""Metricas derivadas. NAO materializadas: sempre recalculaveis a partir de
-SiteEvaluation / RuleResult / RuleResultNode (e, em ultima instancia, do bruto).
+"""Métricas derivadas. NÃO materializadas: sempre recalculáveis a partir de
+SiteEvaluation / RuleResult / RuleResultNode (e, em última instância, do bruto).
 """
 
 from a11y_piaui.metrics.presence import PresenceReport, presence_report

@@ -1,9 +1,9 @@
 """Ciclo de vida do navegador Playwright.
 
-Um unico processo de navegador e reutilizado para toda a execucao; cada
-municipio recebe um ``BrowserContext`` isolado (cookies/cache proprios), fechado
-ao final. O navegador e reiniciado a cada ``browser_restart_every`` avaliacoes
-para conter o crescimento de memoria em execucoes longas.
+Um único processo de navegador e reutilizado para toda a execução; cada
+município recebe um ``BrowserContext`` isolado (cookies/cache próprios), fechado
+ao final. O navegador e reiniciado a cada ``browser_restart_every`` avaliações
+para conter o crescimento de memória em execuções longas.
 """
 
 from __future__ import annotations
@@ -20,15 +20,15 @@ logger = get_logger(__name__)
 
 
 class BrowserManager:
-    """Gerencia Playwright + Browser e entrega paginas isoladas."""
+    """Gerencia Playwright + Browser e entrega páginas isoladas."""
 
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or get_settings()
         self._playwright = None
         self._browser = None
         self._evals_since_restart = 0
-        # Paginas em uso e condicao para coordenar o reinicio com avaliacoes
-        # concorrentes: o navegador so e fechado quando nenhuma pagina esta aberta.
+        # Páginas em uso e condição para coordenar o reinício com avaliações
+        # concorrentes: o navegador só é fechado quando nenhuma página esta aberta.
         self._active_pages = 0
         self._restarting = False
         self._cond = asyncio.Condition()
@@ -65,7 +65,7 @@ class BrowserManager:
 
     @property
     def browser_version(self) -> str | None:
-        """Versao do navegador em execucao (ex.: '151.0.7922.34')."""
+        """Versao do navegador em execução (ex.: '151.0.7922.34')."""
         return self._browser.version if self._browser is not None else None
 
     def _restart_due(self) -> bool:
@@ -73,11 +73,11 @@ class BrowserManager:
         return bool(limit) and self._evals_since_restart >= limit
 
     async def _acquire_slot(self) -> None:
-        """Reserva uma pagina; se o reinicio estiver pendente, executa-o com seguranca.
+        """Reserva uma página; se o reinício estiver pendente, executa-o com segurança.
 
-        Garante que o navegador nunca e fechado com paginas de outras avaliacoes
+        Garante que o navegador nunca é fechado com páginas de outras avaliações
         abertas (o que as faria falhar com ``browser_error``) e que apenas uma
-        tarefa realiza o reinicio.
+        tarefa realiza o reinício.
         """
         async with self._cond:
             while True:
@@ -86,7 +86,7 @@ class BrowserManager:
                     continue
                 if self._restart_due():
                     self._restarting = True
-                    # drena: espera as paginas em andamento terminarem
+                    # drena: espera as páginas em andamento terminarem
                     await self._cond.wait_for(lambda: self._active_pages == 0)
                     try:
                         logger.info(
@@ -110,10 +110,10 @@ class BrowserManager:
 
     @asynccontextmanager
     async def new_page(self, *, ignore_https_errors: bool = False) -> AsyncIterator:
-        """Contexto+pagina isolados para uma avaliacao. Fecha tudo ao sair.
+        """Contexto+página isolados para uma avaliação. Fecha tudo ao sair.
 
-        ``ignore_https_errors=True`` so e usado na reavaliacao de sites com
-        certificado invalido (ver ``ssl_fallback``).
+        ``ignore_https_errors=True`` só é usado na reavaliação de sites com
+        certificado inválido (ver ``ssl_fallback``).
         """
         await self._acquire_slot()
         try:

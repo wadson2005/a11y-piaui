@@ -1,4 +1,4 @@
-"""Descoberta: sync IBGE, selecao de URL, revisao manual e seed."""
+"""Descoberta: sync IBGE, seleção de URL, revisão manual e seed."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def test_sync_ibge_idempotente(session, monkeypatch):
 
 
 def test_discover_urls_auto_seleciona_mas_nao_confirma(session, monkeypatch):
-    """Score alto => AUTO_SELECTED (avaliavel), NUNCA MANUALLY_CONFIRMED."""
+    """Score alto => AUTO_SELECTED (avaliável), NUNCA MANUALLY_CONFIRMED."""
     monkeypatch.setattr(
         disc, "fetch_piaui_municipalities", lambda *_a, **_k: [_ibge("Teresina", 2211001)]
     )
@@ -92,11 +92,11 @@ def test_discover_urls_idempotente_nao_reprocessa_auto_selecionado(session, monk
     assert first.auto_selected == 1
     second = disc.discover_urls(session, use_search=False, only_missing=True)
     session.commit()
-    assert second.processed == 0  # ja auto-selecionado; nao reprocessa
+    assert second.processed == 0  # já auto-selecionado; não reprocessa
 
 
 def test_discover_urls_persistencia_incremental_e_retomavel(session, monkeypatch):
-    """commit_each=True: municipio ja processado sobrevive a uma falha posterior;
+    """commit_each=True: município já processado sobrevive a uma falha posterior;
     only_missing=True retoma apenas o que faltou."""
     monkeypatch.setattr(
         disc, "fetch_piaui_municipalities",
@@ -109,7 +109,7 @@ def test_discover_urls_persistencia_incremental_e_retomavel(session, monkeypatch
 
     def flaky_validate(url, settings, **_kw):
         calls["n"] += 1
-        # deixa o primeiro municipio concluir; falha ao validar o segundo
+        # deixa o primeiro município concluir; falha ao validar o segundo
         if "bbb" in url:
             raise RuntimeError("falha de rede simulada")
         return UrlValidation(
@@ -178,7 +178,7 @@ def test_discover_urls_usa_busca_como_fallback(session, monkeypatch):
             return [SearchHit("https://portal.teresina.pi.gov.br/noticias/2026", "P", 1, query)]
 
     def fake_validate(url, settings, **_kw):
-        # so a raiz (sem path) e alcancavel; heuristicas nao resolvem
+        # só a raiz (sem path) e alcançável; heurísticas não resolvem
         reachable = url.rstrip("/") == "https://portal.teresina.pi.gov.br"
         return UrlValidation(
             url=url,
@@ -234,8 +234,8 @@ def test_set_manual_url_e_import_seed(session, monkeypatch, tmp_path):
 
 
 def test_reprocesso_com_blocklist_derruba_selecao_anterior(session, monkeypatch):
-    """URL de terceiro selecionada antes -> apos entrar na blocklist e reprocessar,
-    o municipio cai para needs_manual_review e a candidata orfa e desmarcada."""
+    """URL de terceiro selecionada antes -> após entrar na blocklist e reprocessar,
+    o município cai para needs_manual_review e a candidata orfa e desmarcada."""
     from a11y_piaui.discovery import search as search_mod
 
     monkeypatch.setattr(
@@ -244,7 +244,7 @@ def test_reprocesso_com_blocklist_derruba_selecao_anterior(session, monkeypatch)
     disc.sync_ibge(session)
     session.commit()
 
-    # dominio de terceiro SEM path (to_homepage o preserva)
+    # domínio de terceiro SEM path (to_homepage o preserva)
     third_party = "https://aroazes-pi.cr2site.com/"
 
     class FakeProvider:
@@ -269,7 +269,7 @@ def test_reprocesso_com_blocklist_derruba_selecao_anterior(session, monkeypatch)
     monkeypatch.setattr(disc, "validate_url", fake_validate)
     provider = FakeProvider()
 
-    # 1a passada: dominio ainda NAO esta na blocklist -> e selecionado
+    # 1a passada: domínio ainda NÃO esta na blocklist -> e selecionado
     monkeypatch.setattr(search_mod, "BLOCKLIST_DOMAINS", frozenset())
     monkeypatch.setattr(disc, "is_blocked", lambda u: False)
     disc.discover_urls(session, use_search=True, provider=provider, commit_each=True)
@@ -277,7 +277,7 @@ def test_reprocesso_com_blocklist_derruba_selecao_anterior(session, monkeypatch)
     assert site.url == third_party
     assert site.confirmation_status == ConfirmationStatus.AUTO_SELECTED
 
-    # 2a passada: dominio na blocklist, reprocessando (only_missing=False)
+    # 2a passada: domínio na blocklist, reprocessando (only_missing=False)
     monkeypatch.setattr(search_mod, "BLOCKLIST_DOMAINS", frozenset({"cr2site.com"}))
     monkeypatch.setattr(disc, "is_blocked", search_mod.is_blocked)
     disc.discover_urls(
@@ -342,7 +342,7 @@ def test_confirm_auto_selected_respeita_limiar_de_score(session, monkeypatch):
     teresina = repo.get_by_slug("teresina").site
     incerto = repo.get_by_slug("lugar-incerto").site
     assert teresina.url_confidence is not None and incerto.url_confidence is not None
-    # forca um score abaixo do limiar que sera usado no teste, sem mexer no de teresina
+    # força um score abaixo do limiar que será usado no teste, sem mexer no de teresina
     incerto.url_confidence = min(incerto.url_confidence, teresina.url_confidence - 0.01)
     session.commit()
 

@@ -1,4 +1,4 @@
-"""Normalizacao do payload do axe-core."""
+"""Normalização do payload do axe-core."""
 
 from __future__ import annotations
 

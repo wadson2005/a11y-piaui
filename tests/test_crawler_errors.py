@@ -1,4 +1,4 @@
-"""Classificacao de excecoes do navegador em status tipados."""
+"""Classificacao de exceções do navegador em status tipados."""
 
 from __future__ import annotations
 
@@ -59,8 +59,8 @@ def test_crash_na_url_nao_vira_browser_error():
 
 async def test_load_homepage_tenta_todas_as_vezes_e_registra_attempts(monkeypatch):
     """Falha retryable deve esgotar nav_retries+1 tentativas e expor isso em
-    CrawlError.attempts (bug: esse numero se perdia e o banco sempre gravava 1,
-    mesmo quando 3 tentativas de navegacao haviam ocorrido)."""
+    CrawlError.attempts (bug: esse número se perdia e o banco sempre gravava 1,
+    mesmo quando 3 tentativas de navegação haviam ocorrido)."""
     from a11y_piaui import config as cfg
     from a11y_piaui.crawler.page_loader import load_homepage
 
@@ -85,7 +85,7 @@ async def test_load_homepage_tenta_todas_as_vezes_e_registra_attempts(monkeypatc
 
 
 class _LoadedPage:
-    """Pagina que carrega com sucesso e devolve o titulo informado."""
+    """Pagina que carrega com sucesso e devolve o título informado."""
 
     def __init__(self, title: str, status: int = 200) -> None:
         self._title = title

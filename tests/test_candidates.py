@@ -1,4 +1,4 @@
-"""Geracao de URLs candidatas por heuristica."""
+"""Geracao de URLs candidatas por heurística."""
 
 from __future__ import annotations
 
@@ -38,18 +38,18 @@ def test_heuristic_candidates_nome_composto():
 
 
 def test_heuristic_candidates_nao_duplica_piaui_no_sufixo_pi():
-    """Bug de producao: para nomes que ja terminam em 'Piaui', o padrao
+    """Bug de produção: para nomes que já terminam em 'Piaui', o padrão
     '{token}pi.pi.gov.br' aplicado ao domain_token (que preserva 'piaui')
-    gerava 'boqueiraodopiauipi.pi.gov.br' (invalido, nunca resolvia) -- a
-    causa do municipio ter parado em needs_manual_review numa coleta real."""
+    gerava 'boqueiraodopiauipi.pi.gov.br' (inválido, nunca resolvia) -- a
+    causa do município ter parado em needs_manual_review numa coleta real."""
     cands = heuristic_candidates("Boqueirão do Piauí")
     assert not any("piauipi." in c for c in cands), cands
     assert "https://boqueiraodopiaui.pi.gov.br" in cands
 
 
 def test_heuristic_candidates_mantem_padrao_pi_para_nomes_sem_piaui():
-    """O padrao '{token}pi.pi.gov.br' continua sendo gerado normalmente
-    quando o nome NAO termina em 'piaui' -- e so mais uma hipotese a
-    validar via HTTP, nao uma URL assumida como correta."""
+    """O padrão '{token}pi.pi.gov.br' continua sendo gerado normalmente
+    quando o nome NÃO termina em 'piaui' -- e só mais uma hipótese a
+    validar via HTTP, não uma URL assumida como correta."""
     cands = heuristic_candidates("Currais")
     assert "https://curraispi.pi.gov.br" in cands

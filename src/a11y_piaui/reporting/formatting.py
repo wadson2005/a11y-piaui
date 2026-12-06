@@ -1,4 +1,4 @@
-"""Formatacao numerica pt-BR compartilhada pelas figuras e pelo painel."""
+"""Formatacao numérica pt-BR compartilhada pelas figuras e pelo painel."""
 
 from __future__ import annotations
 

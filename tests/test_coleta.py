@@ -1,5 +1,5 @@
-"""Testes das correcoes pre-coleta: escopo WCAG do axe, reinicio seguro do
-navegador, orcamento de timeout e URLs compartilhadas entre municipios."""
+"""Configuracao da coleta: escopo WCAG do axe, reinício seguro do
+navegador, orçamento de timeout e URLs compartilhadas entre municípios."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def test_axe_tags_vazias_rejeitadas(monkeypatch):
         Settings()
 
 
-# --- orcamento de timeout -------------------------------------------------
+# --- orçamento de timeout -------------------------------------------------
 def test_timeout_total_insuficiente_para_retries_e_rejeitado(monkeypatch):
     monkeypatch.setenv("EVALUATION_TIMEOUT_MS", "90000")
     monkeypatch.setenv("PAGE_LOAD_TIMEOUT_MS", "30000")
@@ -44,10 +44,10 @@ def test_timeout_total_insuficiente_para_retries_e_rejeitado(monkeypatch):
 
 
 def test_padroes_de_timeout_sao_consistentes():
-    Settings()  # nao levanta
+    Settings()  # não levanta
 
 
-# --- reinicio seguro do navegador ----------------------------------------
+# --- reinício seguro do navegador ----------------------------------------
 class _FakeContext:
     def __init__(self, browser):
         self.browser = browser
@@ -104,13 +104,13 @@ async def test_reinicio_espera_paginas_abertas(settings, monkeypatch):
         async with sem, manager.new_page() as page:
             max_active["n"] = max(max_active["n"], manager._active_pages)
             await asyncio.sleep(0.01 * (i % 3))
-            # a pagina nunca pertence a um navegador ja fechado
+            # a página nunca pertence a um navegador já fechado
             assert not page.browser.closed
 
     await asyncio.gather(*(job(i) for i in range(10)))
-    assert log.count("close") >= 1  # reiniciou durante a execucao
+    assert log.count("close") >= 1  # reiniciou durante a execução
     assert manager._active_pages == 0
-    assert max_active["n"] >= 2  # houve concorrencia de fato
+    assert max_active["n"] >= 2  # houve concorrência de fato
 
 
 # --- URLs compartilhadas --------------------------------------------------

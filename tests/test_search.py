@@ -1,4 +1,4 @@
-"""Blocklist e normalizacao de URLs de busca."""
+"""Blocklist e normalização de URLs de busca."""
 
 from __future__ import annotations
 

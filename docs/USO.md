@@ -136,8 +136,7 @@ a11y-piaui metrics summary <id> | rules <id> | wcag <id> | presenca <id> | compa
 a11y-piaui export run <id> --format csv | charts <id> | dashboard <id>
 ```
 
-`a11y-piaui <grupo> --help` lista as opções. O formato do CSV aceito por
-`discovery import-seed` está em [`exemplos/municipios_seed.csv`](../exemplos/municipios_seed.csv).
+`a11y-piaui <grupo> --help` lista as opções.
 
 ## 4. Dados e números do artigo
 
@@ -161,8 +160,8 @@ Saídas de referência em `analises/saidas/`; valores esperados em
 
 O banco bruto da pesquisa (`a11y_piaui_congelado_2026-10-27.db`, SHA-256
 `7b85f3e6…8b7567`) e o log da coleta **não** estão no repositório (o HTML
-capturado tem e-mails e telefones de terceiros). Ficam no arquivo privado do
-autor; com eles, `analises/integridade.py`, `creditos.py`, `enderecos_ip.py` e
+capturado tem e-mails e telefones de terceiros). Ficam no arquivo privado da
+pesquisa; com eles, `analises/integridade.py`, `creditos.py`, `enderecos_ip.py` e
 `exportar_dados.py` (que regenera `dados/`) podem ser executados.
 
 ## 5. Testes
@@ -195,7 +194,6 @@ src/a11y_piaui/
   metrics/  reporting/   consultas, presença digital, figuras e painel
   cli/                   comandos (auditoria.py = nova auditoria)
 dados/                   conjunto derivado da pesquisa (versionado, CC BY 4.0)
-exemplos/                exemplo de CSV para discovery import-seed
 analises/                cálculos do artigo e saídas de referência
 tests/                   pytest
 migrations/              Alembic

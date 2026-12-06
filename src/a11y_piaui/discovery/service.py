@@ -1,13 +1,13 @@
-"""Orquestracao da descoberta: IBGE -> catalogo -> candidatas -> validacao -> selecao.
+"""Orquestração da descoberta: IBGE -> catalogo -> candidatas -> validação -> seleção.
 
-TRES EIXOS INDEPENDENTES (ver docs/DATA_MODEL.md, secao 1):
+TRES EIXOS INDEPENDENTES (ver docs/MODELO_DE_DADOS.md, seção 1):
 
 * discovery_score      -> ``url_confidence`` (site) / ``confidence`` (candidata)
 * validation_status    -> ``last_check_status`` (site) / ``validation_status`` (candidata)
 * confirmation_status  -> ``MunicipalitySite.confirmation_status`` (+ ``UrlCandidate.status``)
 
 Um score acima do limiar torna a candidata ``SELECTED`` e o site
-``AUTO_SELECTED`` (avaliavel), NUNCA ``MANUALLY_CONFIRMED``. So uma pessoa
+``AUTO_SELECTED`` (avaliável), NUNCA ``MANUALLY_CONFIRMED``. Só uma pessoa
 confirma que a URL pertence a prefeitura (``set_manual_url`` / ``import_seed``).
 
 Idempotente: re-executar atualiza timestamps e candidatas existentes sem
@@ -50,11 +50,11 @@ from a11y_piaui.persistence.repositories import MunicipalityRepository
 
 logger = get_logger(__name__)
 
-# Quantidade de municipios do Piaui esperada (validada contra a fonte, nao
-# tratada como verdade: divergencia gera apenas um aviso).
+# Quantidade de municípios do Piauí esperada (validada contra a fonte, não
+# tratada como verdade: divergência gera apenas um aviso).
 EXPECTED_PI_MUNICIPALITIES = 224
 
-# confirmation_status que a descoberta automatica nao deve sobrescrever
+# confirmation_status que a descoberta automática não deve sobrescrever
 _LOCKED_CONFIRMATION = {
     ConfirmationStatus.MANUALLY_CONFIRMED,
     ConfirmationStatus.REJECTED,
@@ -72,10 +72,10 @@ class IbgeSyncResult:
 @dataclass(slots=True)
 class DiscoveryResult:
     processed: int = 0
-    auto_selected: int = 0      # score >= limiar (avaliavel, NAO confirmado)
+    auto_selected: int = 0      # score >= limiar (avaliável, NÃO confirmado)
     needs_review: int = 0       # score < limiar (aguarda humano)
-    unresolved: int = 0         # nenhuma candidata plausivel
-    manually_confirmed: int = 0  # ja confirmado antes; nao reprocessado
+    unresolved: int = 0         # nenhuma candidata plausível
+    manually_confirmed: int = 0  # já confirmado antes; não reprocessado
     details: list[dict] = field(default_factory=list)
 
 
@@ -107,17 +107,17 @@ def sync_ibge(session: Session, settings: Settings | None = None) -> IbgeSyncRes
 
 
 def _candidate_status(validation) -> CandidateStatus:  # noqa: ANN001
-    """Ciclo de vida a partir da validacao HTTP (eixo separado do score)."""
+    """Ciclo de vida a partir da validação HTTP (eixo separado do score)."""
     if validation.reachable and validation.status == CheckStatus.OK:
         return CandidateStatus.VALIDATED
     return CandidateStatus.DISCOVERED
 
 
 def _reset_candidates_for_reprocess(session: Session, municipality_id: int) -> None:
-    """Ao reprocessar um municipio, desmarca a selecao anterior.
+    """Ao reprocessar um município, desmarca a seleção anterior.
 
     Sem isso, uma candidata que deixou de ser escolhida (ex.: agora esta na
-    blocklist) ficaria com ``selected=True`` orfao. Nao toca em decisoes
+    blocklist) ficaria com ``selected=True`` órfão. Não toca em decisões
     humanas (MANUALLY_CONFIRMED / REJECTED).
     """
     stale = session.scalars(
@@ -154,7 +154,7 @@ def _upsert_candidate(
     if candidate is None:
         candidate = UrlCandidate(municipality_id=municipality.id, url=url, source=source)
         session.add(candidate)
-    # nao reabrir candidatas ja decididas por humano
+    # não reabrir candidatas já decididas por humano
     if candidate.status in (CandidateStatus.MANUALLY_CONFIRMED, CandidateStatus.REJECTED):
         return candidate
 
@@ -186,8 +186,8 @@ def discover_urls(
     provider: SearchProvider | None = None,
     commit_each: bool = False,
 ) -> DiscoveryResult:
-    """Descobre URLs. Com ``commit_each=True`` grava apos cada municipio
-    (persistencia incremental -> a execucao pode ser retomada com
+    """Descobre URLs. Com ``commit_each=True`` grava após cada município
+    (persistência incremental -> a execução pode ser retomada com
     ``only_missing=True``).
     """
     settings = settings or get_settings()
@@ -211,7 +211,7 @@ def discover_urls(
             )
             continue
         if only_missing and site.confirmation_status == ConfirmationStatus.AUTO_SELECTED:
-            # ja tem candidata acima do limiar; so reprocessa com only_missing=False
+            # já tem candidata acima do limiar; só reprocessa com only_missing=False
             continue
 
         result.processed += 1
@@ -299,11 +299,11 @@ def _host_key(url: str | None) -> str | None:
 
 
 def _demote_shared_urls(session: Session) -> int:
-    """Uma mesma URL nao pode ser o portal de dois municipios.
+    """Uma mesma URL não pode ser o portal de dois municípios.
 
-    Sites ``AUTO_SELECTED`` cujo dominio (final ou solicitado) coincide com o de
-    outro municipio voltam para ``NEEDS_MANUAL_REVIEW``. Confirmacoes manuais
-    nao sao alteradas. Retorna quantos sites foram rebaixados.
+    Sites ``AUTO_SELECTED`` cujo domínio (final ou solicitado) coincide com o de
+    outro município voltam para ``NEEDS_MANUAL_REVIEW``. Confirmações manuais
+    não são alteradas. Retorna quantos sites foram rebaixados.
     """
     rows = session.execute(
         select(Municipality, MunicipalitySite).join(
@@ -352,7 +352,7 @@ def _apply_best(
     site.last_check_status = candidate.validation_status
     site.last_check_http_status = candidate.http_status
     site.final_url = candidate.final_url
-    site.url = candidate.url  # melhor evidencia disponivel (nao == confirmada)
+    site.url = candidate.url  # melhor evidência disponível (não == confirmada)
     site.url_source = candidate.source
     site.url_confidence = confidence
 
@@ -371,10 +371,10 @@ def _apply_best(
 
 
 # ---------------------------------------------------------------------------
-# Confirmacao / revisao manual (registrada com rastreabilidade)
+# Confirmação / revisão manual (registrada com rastreabilidade)
 # ---------------------------------------------------------------------------
 def import_seed(session: Session, csv_path: str | Path) -> int:
-    """Importa confirmacoes manuais. Colunas: slug|ibge_code, url, [source]."""
+    """Importa confirmações manuais. Colunas: slug|ibge_code, url, [source]."""
     path = Path(csv_path)
     applied = 0
     with path.open(encoding="utf-8-sig", newline="") as fh:
@@ -487,10 +487,9 @@ def confirm_auto_selected(
 ) -> list[str]:
     """Confirma em lote as URLs ``auto_selected`` com ``url_confidence >= min_score``.
 
-    Decisao do TCC: a verificacao manual individual e reservada aos "casos
-    duvidosos" (ver metodologia); candidatas com score alto (nome do municipio
-    no dominio + ``.pi.gov.br`` + validacao HTTP, sem penalidades)
-    usam a propria pontuacao, auditavel, como evidencia suficiente.
+    A verificação manual individual fica para os casos duvidosos; candidatas
+    com score alto (nome do município no domínio + ``.pi.gov.br`` + validação
+    HTTP, sem penalidades) usam a própria pontuação como evidência.
 
     Retorna os slugs confirmados.
     """

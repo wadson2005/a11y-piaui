@@ -1,14 +1,14 @@
-"""Nova auditoria em banco proprio, sem tocar nos dados da pesquisa.
+"""Nova auditoria em banco próprio, sem tocar nos dados da pesquisa.
 
 Cada auditoria fica em ``auditorias/<nome>/`` (banco e resultados), pasta
-ignorada pelo Git; a variavel ``A11Y_AUDITORIAS`` muda o local. O catalogo vem
-da lista de referencia ``dados/municipios.csv`` (os 224 municipios e as URLs da
+ignorada pelo Git; a variável ``A11Y_AUDITORIAS`` muda o local. O catalogo vem
+da lista de referência ``dados/municipios.csv`` (os 224 municípios e as URLs da
 pesquisa de outubro de 2026).
 
     a11y-piaui auditoria iniciar 2026-12-01
     a11y-piaui auditoria executar 2026-12-01
-    a11y-piaui auditoria repescar 2026-12-01     # em outro dia, so as falhas
-    a11y-piaui auditoria relatorio 2026-12-01
+    a11y-piaui auditoria repescar 2026-12-01     # em outro dia, só as falhas
+    a11y-piaui auditoria relatório 2026-12-01
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def iniciar(
         REFERENCIA_PADRAO, exists=True, dir_okay=False, help="CSV de municipios e URLs."
     ),
 ) -> None:
-    """Cria o banco da auditoria e carrega municipios e URLs de referencia."""
+    """Cria o banco da auditoria e carrega municípios e URLs de referência."""
     from a11y_piaui.discovery.referencia import importar_referencia
 
     nome = nome or date.today().isoformat()
@@ -120,7 +120,7 @@ def executar(
     ),
     concorrencia: int | None = typer.Option(None, help="Sobrescreve CRAWLER_CONCURRENCY."),
 ) -> None:
-    """Avalia os portais (acessa a rede). Cria uma nova execucao no banco da auditoria."""
+    """Avalia os portais (acessa a rede). Cria uma nova execução no banco da auditoria."""
     from a11y_piaui.evaluation.service import EvaluationService
 
     _abrir(nome, _base())
@@ -145,7 +145,7 @@ def repescar(
     nome: str = typer.Argument(...),
     execucao: int | None = typer.Option(None, help="Padrao: ultima execucao principal."),
 ) -> None:
-    """Reavalia so os municipios que falharam (rode em outro dia)."""
+    """Reavalia só os municípios que falharam (rode em outro dia)."""
     from a11y_piaui.evaluation.service import EvaluationService
 
     _abrir(nome, _base())
@@ -163,7 +163,7 @@ def relatorio(
     nome: str = typer.Argument(...),
     execucao: int | None = typer.Option(None, help="Padrao: ultima execucao principal."),
 ) -> None:
-    """Gera CSVs, figuras e o painel HTML da execucao (repescagens incluidas)."""
+    """Gera CSVs, figuras e o painel HTML da execução (repescagens incluidas)."""
     from a11y_piaui.metrics.queries import run_summary
     from a11y_piaui.persistence.export import export_run_results
     from a11y_piaui.reporting.charts import generate_all

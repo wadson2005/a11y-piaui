@@ -1,12 +1,12 @@
-"""Orquestracao de uma execucao (run) de avaliacao.
+"""Orquestração de uma execução (run) de avaliação.
 
 Garantias:
 
-* Concorrencia limitada por ``crawler_concurrency`` (carga responsavel).
-* Isolamento total: a falha de um municipio nunca interrompe os demais.
-* Persistencia incremental: cada municipio e gravado em transacao propria,
-  logo a execucao pode ser retomada (``resume``) apos interrupcao.
-* Reexecutar => nova ``EvaluationRun`` (historico preservado).
+* Concorrência limitada por ``crawler_concurrency`` (carga responsável).
+* Isolamento total: a falha de um município nunca interrompe os demais.
+* Persistência incremental: cada município e gravado em transação própria,
+  logo a execução pode ser retomada (``resume``) após interrupção.
+* Reexecutar => nova ``EvaluationRun`` (histórico preservado).
 """
 
 from __future__ import annotations
@@ -54,8 +54,8 @@ def _tool_versions(browser_version: str | None = None) -> dict:
         versions["axe_core_sha256"] = hashlib.sha256(axe_path.read_bytes()).hexdigest()
     if browser_version:
         versions["browser"] = browser_version
-    # O pacote playwright nao expoe __version__; a versao vem dos metadados
-    # da distribuicao instalada.
+    # O pacote playwright não expõe __version__; a versão vem dos metadados
+    # da distribuição instalada.
     try:
         versions["playwright"] = version("playwright")
     except PackageNotFoundError:
@@ -65,7 +65,7 @@ def _tool_versions(browser_version: str | None = None) -> dict:
 
 
 class EvaluationService:
-    """Coordena descoberta de alvos, execucao concorrente e persistencia."""
+    """Coordena descoberta de alvos, execução concorrente e persistência."""
 
     def __init__(
         self,
@@ -179,15 +179,15 @@ class EvaluationService:
         aborted = False
 
         async def worker(index: int, target: EvaluationTarget) -> EvaluationOutcome:
-            # A espera pelo servidor fica fora do semaforo: nao ocupa vaga de quem
-            # pode avaliar outro servidor, nem conta no timeout da avaliacao.
+            # A espera pelo servidor fica fora do semaforo: não ocupa vaga de quem
+            # pode avaliar outro servidor, nem conta no timeout da avaliação.
             async with throttle.slot(target.url), semaphore:
                 logger.info("[%03d/%03d] %s -> %s", index, total, target.name, target.url or "-")
                 try:
                     return await evaluator.evaluate(target)
                 except (KeyboardInterrupt, asyncio.CancelledError):
                     raise
-                except Exception as exc:  # noqa: BLE001 - isolamento total por municipio
+                except Exception as exc:  # noqa: BLE001 - isolamento total por município
                     crawl_error = classify_exception(exc)
                     logger.exception("avaliador falhou para %s (isolado)", target.slug)
                     return EvaluationOutcome(
@@ -217,7 +217,7 @@ class EvaluationService:
         try:
             with session_scope(self._database_url) as session:
                 EvaluationRepository(session, self._settings).persist_outcome(run_id, outcome)
-        except Exception:  # noqa: BLE001 - persistir falha nao pode derrubar a run
+        except Exception:  # noqa: BLE001 - persistir falha não pode derrubar a run
             logger.exception(
                 "falha ao persistir %s; gravando registro minimo de erro (execucao continua)",
                 outcome.target.slug,
@@ -237,10 +237,10 @@ class EvaluationService:
         )
 
     def _persist_fallback(self, run_id: int, outcome: EvaluationOutcome) -> None:
-        """Ultimo recurso quando a gravacao normal falha (ex.: payload bruto
-        nao serializavel). Grava sem raw_payload/normalized, para nao repetir
-        a mesma falha, apenas para o municipio nao desaparecer do relatorio
-        da execucao nem ficar invisivel para 'retry-failed'."""
+        """Ultimo recurso quando a gravação normal falha (ex.: payload bruto
+        não serializável). Grava sem raw_payload/normalized, para não repetir
+        a mesma falha, apenas para o município não desaparecer do relatório
+        da execução nem ficar invisível para 'retry-failed'."""
         fallback = EvaluationOutcome(
             target=outcome.target,
             status=SiteEvaluationStatus.UNKNOWN_ERROR,
@@ -260,7 +260,7 @@ class EvaluationService:
         try:
             with session_scope(self._database_url) as session:
                 EvaluationRepository(session, self._settings).persist_outcome(run_id, fallback)
-        except Exception:  # noqa: BLE001 - mesmo o fallback pode falhar; nao ha mais o que tentar
+        except Exception:  # noqa: BLE001 - mesmo o fallback pode falhar; não há mais o que tentar
             logger.exception(
                 "fallback de persistencia tambem falhou para %s; municipio ficara "
                 "sem registro nesta execucao",
@@ -270,8 +270,8 @@ class EvaluationService:
     async def _ensure_evaluator(self):
         if self._evaluator is not None:
             return self._evaluator, None
-        # Falha antes de abrir o navegador ou criar a execucao se o axe-core
-        # vendorizado faltar ou nao for a versao configurada.
+        # Falha antes de abrir o navegador ou criar a execução se o axe-core
+        # vendorizado faltar ou não for a versão configurada.
         AxeSource(self._settings).load()
         manager = BrowserManager(self._settings)
         await manager.__aenter__()

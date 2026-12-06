@@ -1,6 +1,6 @@
-"""Avaliacao de acessibilidade de UM municipio (homepage + axe-core).
+"""Avaliação de acessibilidade de UM município (homepage + axe-core).
 
-``SiteEvaluator`` e um Protocol para permitir substituir a implementacao real
+``SiteEvaluator`` e um Protocol para permitir substituir a implementação real
 (Playwright) por um fake nos testes, sem depender de rede/navegador.
 """
 
@@ -29,7 +29,7 @@ class SiteEvaluator(Protocol):
 
 
 class PlaywrightSiteEvaluator:
-    """Implementacao real: navega ate a homepage e roda o axe-core sobre o DOM."""
+    """Implementacao real: navega até a homepage e roda o axe-core sobre o DOM."""
 
     def __init__(
         self,
@@ -69,7 +69,7 @@ class PlaywrightSiteEvaluator:
                 error_type="timeout",
                 message=f"avaliacao excedeu {timeout_s:.0f}s",
             )
-        except Exception as exc:  # noqa: BLE001 - isolamento total por municipio
+        except Exception as exc:  # noqa: BLE001 - isolamento total por município
             crawl_error = classify_exception(exc)
             outcome = self._failure(
                 target, started, t0, viewport,
@@ -93,8 +93,8 @@ class PlaywrightSiteEvaluator:
             if exc.status is not SiteEvaluationStatus.SSL_ERROR or not self._settings.ssl_fallback:
                 raise
             ssl_message = exc.message
-        # Certificado invalido: o cidadao ve um alerta de seguranca antes do portal.
-        # Registra-se a condicao e avalia-se o conteudo ignorando o erro de certificado.
+        # Certificado inválido: o cidadão vê um alerta de segurança antes do portal.
+        # Registra-se a condição e avalia-se o conteúdo ignorando o erro de certificado.
         logger.info("%s: certificado SSL invalido; reavaliando ignorando o erro", target.slug)
         outcome = await self._evaluate_once(
             target, started, viewport, ignore_https_errors=True

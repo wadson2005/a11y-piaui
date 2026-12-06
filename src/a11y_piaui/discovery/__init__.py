@@ -1,1 +1,1 @@
-"""Descoberta e validacao das URLs oficiais das prefeituras."""
+"""Descoberta e validação das URLs oficiais das prefeituras."""

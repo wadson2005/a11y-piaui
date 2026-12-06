@@ -62,7 +62,7 @@ Para rodar os testes: `pytest` (o teste de integração exige o Chromium instala
 
 - [Guia de uso](docs/USO.md): instalação, configuração, comandos, testes e política de acesso
 - [Reprodução](docs/REPRODUCAO.md) e [análises do artigo](analises/README.md)
-- [Arquitetura](docs/ARCHITECTURE.md) e [modelo de dados](docs/DATA_MODEL.md)
+- [Arquitetura](docs/ARQUITETURA.md) e [modelo de dados](docs/MODELO_DE_DADOS.md)
 
 ## Uso de inteligência artificial
 
@@ -81,4 +81,5 @@ Os metadados estão em [`CITATION.cff`](CITATION.cff).
 ## Licença
 
 Código sob a licença [MIT](LICENSE); dados de `dados/` sob a [CC BY 4.0](dados/LICENSE);
-axe-core (`vendor/`) da Deque Systems, sob a MPL-2.0. Ver [`docs/LICENCA.md`](docs/LICENCA.md).
+axe-core (`vendor/`) da Deque Systems, sob a MPL-2.0, redistribuído sem alterações.
+As demais dependências são instaladas pelo `pip` e não fazem parte do repositório.

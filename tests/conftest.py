@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-# Antes de importar o pacote: os modulos configuram o log na importacao, e os
-# testes nao devem escrever no log da pesquisa (logs/ do projeto).
+# Antes de importar o pacote: os módulos configuram o log na importação, e os
+# testes não devem escrever no log da pesquisa (logs/ do projeto).
 os.environ.setdefault("LOG_DIR", tempfile.mkdtemp(prefix="a11y_piaui_testes_"))
 
 from a11y_piaui import config as cfg  # noqa: E402

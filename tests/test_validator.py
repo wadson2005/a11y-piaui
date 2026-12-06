@@ -1,4 +1,4 @@
-"""Validacao HTTP de URLs candidatas (com transporte mockado, sem rede)."""
+"""Validação HTTP de URLs candidatas (com transporte mockado, sem rede)."""
 
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
-"""Recalcula os numeros do artigo a partir de ``dados/`` e compara com ``valores_artigo.json``.
+"""Recalcula os números do artigo a partir de ``dados/`` e compara com ``valores_artigo.json``.
 
-Usa so o conjunto de dados derivado versionado (sem banco, sem rede). Termina
-com codigo 1 se algum valor divergir.
+Usa só o conjunto de dados derivado versionado (sem banco, sem rede). Termina
+com código 1 se algum valor divergir.
 
     python analises/regressao.py
 """
@@ -116,8 +116,8 @@ def calcular(base: Base) -> dict:
         "oito_maiores": sum(sorted(urls_ip, reverse=True)[:8]),
     }
 
-    # Estabilidade (secao 5.5 do artigo): portais avaliados nas duas coletas. Passagem Franca
-    # e Boqueirao entram na execucao 11 (exclusao manual so registrada na 9) e
+    # Estabilidade (seção 5.5 do artigo): portais avaliados nas duas coletas. Passagem Franca
+    # e Boqueirão entram na execução 11 (exclusão manual só registrada na 9) e
     # ficam fora do par, como no artigo.
     est = base.analisadas(EXECUCAO_ESTABILIDADE)
     por_ibge = {base.avaliacoes[e]["ibge_code"]: e for e in est}

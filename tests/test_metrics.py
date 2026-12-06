@@ -1,4 +1,4 @@
-"""Metricas derivadas e consistencia com os dados brutos."""
+"""Metricas derivadas e consistência com os dados brutos."""
 
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def test_wcag_breakdown_usa_camada_de_interpretacao(session, make_municipality, 
     assert sc_111["nodes"] == 2
 
 
-# --- repescagens entram na execucao principal --------------------------------
+# --- repescagens entram na execução principal --------------------------------
 def _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload,
                         confirmed=False):
     def mun(name):
@@ -169,7 +169,7 @@ def test_metricas_consolidam_repescagem(session, make_municipality, outcome_fact
                                         axe_payload):
     base, retry = _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload)
     s = run_summary(session, base)
-    assert s.total_evaluations == 2  # 1 avaliacao final por municipio, nao 3
+    assert s.total_evaluations == 2  # 1 avaliação final por município, não 3
     assert s.successful == 2
     assert s.failed == 0
     assert s.total_violations == 6
@@ -178,7 +178,7 @@ def test_metricas_consolidam_repescagem(session, make_municipality, outcome_fact
     assert image_alt["sites_affected"] == 2
     assert image_alt["pct_sites"] == 100.0
     assert violations_per_site(session, base) == [3, 3]
-    # mesmo payload nos 2 municipios: cada criterio tem o dobro dos nos da repescagem
+    # mesmo payload nos 2 municípios: cada critério tem o dobro dos nos da repescagem
     so_retry = {e["success_criterion"]: e["nodes"] for e in wcag_breakdown(session, retry)}
     assert so_retry
     assert {e["success_criterion"]: e["nodes"] for e in wcag_breakdown(session, base)} == {
@@ -191,11 +191,11 @@ def test_avaliacao_final_e_a_mais_recente(session, make_municipality, outcome_fa
     base, retry = _run_com_repescagem(session, make_municipality, outcome_factory, axe_payload)
     ids = final_evaluation_ids(session, base)
     assert len(ids) == 2
-    # a repescagem sozinha continua consultavel e nao enxerga a principal
+    # a repescagem sozinha continua consultável e não enxerga a principal
     assert run_summary(session, retry).total_evaluations == 1
 
 
-# --- exclusao manual ---------------------------------------------------------
+# --- exclusão manual ---------------------------------------------------------
 def test_exclusao_manual_sai_das_metricas_e_vira_indisponivel(
     session, make_municipality, outcome_factory, axe_payload
 ):
@@ -206,7 +206,7 @@ def test_exclusao_manual_sai_das_metricas_e_vira_indisponivel(
         session, make_municipality, outcome_factory, axe_payload, confirmed=True
     )
     repo = EvaluationRepository(session)
-    # Parnaiba teve sucesso na repescagem: e essa avaliacao final que e excluida
+    # Parnaiba teve sucesso na repescagem: e essa avaliação final que e excluida
     ev = repo.set_manual_exclusion(base, "parnaiba", "  pagina de servico indisponivel ")
     session.commit()
     assert ev.run_id == retry
@@ -223,7 +223,7 @@ def test_exclusao_manual_sai_das_metricas_e_vira_indisponivel(
     assert violations_by_impact(session, base)["critical"] == 2
     image_alt = next(r for r in top_rules(session, base) if r["rule_id"] == "image-alt")
     assert image_alt["sites_affected"] == 1
-    assert image_alt["pct_sites"] == 100.0  # denominador tambem perde o excluido
+    assert image_alt["pct_sites"] == 100.0  # denominador também perde o excluido
     assert violations_per_site(session, base) == [3]
     assert wcag_breakdown(session, retry) == []
 
@@ -253,7 +253,7 @@ def test_exclusao_manual_recusa_casos_invalidos(session, make_municipality, outc
 
     a = make_municipality("Teresina")
     b = make_municipality("Parnaiba")
-    make_municipality("Picos")  # sem avaliacao
+    make_municipality("Picos")  # sem avaliação
     run_id = _run_with(
         session,
         [

@@ -1,13 +1,13 @@
-"""Creditos de desenvolvedor no HTML registrado pela ferramenta (secao 5.4 do artigo).
+"""Creditos de desenvolvedor no HTML registrado pela ferramenta (seção 5.4 do artigo).
 
 Procura, em cada elemento registrado pelo axe-core, o texto que segue
-"desenvolvido por". O HTML guardado cobre apenas os elementos avaliados, entao a
+"desenvolvido por". O HTML guardado cobre apenas os elementos avaliados, então a
 contagem e um limite inferior. A busca e feita elemento a elemento: concatenar o
 HTML de elementos diferentes gerava um falso positivo (texto de noticia).
 
-Os fornecedores aparecem como rotulos (Fornecedor A, B, ...), atribuidos por
-numero de paginas (decrescente); no empate, empresa antes de endereco de e-mail.
-O nome correspondente a cada rotulo so e gravado em ``saidas/privado/``.
+Os fornecedores aparecem como rótulos (Fornecedor A, B, ...), atribuidos por
+número de páginas (decrescente); no empate, empresa antes de endereço de e-mail.
+O nome correspondente a cada rótulo só é gravado em ``saidas/privado/``.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ _CREDITO = re.compile(r"desenvolvid[oa]\s+por\s*:?\s*(?:<[^>]+>\s*)*([^<]{2,80})
 
 
 def _chave(texto: str) -> str:
-    """Tres primeiras palavras, sem acento e em minusculas (agrupa variacoes)."""
+    """Tres primeiras palavras, sem acento e em minusculas (agrupa variações)."""
     ascii_ = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
     return " ".join(re.findall(r"[a-z0-9@]+", ascii_)[:3])
 
@@ -55,7 +55,7 @@ class Fornecedor:
 
 
 def fornecedores(session, ids: list[int]) -> list[Fornecedor]:
-    """Agrupa as avaliacoes pelo credito encontrado e atribui os rotulos."""
+    """Agrupa as avaliações pelo credito encontrado e atribui os rótulos."""
     grupos: dict[str, set[int]] = defaultdict(set)
     exemplos: dict[str, str] = {}
     for ev_id, payload in payloads(session, ids):

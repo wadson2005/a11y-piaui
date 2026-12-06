@@ -1,9 +1,9 @@
 """Gera o conjunto de dados derivado em ``dados/`` a partir do banco congelado.
 
-Entradas (privadas, fora do repositorio): o banco congelado da pesquisa e o log
-da coleta de referencia. Saidas (versionadas): CSVs sem HTML capturado, sem
+Entradas (privadas, fora do repositório): o banco congelado da pesquisa e o log
+da coleta de referência. Saídas (versionadas): CSVs sem HTML capturado, sem
 seletores de elementos e sem nomes de fornecedores, e-mails, telefones ou
-enderecos IP. Ver ``dados/LEIAME.md``.
+endereços IP. Ver ``dados/LEIAME.md``.
 
     python analises/exportar_dados.py --banco <congelado.db> --log <a11y_piaui.log>
 """
@@ -71,7 +71,7 @@ def main() -> None:
     DADOS.mkdir(exist_ok=True)
     session = abrir_banco(args.banco)
 
-    # Municipios, URL de referencia e situacao na coleta de referencia
+    # Municípios, URL de referência e situação na coleta de referência
     presenca = {r["ibge_code"]: r for r in presence_report(session, EXECUCAO_REFERENCIA).rows}
     linhas = []
     for mun, site in session.execute(
@@ -109,7 +109,7 @@ def main() -> None:
         linhas,
     )
 
-    # Execucoes
+    # Execuções
     runs = list(session.scalars(select(EvaluationRun).order_by(EvaluationRun.id)))
     _gravar(
         "execucoes.csv",
@@ -148,8 +148,8 @@ def main() -> None:
         ],
     )
 
-    # Avaliacoes: todas as execucoes; marca as que entram nas metricas de cada
-    # execucao principal (avaliacao final por municipio, sem falhas nem exclusoes)
+    # Avaliações: todas as execuções; marca as que entram nas métricas de cada
+    # execução principal (avaliação final por município, sem falhas nem exclusões)
     nas_metricas: dict[int, int] = {}
     for r in runs:
         if r.parent_run_id is None:
@@ -220,7 +220,7 @@ def main() -> None:
         ],
     )
 
-    # Regras (violacoes e incomplete), sem nos nem HTML
+    # Regras (violações e incomplete), sem nos nem HTML
     regras = session.scalars(
         select(RuleResult)
         .where(RuleResult.result_group.in_(GRUPOS_EXPORTADOS))
@@ -267,7 +267,7 @@ def main() -> None:
         ],
     )
 
-    # Creditos de desenvolvedor (rotulos anonimizados) na coleta de referencia
+    # Creditos de desenvolvedor (rótulos anonimizados) na coleta de referência
     ids = avaliacoes_analisadas(session, EXECUCAO_REFERENCIA)
     _gravar(
         "creditos_desenvolvedor.csv",

@@ -1,17 +1,17 @@
-"""Comparacao entre mesorregioes: Kruskal-Wallis, tamanho de efeito e sensibilidade.
+"""Comparação entre mesorregiões: Kruskal-Wallis, tamanho de efeito e sensibilidade.
 
-Corresponde a secao 5.4 do artigo. A variavel principal e o numero de regras
-violadas por portal; o numero de nos afetados e testado da mesma forma.
+Corresponde a seção 5.4 do artigo. A variável principal e o número de regras
+violadas por portal; o número de nos afetados e testado da mesma forma.
 
-- ``scipy.stats.kruskal`` aplica a correcao para empates.
+- ``scipy.stats.kruskal`` aplica a correção para empates.
 - eta2_H = (H - k + 1) / (n - k) (Tomczak; Tomczak, 2014).
 - Como H e calculado sobre postos, eta2_H coincide com o epsilon2 ajustado de
   uma ANOVA sobre os postos; o script confere essa identidade.
-- Sensibilidade 1: uma unica observacao por combinacao identica de regras
-  violadas em cada mesorregiao. Muda a unidade de analise (perfis, nao portais)
-  e, portanto, nao substitui o teste original.
+- Sensibilidade 1: uma única observação por combinação idêntica de regras
+  violadas em cada mesorregião. Muda a unidade de análise (perfis, não portais)
+  e, portanto, não substitui o teste original.
 - Sensibilidade 2: sem os portais com credito dos tres fornecedores mais
-  frequentes (``dados/creditos_desenvolvedor.csv``). Perfil identico nao e o
+  frequentes (``dados/creditos_desenvolvedor.csv``). Perfil idêntico não é o
   mesmo que fornecedor.
 """
 
@@ -37,7 +37,7 @@ def kruskal(valores: np.ndarray, grupos: np.ndarray) -> tuple[float, float, floa
 
 
 def perfis_por_portal(base: Base, ids: list[str]):
-    """Mesorregiao, regras violadas e nos afetados de cada avaliacao, na ordem de ``ids``."""
+    """Mesorregiao, regras violadas e nos afetados de cada avaliação, na ordem de ``ids``."""
     regras = {e: base.regras_violadas(e) for e in ids}
     meso = np.array([base.municipio(e)["mesorregiao"] for e in ids])
     return (
@@ -49,7 +49,7 @@ def perfis_por_portal(base: Base, ids: list[str]):
 
 
 def sensibilidade_perfis(ids, meso, regras, n_regras):
-    """Uma observacao por combinacao identica de regras em cada mesorregiao."""
+    """Uma observação por combinação idêntica de regras em cada mesorregião."""
     vistos, indices = set(), []
     for i, e in enumerate(ids):
         chave = (frozenset(regras[e]), meso[i])

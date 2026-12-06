@@ -1,7 +1,7 @@
-"""Schema inicial do pipeline de avaliacao de acessibilidade.
+"""Schema inicial do pipeline de avaliação de acessibilidade.
 
-Cria todas as tabelas a partir dos metadados dos modelos (fonte unica de
-verdade). Migracoes seguintes devem usar ``alembic revision --autogenerate``.
+Cria todas as tabelas a partir dos metadados dos modelos (fonte única de
+verdade). Migrações seguintes devem usar ``alembic revision --autogenerate``.
 
 Revision ID: 0001
 Revises:
